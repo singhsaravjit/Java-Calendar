@@ -5,6 +5,7 @@ import controller.IController;
 import java.awt.*;
 import java.time.LocalDate;
 import javax.swing.*;
+import java.time.ZoneId;
 
 public class SwingCalendarView implements ICalendarView{
 
@@ -14,10 +15,19 @@ public class SwingCalendarView implements ICalendarView{
   private JLabel monthLabel;
   private YearMonth currentYearMonth;
 
+
   public SwingCalendarView(IController controller) {
     this.controller = controller;
     this.currentYearMonth = YearMonth.now();
+    initDefaultCalendar();
     initialize();
+  }
+
+  private void initDefaultCalendar() {
+    String defaultCalendarName = "Default";
+    String systemTimezone = ZoneId.systemDefault().toString();
+    controller.processInput("create calendar --name " + defaultCalendarName + " --timezone " + systemTimezone);
+    controller.processInput("use calendar --name " + defaultCalendarName);
   }
 
   private void initialize() {
