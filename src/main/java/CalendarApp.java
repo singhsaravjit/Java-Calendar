@@ -30,31 +30,31 @@ public class CalendarApp {
       System.out.println("Error: No arguments provided. Use --headless <file> or --interactive.");
       System.exit(1);
     }
-
-    if (args[0].equalsIgnoreCase("--headless")) {
-      if (args.length != 2) {
-        System.out.println("Usage: --headless <path-of-script-file>");
-        System.exit(1);
-      }
-      String filePath = args[1];
-      try (Reader fileReader = new FileReader(filePath)) {
-        System.out.println("Headless Mode Selected");
-        calendarView = new HeadlessCalendarView(controller, fileReader, System.out);
+    if(args[0].equalsIgnoreCase("--mode")) {
+      if (args[1].equalsIgnoreCase("headless")) {
+        if (args.length != 3) {
+          System.out.println("Usage: --headless <path-of-script-file>");
+          System.exit(1);
+        }
+        String filePath = args[2];
+        try (Reader fileReader = new FileReader(filePath)) {
+          System.out.println("Headless Mode Selected");
+          calendarView = new HeadlessCalendarView(controller, fileReader, System.out);
+          calendarView.input();
+        } catch (Exception e) {
+          System.out.println("Error opening file: " + e.getMessage());
+        }
+      } else if (args[1].equalsIgnoreCase("interactive")) {
+        System.out.println("Interactive Mode Selected. Type your commands (or 'exit' to quit):");
+        Reader consoleReader = new InputStreamReader(System.in);
+        calendarView = new InteractiveCalendarView(controller, consoleReader, System.out);
         calendarView.input();
-      } catch (Exception e) {
-        System.out.println("Error opening file: " + e.getMessage());
       }
-    }else if (args[0].equalsIgnoreCase("--interactive")) {
-      System.out.println("Interactive Mode Selected. Type your commands (or 'exit' to quit):");
-      Reader consoleReader = new InputStreamReader(System.in);
-      calendarView = new InteractiveCalendarView(controller, consoleReader, System.out);
-      calendarView.input();
     }else if ("--gui".equalsIgnoreCase(args[0])) {
       javax.swing.SwingUtilities.invokeLater(() -> {
         new SwingCalendarView(controller);
       });
-    }
-    else {
+    }else {
       System.out.println("Invalid argument. Use --headless <file> or --interactive.");
       System.exit(1);
     }
