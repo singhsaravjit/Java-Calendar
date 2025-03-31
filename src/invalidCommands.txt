@@ -1,0 +1,22 @@
+create calendar --name testCalendar --timezone America/New_York
+use calendar --name testCalendar
+create calendar --name testCalendar2 --timezone Asia/Kolkata
+create event --autoDecline "PDP" from 2025-03-10T12:12 to 2025-03-10T13:12
+copy event "PDP" on 2025-03-10T12:12 --target testCalendar2 to 2025-03-10T10:00
+create event --autoDecline "Assignment" on 2020-03-10T12:12
+create event "Lab" from 2025-03-10T12:12 to 2025-03-10T13:12
+create event "Java" from 2025-03-10T14:00 to 2025-03-10T15:00 description Spring location Boot
+create event --autoDecline "Angular" from 2023-03-10T12:12 to 2023-03-10T13:12 repeats MT for 5 times
+create event "React" on 2021-03-10T09:00 repeats MTWRFU for 10 times
+create event "Coding" from 2025-03-10T10:00 to 2025-03-10T11:00 repeats F for 3 times description "Java is good"
+create event "Review" from 2025-03-10T14:00 to 2025-03-10T15:00 repeats F until 2025-04-10 location "Snell" public
+edit event description "PDP" from 2025-03-10T12:12 to 2025-03-10T13:12 with "Initial Agenda"
+edit event location "PDP" from 2025-03-10T12:12 to 2025-03-10T13:12 with okay
+creatudghdiue event "testing" from 2022-15-10T12:12 to 2025-03-10T13:12
+edit event from "PDP" from 2025-03-10T12:12 to 2025-03-10T13:12 with 2025-03-10T11:50
+print events from 2021-03-11T12:12 to 2025-10-12T12:12
+print events on 2025-03-10
+show status on 2025-03-10T12:12
+show status on 2025-03-10T17:12
+export cal events.csv
+exit
