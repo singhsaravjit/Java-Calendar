@@ -8,6 +8,7 @@ import model.ICalendarManager;
 import view.ICalendarView;
 import view.InteractiveCalendarView;
 import view.HeadlessCalendarView;
+import view.SwingCalendarView;
 
 /**
  * The main entry point for the Calendar application. Allows users to select between Interactive ,
@@ -48,7 +49,12 @@ public class CalendarApp {
       Reader consoleReader = new InputStreamReader(System.in);
       calendarView = new InteractiveCalendarView(controller, consoleReader, System.out);
       calendarView.input();
-    }else {
+    }else if ("--gui".equalsIgnoreCase(args[0])) {
+      javax.swing.SwingUtilities.invokeLater(() -> {
+        new SwingCalendarView(controller);
+      });
+    }
+    else {
       System.out.println("Invalid argument. Use --headless <file> or --interactive.");
       System.exit(1);
     }
