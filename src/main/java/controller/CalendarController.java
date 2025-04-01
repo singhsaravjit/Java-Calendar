@@ -32,6 +32,7 @@ public class CalendarController implements IController {
     commandHandler.put("show", new ShowCommandHandler(iCalendarManager));
     commandHandler.put("use", new UseCommandHandler(iCalendarManager));
     commandHandler.put("copy", new CopyCommandHandler(iCalendarManager));
+    commandHandler.put("import", new ImportCommandHandler(iCalendarManager));
 
   }
 

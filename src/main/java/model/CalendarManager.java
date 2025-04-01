@@ -1,6 +1,8 @@
 package model;
 
 import exception.CalendarOperationException;
+import importer.CSVImporter;
+import importer.IImporter;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -271,5 +273,14 @@ public class CalendarManager implements ICalendarManager {
     CalendarWithTimeZone sourceCal = (CalendarWithTimeZone) source;
     CalendarWithTimeZone destCal = (CalendarWithTimeZone) dest;
     return new SourceDestPair(sourceCal, destCal);
+  }
+
+  public String importCalendar(String fileName) {
+    ICalendar activeCal = getActiveCalendar();
+    if (activeCal == null) {
+      return "Error: No active calendar available.";
+    }
+    IImporter importer = new CSVImporter();
+    return importer.importCalendar(activeCal, fileName);
   }
 }
