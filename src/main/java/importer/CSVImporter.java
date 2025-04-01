@@ -11,25 +11,35 @@ import model.ICalendar;
 import model.IEvent;
 import model.SingleEvent;
 
-public class CSVImporter implements IImporter{
+public class CSVImporter implements IImporter {
 
-  public static final DateTimeFormatter FORMAT_24 = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm")
+  public static final DateTimeFormatter FORMAT_ISO = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm")
       .withResolverStyle(ResolverStyle.STRICT);
 
-  public static final DateTimeFormatter FORMAT_12 = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'hh:mm a")
+  public static final DateTimeFormatter FORMAT_EXPORT = DateTimeFormatter.ofPattern("MM/dd/uuuu'T'HH:mm")
+      .withResolverStyle(ResolverStyle.STRICT);
+
+  public static final DateTimeFormatter FORMAT_EXPORT_AMPM = DateTimeFormatter.ofPattern("MM/dd/uuuu'T'hh:mm a")
       .withResolverStyle(ResolverStyle.STRICT);
 
   private LocalDateTime parseDateTime(String dateStr, String timeStr) {
-    // Replace "/" with "-" in the date string.
-    String formattedDate = dateStr.trim().replace("/", "-");
-    String combined = formattedDate + "T" + timeStr.trim();
-    // Check if the combined string contains AM or PM (case-insensitive).
-    if (combined.toUpperCase().contains("AM") || combined.toUpperCase().contains("PM")) {
-      return LocalDateTime.parse(combined, FORMAT_12);
+    String trimmedDate = dateStr.trim();
+    String trimmedTime = timeStr.trim();
+    String combined = trimmedDate + "T" + trimmedTime;
+    if (combined.startsWith("\uFEFF")) {
+      combined = combined.substring(1).trim();
+    }
+    if (trimmedDate.contains("/")) {
+      if (trimmedTime.toUpperCase().contains("AM") || trimmedTime.toUpperCase().contains("PM")) {
+        return LocalDateTime.parse(combined, FORMAT_EXPORT_AMPM);
+      } else {
+        return LocalDateTime.parse(combined, FORMAT_EXPORT);
+      }
     } else {
-      return LocalDateTime.parse(combined, FORMAT_24);
+      return LocalDateTime.parse(combined, FORMAT_ISO);
     }
   }
+
   @Override
   public String importCalendar(ICalendar calendar, String fileName) {
     List<String> errors = new ArrayList<>();
