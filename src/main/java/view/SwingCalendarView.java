@@ -1,32 +1,48 @@
 package view;
 
-import java.io.File;
-import java.time.YearMonth;
 import controller.IController;
-import java.awt.*;
-import java.time.LocalDate;
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.event.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.File;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
-import java.util.TreeSet;
+import java.util.*;
 
-public class SwingCalendarView implements ICalendarView{
+public class SwingCalendarView extends JFrame implements ICalendarView {
 
   private IController controller;
-  private JFrame frame;
   private JPanel calendarPanel;
   private JLabel monthLabel;
   private YearMonth currentYearMonth;
   private JLabel activeCalendarLabel;
   private String activeCalendarName;
-
+  private Map<String, Color> calendarColors;
+  private JComboBox<String> calendarDropdown;
 
   public SwingCalendarView(IController controller) {
+    super("Calendar Application");
     this.controller = controller;
     this.currentYearMonth = YearMonth.now();
+    initCalendarColors();
     initDefaultCalendar();
     initialize();
   }
 
+  // Initialize a map of calendar names to colors.
+  private void initCalendarColors() {
+    calendarColors = new HashMap<>();
+    // Pre-defined calendars and their colors.
+    calendarColors.put("Default", new Color(200, 200, 200));
+    calendarColors.put("Work", Color.BLUE);
+    calendarColors.put("Personal", Color.GREEN);
+    calendarColors.put("Holidays", Color.RED);
+  }
+
+  // Create and use the default calendar.
   private void initDefaultCalendar() {
     String defaultCalendarName = "Default";
     String systemTimezone = ZoneId.systemDefault().toString();
@@ -36,12 +52,28 @@ public class SwingCalendarView implements ICalendarView{
   }
 
   private void initialize() {
-    frame = new JFrame("Calendar Application");
-    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-    frame.setSize(800, 600);
-    frame.setLayout(new BorderLayout());
+    // Set Nimbus LookAndFeel for a modern appearance.
+    try {
+      for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+        if ("Nimbus".equals(info.getName())) {
+          UIManager.setLookAndFeel(info.getClassName());
+          break;
+        }
+      }
+    } catch (Exception e) {
+      // If Nimbus isn't available, fall back to default.
+    }
 
-    JPanel navigationPanel = new JPanel();
+    setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    setSize(1000, 700);
+    setLayout(new BorderLayout(10, 10));
+    ((JComponent)getContentPane()).setBorder(new EmptyBorder(10, 10, 10, 10));
+
+    // --- Top Panel: Month Navigation and Calendar Switcher ---
+    JPanel topPanel = new JPanel(new BorderLayout(10, 5));
+
+    // Navigation Panel: previous/next month and month label.
+    JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
     JButton prevButton = new JButton("Previous Month");
     JButton nextButton = new JButton("Next Month");
     monthLabel = new JLabel("", SwingConstants.CENTER);
@@ -56,69 +88,93 @@ public class SwingCalendarView implements ICalendarView{
       updateMonthLabel();
       refreshCalendarPanel();
     });
-    navigationPanel.add(prevButton);
-    navigationPanel.add(monthLabel);
-    navigationPanel.add(nextButton);
+    navPanel.add(prevButton);
+    navPanel.add(monthLabel);
+    navPanel.add(nextButton);
 
+    // Calendar switcher dropdown.
+    JPanel calendarSwitchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+    calendarDropdown = new JComboBox<>(getCalendarNames());
+    calendarDropdown.setSelectedItem(activeCalendarName);
+    calendarDropdown.addActionListener(e -> {
+      String selected = (String) calendarDropdown.getSelectedItem();
+      if (selected != null && !selected.equals(activeCalendarName)) {
+        switchCalendar(selected);
+      }
+    });
+    calendarSwitchPanel.add(new JLabel("Select Calendar:"));
+    calendarSwitchPanel.add(calendarDropdown);
+
+    // Active calendar label.
     activeCalendarLabel = new JLabel("Active Calendar: " + activeCalendarName, SwingConstants.CENTER);
     activeCalendarLabel.setForeground(Color.BLUE);
 
-    JPanel topPanel = new JPanel(new BorderLayout());
-    topPanel.add(navigationPanel, BorderLayout.NORTH);
+    topPanel.add(navPanel, BorderLayout.CENTER);
+    topPanel.add(calendarSwitchPanel, BorderLayout.EAST);
     topPanel.add(activeCalendarLabel, BorderLayout.SOUTH);
+    add(topPanel, BorderLayout.NORTH);
 
-    frame.add(topPanel, BorderLayout.NORTH);
-
-    calendarPanel = new JPanel(new GridLayout(0, 7));
+    // --- Center: Month View Calendar ---
+    calendarPanel = new JPanel(new GridLayout(0, 7, 5, 5));
     refreshCalendarPanel();
-    frame.add(calendarPanel, BorderLayout.CENTER);
-    JPanel controlPanel = new JPanel();
-    JButton createEventButton = new JButton("Create Event");
-    createEventButton.addActionListener(e -> createEventDialog());
-    controlPanel.add(createEventButton);
-    JButton switchCalendarButton = new JButton("Switch Calendar");
-    switchCalendarButton.addActionListener(e -> switchCalendarDialog());
-    controlPanel.add(switchCalendarButton);
-    JButton editSingleEventButton = new JButton("Edit Single Event");
-    editSingleEventButton.addActionListener(e -> editSingleEventDialog());
-    controlPanel.add(editSingleEventButton);
-    JButton editMultipleEventsButton = new JButton("Edit Multiple Events");
-    editMultipleEventsButton.addActionListener(e -> editMultipleEventsDialog());
-    controlPanel.add(editMultipleEventsButton);
+    JScrollPane calendarScroll = new JScrollPane(calendarPanel);
+    add(calendarScroll, BorderLayout.CENTER);
+
+    // --- Bottom Control Panel: Only Calendar Management Buttons ---
+    JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
     JButton createCalendarButton = new JButton("Create Calendar");
     createCalendarButton.addActionListener(e -> createCalendarDialog());
-    controlPanel.add(createCalendarButton);
     JButton importCalendarButton = new JButton("Import Calendar");
     importCalendarButton.addActionListener(e -> importCalendarDialog());
-    controlPanel.add(importCalendarButton);
     JButton exportCalendarButton = new JButton("Export Calendar");
     exportCalendarButton.addActionListener(e -> exportCalendarDialog());
+    controlPanel.add(createCalendarButton);
+    controlPanel.add(importCalendarButton);
     controlPanel.add(exportCalendarButton);
-    JButton editCalendarByNameButton = new JButton("Edit Calendar");
-    editCalendarByNameButton.addActionListener(e -> editCalendarDialog());
-    controlPanel.add(editCalendarByNameButton);
-    frame.add(controlPanel, BorderLayout.SOUTH);
+    add(controlPanel, BorderLayout.SOUTH);
 
-    frame.setVisible(true);
+    setLocationRelativeTo(null);
+    setVisible(true);
   }
 
+  // Returns an array of calendar names.
+  private String[] getCalendarNames() {
+    Set<String> keys = calendarColors.keySet();
+    return keys.toArray(new String[0]);
+  }
 
+  // Switch calendar based on the selected name.
+  private void switchCalendar(String calendarName) {
+    String command = "use calendar --name " + calendarName;
+    String response = controller.processInput(command);
+    activeCalendarName = calendarName;
+    activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+    Color bg = calendarColors.getOrDefault(activeCalendarName, Color.LIGHT_GRAY);
+    calendarPanel.setBackground(bg);
+    JOptionPane.showMessageDialog(this, response, "Switch Calendar", JOptionPane.INFORMATION_MESSAGE);
+    refreshCalendarPanel();
+  }
+
+  // Update the month label text.
   private void updateMonthLabel() {
     monthLabel.setText(currentYearMonth.getMonth().toString() + " " + currentYearMonth.getYear());
   }
 
+  // Refresh the calendar grid for the current month.
   private void refreshCalendarPanel() {
     calendarPanel.removeAll();
+    calendarPanel.setLayout(new GridLayout(0, 7, 5, 5));
+    // Headers for days of the week.
     String[] dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     for (String day : dayNames) {
       JLabel dayLabel = new JLabel(day, SwingConstants.CENTER);
-      dayLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+      dayLabel.setBorder(BorderFactory.createLineBorder(Color.DARK_GRAY));
       calendarPanel.add(dayLabel);
     }
+    // Determine the starting day index (Sunday as 0).
     LocalDate firstOfMonth = currentYearMonth.atDay(1);
-    int firstDayIndex = firstOfMonth.getDayOfWeek().getValue() % 7;
-
-    for (int i = 0; i < firstDayIndex; i++) {
+    int dayOfWeekIndex = firstOfMonth.getDayOfWeek().getValue() % 7;
+    for (int i = 0; i < dayOfWeekIndex; i++) {
       calendarPanel.add(new JLabel(""));
     }
     int daysInMonth = currentYearMonth.lengthOfMonth();
@@ -131,90 +187,101 @@ public class SwingCalendarView implements ICalendarView{
     calendarPanel.revalidate();
     calendarPanel.repaint();
   }
+
+  // When a date is clicked, show events for that day.
+  // If no events exist, prompt the user to create one.
+  // If events exist, offer to edit an existing event or create a new one.
   private void showEventsForDay(LocalDate date) {
     String command = "print events on " + date.toString();
     String result = controller.processInput(command);
-    if (result.contains("- Event")) {
-      int option = JOptionPane.showOptionDialog(
-          frame,
-          result,
-          "Events on " + date.toString(),
-          JOptionPane.YES_NO_OPTION,
-          JOptionPane.INFORMATION_MESSAGE,
-          null,
-          new String[]{"OK", "Edit Event"},
-          "OK");
-      if (option == 1) {
-        editEventForDay(date);
+    if (result.contains("No events")) {
+      int option = JOptionPane.showConfirmDialog(this,
+          "No events scheduled on " + date + ". Would you like to create one?",
+          "No Events", JOptionPane.YES_NO_OPTION);
+      if (option == JOptionPane.YES_OPTION) {
+        createEventDialog(date);
       }
     } else {
-      JOptionPane.showMessageDialog(frame, result, "Events on " + date.toString(), JOptionPane.INFORMATION_MESSAGE);
+      Object[] options = {"Edit an Existing Event", "Create New Event", "Cancel"};
+      int choice = JOptionPane.showOptionDialog(this, result, "Events on " + date,
+          JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.INFORMATION_MESSAGE,
+          null, options, options[0]);
+      if (choice == 0) {
+        String[] eventLines = result.split("\n");
+        if (eventLines.length == 1) {
+          editEventForDay(date, eventLines[0]);
+        } else {
+          String selectedEvent = (String) JOptionPane.showInputDialog(this,
+              "Select an event to edit:", "Edit Event",
+              JOptionPane.PLAIN_MESSAGE, null, eventLines, eventLines[0]);
+          if (selectedEvent != null && !selectedEvent.isEmpty()) {
+            editEventForDay(date, selectedEvent);
+          }
+        }
+      } else if (choice == 1) {
+        createEventDialog(date);
+      }
     }
   }
 
-private void editEventForDay(LocalDate date) {
-  JPanel panel = new JPanel(new GridLayout(0, 2));
-  JTextField eventNameField = new JTextField();
-  JTextField startField = new JTextField(date.toString() + "THH:mm");
-  JTextField endField = new JTextField(date.toString() + "THH:mm");
-  JTextField propertyField = new JTextField();
-  JTextField newValueField = new JTextField();
-
-  panel.add(new JLabel("Event Name:"));
-  panel.add(eventNameField);
-  panel.add(new JLabel("Start DateTime:"));
-  panel.add(startField);
-  panel.add(new JLabel("End DateTime:"));
-  panel.add(endField);
-  panel.add(new JLabel("Property to Edit:"));
-  panel.add(propertyField);
-  panel.add(new JLabel("New Value:"));
-  panel.add(newValueField);
-
-  int result = JOptionPane.showConfirmDialog(frame, panel, "Edit Event on " + date.toString(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-  if (result == JOptionPane.OK_OPTION) {
-    String command = "edit event " + propertyField.getText().trim() + " \"" + eventNameField.getText().trim() +
-        "\" from " + startField.getText().trim() + " to " + endField.getText().trim() +
-        " with " + newValueField.getText().trim();
-    String response = controller.processInput(command);
-    JOptionPane.showMessageDialog(frame, response, "Edit Event", JOptionPane.INFORMATION_MESSAGE);
-    refreshCalendarPanel();
-  }
-}
-
-
-
-  private void createEventDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
+  // Dialog for creating a new event.
+  // If a date is provided, pre-populate the start/end fields.
+  // The recurring event options include weekday checkboxes and recurrence type.
+  private void createEventDialog(LocalDate date) {
+    JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
     JTextField eventNameField = new JTextField();
-    JTextField startField = new JTextField("yyyy-MM-ddTHH:mm");
-    JTextField endField = new JTextField("yyyy-MM-ddTHH:mm");
+    String defaultStart = (date != null) ? date.toString() + "T09:00" : "yyyy-MM-ddTHH:mm";
+    String defaultEnd = (date != null) ? date.toString() + "T10:00" : "yyyy-MM-ddTHH:mm";
+    JTextField startField = new JTextField(defaultStart);
+    JTextField endField = new JTextField(defaultEnd);
     JTextField descriptionField = new JTextField();
     JTextField locationField = new JTextField();
     JCheckBox privateCheckBox = new JCheckBox("Private");
 
+    // Recurring event options.
     JCheckBox recurringCheckBox = new JCheckBox("Recurring");
-    JTextField recurrenceDaysField = new JTextField();
-    recurrenceDaysField.setEnabled(false);
+    JPanel recurringPanel = new JPanel(new GridLayout(0, 1, 5, 5));
+    recurringPanel.setBorder(BorderFactory.createTitledBorder("Recurring Options"));
+    recurringPanel.setVisible(false);
 
-    JRadioButton forTimesRadioButton = new JRadioButton("For times", true);
-    JRadioButton untilRadioButton = new JRadioButton("Until date");
-    forTimesRadioButton.setEnabled(false);
-    untilRadioButton.setEnabled(false);
+    // Weekdays selection panel.
+    JPanel weekdaysPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    weekdaysPanel.add(new JLabel("Weekdays:"));
+    String[] days = {"M", "T", "W", "R", "F", "S", "U"};
+    JCheckBox[] dayCheckboxes = new JCheckBox[days.length];
+    for (int i = 0; i < days.length; i++) {
+      dayCheckboxes[i] = new JCheckBox(days[i]);
+      weekdaysPanel.add(dayCheckboxes[i]);
+    }
+    recurringPanel.add(weekdaysPanel);
+
+    // Recurrence type: either "For" a number of times or "Until" a date.
+    JPanel recurrenceTypePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    JRadioButton forTimesRadioButton = new JRadioButton("For");
+    JRadioButton untilDateRadioButton = new JRadioButton("Until");
     ButtonGroup recurrenceGroup = new ButtonGroup();
     recurrenceGroup.add(forTimesRadioButton);
-    recurrenceGroup.add(untilRadioButton);
+    recurrenceGroup.add(untilDateRadioButton);
+    forTimesRadioButton.setSelected(true);
+    recurrenceTypePanel.add(forTimesRadioButton);
+    JTextField forTimesField = new JTextField(5);
+    forTimesField.setToolTipText("Number of occurrences");
+    recurrenceTypePanel.add(forTimesField);
+    recurrenceTypePanel.add(untilDateRadioButton);
+    JTextField untilDateField = new JTextField(10);
+    untilDateField.setToolTipText("yyyy-MM-dd");
+    untilDateField.setEnabled(false);
+    recurrenceTypePanel.add(untilDateField);
+    recurringPanel.add(recurrenceTypePanel);
 
-    JTextField recurrenceValueField = new JTextField();
-    recurrenceValueField.setEnabled(false);
+    // Enable/disable the untilDateField based on the selected radio button.
+    forTimesRadioButton.addActionListener(e -> untilDateField.setEnabled(false));
+    untilDateRadioButton.addActionListener(e -> untilDateField.setEnabled(true));
 
-
+    // Show recurring options if the recurring checkbox is selected.
     recurringCheckBox.addActionListener(e -> {
       boolean selected = recurringCheckBox.isSelected();
-      recurrenceDaysField.setEnabled(selected);
-      forTimesRadioButton.setEnabled(selected);
-      untilRadioButton.setEnabled(selected);
-      recurrenceValueField.setEnabled(selected);
+      recurringPanel.setVisible(selected);
     });
 
     panel.add(new JLabel("Event Name:"));
@@ -227,22 +294,16 @@ private void editEventForDay(LocalDate date) {
     panel.add(descriptionField);
     panel.add(new JLabel("Location:"));
     panel.add(locationField);
-    panel.add(new JLabel("Is Private:"));
+    panel.add(new JLabel("Private:"));
     panel.add(privateCheckBox);
-
     panel.add(new JLabel("Recurring:"));
     panel.add(recurringCheckBox);
-    panel.add(new JLabel("Recurrence Days (e.g., MTW):"));
-    panel.add(recurrenceDaysField);
-    panel.add(new JLabel("Recurrence Type:"));
-    JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    radioPanel.add(forTimesRadioButton);
-    radioPanel.add(untilRadioButton);
-    panel.add(radioPanel);
-    panel.add(new JLabel("Recurrence Value:"));
-    panel.add(recurrenceValueField);
+    panel.add(new JLabel("Recurring Options:"));
+    panel.add(recurringPanel);
 
-    int result = JOptionPane.showConfirmDialog(frame, panel, "Create New Event", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    int result = JOptionPane.showConfirmDialog(this, panel,
+        "Create New Event" + (date != null ? " on " + date.toString() : ""),
+        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (result == JOptionPane.OK_OPTION) {
       String command = "create event \"" + eventNameField.getText().trim() + "\" from " +
           startField.getText().trim() + " to " + endField.getText().trim();
@@ -254,149 +315,43 @@ private void editEventForDay(LocalDate date) {
       }
       command += privateCheckBox.isSelected() ? " private" : " public";
       if (recurringCheckBox.isSelected()) {
-        String days = recurrenceDaysField.getText().trim();
-        if (!days.isEmpty()) {
-          command += " repeats " + days;
+        // Gather selected weekdays.
+        StringBuilder weekdays = new StringBuilder();
+        for (JCheckBox cb : dayCheckboxes) {
+          if (cb.isSelected()) {
+            weekdays.append(cb.getText());
+          }
+        }
+        if (weekdays.length() > 0) {
+          command += " repeats " + weekdays.toString();
           if (forTimesRadioButton.isSelected()) {
-            String times = recurrenceValueField.getText().trim();
-            command += " for " + times + " times";
-          } else if (untilRadioButton.isSelected()) {
-            String untilDate = recurrenceValueField.getText().trim();
-            command += " until " + untilDate;
+            String times = forTimesField.getText().trim();
+            if (!times.isEmpty()) {
+              command += " for " + times + " times";
+            }
+          } else if (untilDateRadioButton.isSelected()) {
+            String untilDate = untilDateField.getText().trim();
+            if (!untilDate.isEmpty()) {
+              command += " until " + untilDate;
+            }
           }
         }
       }
       String response = controller.processInput(command);
-      JOptionPane.showMessageDialog(frame, response, "Create Event", JOptionPane.INFORMATION_MESSAGE);
+      JOptionPane.showMessageDialog(this, response, "Create Event", JOptionPane.INFORMATION_MESSAGE);
       refreshCalendarPanel();
     }
   }
 
-
-  private void editCalendarDialog() {
-    JPanel mainPanel = new JPanel(new BorderLayout());
-    JPanel calendarNamePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    calendarNamePanel.add(new JLabel("Calendar to Edit: "));
-    JTextField calendarNameField = new JTextField(15);
-    calendarNamePanel.add(calendarNameField);
-    JPanel propertyPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    propertyPanel.add(new JLabel("Select property to edit: "));
-    String[] properties = {"Name", "Timezone"};
-    JComboBox<String> propertyCombo = new JComboBox<>(properties);
-    propertyPanel.add(propertyCombo);
-    JPanel cardPanel = new JPanel(new CardLayout());
-
-    JPanel namePanel = new JPanel(new GridLayout(1, 2));
-    namePanel.add(new JLabel("New Calendar Name:"));
-    JTextField newNameField = new JTextField();
-    namePanel.add(newNameField);
-    JPanel timezonePanel = new JPanel(new GridLayout(1, 2));
-    timezonePanel.add(new JLabel("New Timezone:"));
-    DefaultComboBoxModel<String> tzModel = new DefaultComboBoxModel<>();
-    tzModel.addElement("None");
-    java.util.TreeSet<String> zones = new java.util.TreeSet<>(ZoneId.getAvailableZoneIds());
-    for (String zone : zones) {
-      tzModel.addElement(zone);
-    }
-    JComboBox<String> timezoneCombo = new JComboBox<>(tzModel);
-    timezoneCombo.setSelectedIndex(0);
-    timezonePanel.add(timezoneCombo);
-    cardPanel.add(namePanel, "Name");
-    cardPanel.add(timezonePanel, "Timezone");
-    propertyCombo.addActionListener(e -> {
-      CardLayout cl = (CardLayout) cardPanel.getLayout();
-      String selected = (String) propertyCombo.getSelectedItem();
-      cl.show(cardPanel, selected);
-    });
-
-    mainPanel.add(calendarNamePanel, BorderLayout.NORTH);
-    JPanel centerPanel = new JPanel(new BorderLayout());
-    centerPanel.add(propertyPanel, BorderLayout.NORTH);
-    centerPanel.add(cardPanel, BorderLayout.CENTER);
-    mainPanel.add(centerPanel, BorderLayout.CENTER);
-
-    int result = JOptionPane.showConfirmDialog(frame, mainPanel, "Edit Calendar",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (result == JOptionPane.OK_OPTION) {
-      String targetCalendar = calendarNameField.getText().trim();
-      if (targetCalendar.isEmpty()) {
-        JOptionPane.showMessageDialog(frame, "Calendar name cannot be empty", "Error", JOptionPane.ERROR_MESSAGE);
-        return;
-      }
-      String selectedProp = (String) propertyCombo.getSelectedItem();
-      String command = "edit calendar --name " + targetCalendar + " --property ";
-      String response = "";
-      if (selectedProp.equals("Name")) {
-        String newName = newNameField.getText().trim();
-        if (newName.isEmpty()) {
-          JOptionPane.showMessageDialog(frame, "New calendar name cannot be empty", "Error", JOptionPane.ERROR_MESSAGE);
-          return;
-        }
-        command += "name " + newName;
-        response = controller.processInput(command);
-        if (targetCalendar.equalsIgnoreCase(activeCalendarName)) {
-          activeCalendarName = newName;
-          activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
-        }
-      } else if (selectedProp.equals("Timezone")) {
-        String newTimezone = ((String) timezoneCombo.getSelectedItem()).trim();
-        if (newTimezone.equals("None")) {
-          JOptionPane.showMessageDialog(frame, "Please select a valid timezone.", "Error", JOptionPane.ERROR_MESSAGE);
-          return;
-        }
-        command += "timezone " + newTimezone;
-        response = controller.processInput(command);
-      }
-      JOptionPane.showMessageDialog(frame, response, "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
-    }
-  }
-
-
-
-  private void createCalendarDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField calendarNameField = new JTextField();
-    JTextField timezoneField = new JTextField(ZoneId.systemDefault().toString());
-    panel.add(new JLabel("Calendar Name:"));
-    panel.add(calendarNameField);
-    panel.add(new JLabel("Timezone:"));
-    panel.add(timezoneField);
-
-    int result = JOptionPane.showConfirmDialog(frame, panel, "Create New Calendar", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (result == JOptionPane.OK_OPTION) {
-      String name = calendarNameField.getText().trim();
-      String timezone = timezoneField.getText().trim();
-      String command = "create calendar --name " + name + " --timezone " + timezone;
-      String response = controller.processInput(command);
-      JOptionPane.showMessageDialog(frame, response, "Create Calendar", JOptionPane.INFORMATION_MESSAGE);
-      if (response.contains("Calendar created")) {
-        controller.processInput("use calendar --name " + name);
-      }
-    }
-  }
-
-
-  private void switchCalendarDialog() {
-    String newCalendar = JOptionPane.showInputDialog(frame, "Enter calendar name to switch to:", "Switch Calendar", JOptionPane.PLAIN_MESSAGE);
-    if (newCalendar != null && !newCalendar.trim().isEmpty()) {
-      String command = "use calendar --name " + newCalendar.trim();
-      try {
-        String response = controller.processInput(command);
-        activeCalendarName = newCalendar.trim();
-        activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
-        JOptionPane.showMessageDialog(frame, response, "Switch Calendar", JOptionPane.INFORMATION_MESSAGE);
-      } catch (Exception ex) {
-        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-      }
-    }
-  }
-
-  private void editSingleEventDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField eventNameField = new JTextField();
-    JTextField startField = new JTextField("yyyy-MM-ddTHH:mm");
-    JTextField endField = new JTextField("yyyy-MM-ddTHH:mm");
-    JTextField propertyField = new JTextField();
+  // Dialog for editing an event on a specific date.
+  private void editEventForDay(LocalDate date, String eventDescription) {
+    // Assume the event name is the first token (before a colon) in the description.
+    String defaultEventName = eventDescription.split(":")[0];
+    JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
+    JTextField eventNameField = new JTextField(defaultEventName);
+    JTextField startField = new JTextField(date.toString() + "T09:00");
+    JTextField endField = new JTextField(date.toString() + "T10:00");
+    JTextField propertyField = new JTextField("name");
     JTextField newValueField = new JTextField();
 
     panel.add(new JLabel("Event Name:"));
@@ -410,82 +365,78 @@ private void editEventForDay(LocalDate date) {
     panel.add(new JLabel("New Value:"));
     panel.add(newValueField);
 
-    int result = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    int result = JOptionPane.showConfirmDialog(this, panel,
+        "Edit Event on " + date.toString(), JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (result == JOptionPane.OK_OPTION) {
       String command = "edit event " + propertyField.getText().trim() + " \"" + eventNameField.getText().trim() +
           "\" from " + startField.getText().trim() + " to " + endField.getText().trim() +
           " with " + newValueField.getText().trim();
       String response = controller.processInput(command);
-      JOptionPane.showMessageDialog(frame, response, "Edit Single Event", JOptionPane.INFORMATION_MESSAGE);
+      JOptionPane.showMessageDialog(this, response, "Edit Event", JOptionPane.INFORMATION_MESSAGE);
       refreshCalendarPanel();
     }
   }
 
+  // Dialog for creating a new calendar.
+  private void createCalendarDialog() {
+    JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
+    JTextField calendarNameField = new JTextField();
+    JTextField timezoneField = new JTextField(ZoneId.systemDefault().toString());
+    panel.add(new JLabel("Calendar Name:"));
+    panel.add(calendarNameField);
+    panel.add(new JLabel("Timezone:"));
+    panel.add(timezoneField);
 
-  private void editMultipleEventsDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField eventNameField = new JTextField();
-    JTextField propertyField = new JTextField();
-    JTextField newValueField = new JTextField();
-    JTextField fromField = new JTextField("yyyy-MM-ddTHH:mm (optional)");
-
-    panel.add(new JLabel("Event Name:"));
-    panel.add(eventNameField);
-    panel.add(new JLabel("Property to Edit:"));
-    panel.add(propertyField);
-    panel.add(new JLabel("New Value:"));
-    panel.add(newValueField);
-    panel.add(new JLabel("From DateTime (optional):"));
-    panel.add(fromField);
-
-    int result = JOptionPane.showConfirmDialog(frame, panel, "Edit Multiple Events",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    int result = JOptionPane.showConfirmDialog(this, panel,
+        "Create New Calendar", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (result == JOptionPane.OK_OPTION) {
-      String eventName = eventNameField.getText().trim();
-      String property = propertyField.getText().trim();
-      String newValue = newValueField.getText().trim();
-      String fromValue = fromField.getText().trim();
-      String command;
-      if (fromValue.isEmpty() || fromValue.equals("yyyy-MM-ddTHH:mm (optional)")) {
-        command = "edit events " + property + " \"" + eventName + "\" " + newValue;
-      } else {
-        command = "edit events " + property + " \"" + eventName + "\" from " + fromValue + " with "
-            + newValue;
-      }
+      String name = calendarNameField.getText().trim();
+      String timezone = timezoneField.getText().trim();
+      String command = "create calendar --name " + name + " --timezone " + timezone;
       String response = controller.processInput(command);
-      JOptionPane.showMessageDialog(frame, response, "Edit Multiple Events",
-          JOptionPane.INFORMATION_MESSAGE);
-      refreshCalendarPanel();
+      JOptionPane.showMessageDialog(this, response, "Create Calendar", JOptionPane.INFORMATION_MESSAGE);
+      if (response.contains("Calendar created")) {
+        controller.processInput("use calendar --name " + name);
+        activeCalendarName = name;
+        activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+        if (!calendarColors.containsKey(name)) {
+          calendarColors.put(name, new Color((int)(Math.random()*0x1000000)));
+          calendarDropdown.addItem(name);
+        }
+        refreshCalendarPanel();
+      }
     }
   }
 
+  // Dialog for importing a calendar CSV file.
   private void importCalendarDialog() {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setDialogTitle("Import Calendar from CSV");
-    int userSelection = fileChooser.showOpenDialog(frame);
+    int userSelection = fileChooser.showOpenDialog(this);
     if (userSelection == JFileChooser.APPROVE_OPTION) {
       File fileToImport = fileChooser.getSelectedFile();
       String command = "import cal " + fileToImport.getAbsolutePath();
       String response = controller.processInput(command);
-      JOptionPane.showMessageDialog(frame, response, "Import Calendar", JOptionPane.INFORMATION_MESSAGE);
+      JOptionPane.showMessageDialog(this, response, "Import Calendar", JOptionPane.INFORMATION_MESSAGE);
       refreshCalendarPanel();
     }
   }
 
+  // Dialog for exporting the calendar to a CSV file.
   private void exportCalendarDialog() {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setDialogTitle("Export Calendar to CSV");
-    int userSelection = fileChooser.showSaveDialog(frame);
+    int userSelection = fileChooser.showSaveDialog(this);
     if (userSelection == JFileChooser.APPROVE_OPTION) {
       File fileToSave = fileChooser.getSelectedFile();
       String command = "export cal " + fileToSave.getAbsolutePath();
       String response = controller.processInput(command);
-      JOptionPane.showMessageDialog(frame, response, "Export Calendar", JOptionPane.INFORMATION_MESSAGE);
+      JOptionPane.showMessageDialog(this, response, "Export Calendar", JOptionPane.INFORMATION_MESSAGE);
     }
   }
 
   @Override
   public void input() {
-
+    // Implementation for interactive input if needed.
   }
 }
