@@ -214,9 +214,84 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
     calendarPanel.repaint();
   }
 
-  // When a date is clicked in the month view:
-  // If no events exist, prompt the user to create one.
-  // If events exist, offer to edit an event or create a new one.
+  private void editCalendarDialog() {
+    JPanel mainPanel = new JPanel(new BorderLayout());
+    JPanel calendarNamePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    calendarNamePanel.add(new JLabel("Calendar to Edit: "));
+    JTextField calendarNameField = new JTextField(15);
+    calendarNamePanel.add(calendarNameField);
+    JPanel propertyPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    propertyPanel.add(new JLabel("Select property to edit: "));
+    String[] properties = {"Name", "Timezone"};
+    JComboBox<String> propertyCombo = new JComboBox<>(properties);
+    propertyPanel.add(propertyCombo);
+    JPanel cardPanel = new JPanel(new CardLayout());
+
+    JPanel namePanel = new JPanel(new GridLayout(1, 2));
+    namePanel.add(new JLabel("New Calendar Name:"));
+    JTextField newNameField = new JTextField();
+    namePanel.add(newNameField);
+    JPanel timezonePanel = new JPanel(new GridLayout(1, 2));
+    timezonePanel.add(new JLabel("New Timezone:"));
+    DefaultComboBoxModel<String> tzModel = new DefaultComboBoxModel<>();
+    tzModel.addElement("None");
+    java.util.TreeSet<String> zones = new java.util.TreeSet<>(ZoneId.getAvailableZoneIds());
+    for (String zone : zones) {
+      tzModel.addElement(zone);
+    }
+    JComboBox<String> timezoneCombo = new JComboBox<>(tzModel);
+    timezoneCombo.setSelectedIndex(0);
+    timezonePanel.add(timezoneCombo);
+    cardPanel.add(namePanel, "Name");
+    cardPanel.add(timezonePanel, "Timezone");
+    propertyCombo.addActionListener(e -> {
+      CardLayout cl = (CardLayout) cardPanel.getLayout();
+      String selected = (String) propertyCombo.getSelectedItem();
+      cl.show(cardPanel, selected);
+    });
+
+    mainPanel.add(calendarNamePanel, BorderLayout.NORTH);
+    JPanel centerPanel = new JPanel(new BorderLayout());
+    centerPanel.add(propertyPanel, BorderLayout.NORTH);
+    centerPanel.add(cardPanel, BorderLayout.CENTER);
+    mainPanel.add(centerPanel, BorderLayout.CENTER);
+
+    int result = JOptionPane.showConfirmDialog(this, mainPanel, "Edit Calendar",
+        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    if (result == JOptionPane.OK_OPTION) {
+      String targetCalendar = calendarNameField.getText().trim();
+      if (targetCalendar.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Calendar name cannot be empty", "Error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
+      String selectedProp = (String) propertyCombo.getSelectedItem();
+      String command = "edit calendar --name " + targetCalendar + " --property ";
+      String response = "";
+      if (selectedProp.equals("Name")) {
+        String newName = newNameField.getText().trim();
+        if (newName.isEmpty()) {
+          JOptionPane.showMessageDialog(this, "New calendar name cannot be empty", "Error", JOptionPane.ERROR_MESSAGE);
+          return;
+        }
+        command += "name " + newName;
+        response = controller.processInput(command);
+        if (targetCalendar.equalsIgnoreCase(activeCalendarName)) {
+          activeCalendarName = newName;
+          activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+        }
+      } else if (selectedProp.equals("Timezone")) {
+        String newTimezone = ((String) timezoneCombo.getSelectedItem()).trim();
+        if (newTimezone.equals("None")) {
+          JOptionPane.showMessageDialog(this, "Please select a valid timezone.", "Error", JOptionPane.ERROR_MESSAGE);
+          return;
+        }
+        command += "timezone " + newTimezone;
+        response = controller.processInput(command);
+      }
+      JOptionPane.showMessageDialog(this, response, "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+    }
+  }
+
   private void showEventsForDay(LocalDate date) {
     String command = "print events on " + date.toString();
     String result = controller.processInput(command);
