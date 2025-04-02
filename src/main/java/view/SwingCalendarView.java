@@ -40,7 +40,6 @@ public class SwingCalendarView implements ICalendarView{
     frame.setSize(800, 600);
     frame.setLayout(new BorderLayout());
 
-    // Create navigation panel for month controls.
     JPanel navigationPanel = new JPanel();
     JButton prevButton = new JButton("Previous Month");
     JButton nextButton = new JButton("Next Month");
@@ -60,24 +59,18 @@ public class SwingCalendarView implements ICalendarView{
     navigationPanel.add(monthLabel);
     navigationPanel.add(nextButton);
 
-    // Create active calendar label.
     activeCalendarLabel = new JLabel("Active Calendar: " + activeCalendarName, SwingConstants.CENTER);
     activeCalendarLabel.setForeground(Color.BLUE);
 
-    // Create a top panel combining both navigationPanel and activeCalendarLabel.
     JPanel topPanel = new JPanel(new BorderLayout());
     topPanel.add(navigationPanel, BorderLayout.NORTH);
     topPanel.add(activeCalendarLabel, BorderLayout.SOUTH);
 
-    // Add the topPanel only to the frame's NORTH region.
     frame.add(topPanel, BorderLayout.NORTH);
 
-    // Create calendar panel.
     calendarPanel = new JPanel(new GridLayout(0, 7));
     refreshCalendarPanel();
     frame.add(calendarPanel, BorderLayout.CENTER);
-
-    // Create control panel with buttons.
     JPanel controlPanel = new JPanel();
     JButton createEventButton = new JButton("Create Event");
     createEventButton.addActionListener(e -> createEventDialog());
@@ -94,7 +87,6 @@ public class SwingCalendarView implements ICalendarView{
     JButton createCalendarButton = new JButton("Create Calendar");
     createCalendarButton.addActionListener(e -> createCalendarDialog());
     controlPanel.add(createCalendarButton);
-    // NEW: Add Import Calendar button
     JButton importCalendarButton = new JButton("Import Calendar");
     importCalendarButton.addActionListener(e -> importCalendarDialog());
     controlPanel.add(importCalendarButton);
@@ -139,7 +131,6 @@ public class SwingCalendarView implements ICalendarView{
     String command = "print events on " + date.toString();
     String result = controller.processInput(command);
     if (result.contains("- Event")) {
-      // Show option dialog with "OK" and "Edit" buttons.
       int option = JOptionPane.showOptionDialog(
           frame,
           result,
@@ -149,20 +140,18 @@ public class SwingCalendarView implements ICalendarView{
           null,
           new String[]{"OK", "Edit Event"},
           "OK");
-      if (option == 1) { // "Edit Event" selected
+      if (option == 1) {
         editEventForDay(date);
       }
     } else {
-      // No events found or error message; simply show it.
       JOptionPane.showMessageDialog(frame, result, "Events on " + date.toString(), JOptionPane.INFORMATION_MESSAGE);
     }
   }
 
 private void editEventForDay(LocalDate date) {
   JPanel panel = new JPanel(new GridLayout(0, 2));
-  // Pre-fill the start field with the selected date as default.
   JTextField eventNameField = new JTextField();
-  JTextField startField = new JTextField(date.toString() + "THH:mm"); // User must enter proper time
+  JTextField startField = new JTextField(date.toString() + "THH:mm");
   JTextField endField = new JTextField(date.toString() + "THH:mm");
   JTextField propertyField = new JTextField();
   JTextField newValueField = new JTextField();
@@ -215,7 +204,7 @@ private void editEventForDay(LocalDate date) {
     JTextField recurrenceValueField = new JTextField();
     recurrenceValueField.setEnabled(false);
 
-    // When the recurring checkbox is selected, enable extra fields
+
     recurringCheckBox.addActionListener(e -> {
       boolean selected = recurringCheckBox.isSelected();
       recurrenceDaysField.setEnabled(selected);
@@ -246,7 +235,7 @@ private void editEventForDay(LocalDate date) {
     radioPanel.add(forTimesRadioButton);
     radioPanel.add(untilRadioButton);
     panel.add(radioPanel);
-    panel.add(new JLabel("Recurrence Value:")); // number of times or end date
+    panel.add(new JLabel("Recurrence Value:"));
     panel.add(recurrenceValueField);
 
     int result = JOptionPane.showConfirmDialog(frame, panel, "Create New Event", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -273,7 +262,6 @@ private void editEventForDay(LocalDate date) {
           }
         }
       }
-      // Process the command and show response
       String response = controller.processInput(command);
       JOptionPane.showMessageDialog(frame, response, "Create Event", JOptionPane.INFORMATION_MESSAGE);
       refreshCalendarPanel();
@@ -296,21 +284,19 @@ private void editEventForDay(LocalDate date) {
       String command = "create calendar --name " + name + " --timezone " + timezone;
       String response = controller.processInput(command);
       JOptionPane.showMessageDialog(frame, response, "Create Calendar", JOptionPane.INFORMATION_MESSAGE);
-      // If calendar creation successful, switch to it.
       if (response.contains("Calendar created")) {
         controller.processInput("use calendar --name " + name);
       }
     }
   }
 
-  // NEW: Method to switch the current active calendar via a dialog
+
   private void switchCalendarDialog() {
     String newCalendar = JOptionPane.showInputDialog(frame, "Enter calendar name to switch to:", "Switch Calendar", JOptionPane.PLAIN_MESSAGE);
     if (newCalendar != null && !newCalendar.trim().isEmpty()) {
       String command = "use calendar --name " + newCalendar.trim();
       try {
         String response = controller.processInput(command);
-        // If no exception, update the active calendar name and label.
         activeCalendarName = newCalendar.trim();
         activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
         JOptionPane.showMessageDialog(frame, response, "Switch Calendar", JOptionPane.INFORMATION_MESSAGE);
@@ -341,7 +327,6 @@ private void editEventForDay(LocalDate date) {
 
     int result = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (result == JOptionPane.OK_OPTION) {
-      // Build command for editing a single event (calls editSingleEvent method)
       String command = "edit event " + propertyField.getText().trim() + " \"" + eventNameField.getText().trim() +
           "\" from " + startField.getText().trim() + " to " + endField.getText().trim() +
           " with " + newValueField.getText().trim();
@@ -351,7 +336,7 @@ private void editEventForDay(LocalDate date) {
     }
   }
 
-  // NEW: Dialog to edit multiple events (by name; optionally with a start date filter)
+
   private void editMultipleEventsDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
     JTextField eventNameField = new JTextField();
@@ -377,10 +362,8 @@ private void editEventForDay(LocalDate date) {
       String fromValue = fromField.getText().trim();
       String command;
       if (fromValue.isEmpty() || fromValue.equals("yyyy-MM-ddTHH:mm (optional)")) {
-        // Edit all events with the matching name (calls editEvents)
         command = "edit events " + property + " \"" + eventName + "\" " + newValue;
       } else {
-        // Edit events with matching name that start at or after the given time (calls editEventsFrom)
         command = "edit events " + property + " \"" + eventName + "\" from " + fromValue + " with "
             + newValue;
       }
@@ -397,7 +380,6 @@ private void editEventForDay(LocalDate date) {
     int userSelection = fileChooser.showOpenDialog(frame);
     if (userSelection == JFileChooser.APPROVE_OPTION) {
       File fileToImport = fileChooser.getSelectedFile();
-      // Build the command with the absolute file path.
       String command = "import cal " + fileToImport.getAbsolutePath();
       String response = controller.processInput(command);
       JOptionPane.showMessageDialog(frame, response, "Import Calendar", JOptionPane.INFORMATION_MESSAGE);
