@@ -24,6 +24,7 @@ public class SwingCalendarView implements ICalendarView {
   // For switching calendars via dropdown.
   private JComboBox<String> calendarDropdown;
   private DefaultComboBoxModel<String> calendarModel = new DefaultComboBoxModel<>(new String[] { "Default" });
+  SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 
   public SwingCalendarView(Features features) {
     this.features = features;
@@ -164,7 +165,7 @@ public class SwingCalendarView implements ICalendarView {
     if (option == 0) {
       createEventDialog(date);
     } else if (option == 1 && !(events == null || events.isEmpty() || events.contains("No events"))) {
-      editSingleEventDialog();
+      editSingleEventDialog(date);
     }
   }
 
@@ -191,7 +192,7 @@ public class SwingCalendarView implements ICalendarView {
 
 
     JTextField eventNameField = new JTextField();
-    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+
 
 
    // String defaultStart = date.toString() + "T09:00";
@@ -346,24 +347,47 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
-  private void editSingleEventDialog() {
+  private void editSingleEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
+    // Create JSpinner for start date/time.
+    JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
+    startSpinner.setEditor(startEditor);
+    startSpinner.setValue(new Date()); // Default value: current date/time
+
+// Create JSpinner for end date/time.
+    JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
+    endSpinner.setEditor(endEditor);
+    endSpinner.setValue(new Date()); // Default value: current date/time
+
+    startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
+    endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
+
+// Add the spinners to the panel instead of JTextFields.
     JTextField eventNameField = new JTextField();
-    JTextField startField = new JTextField("yyyy-MM-ddTHH:mm");
-    JTextField endField = new JTextField("yyyy-MM-ddTHH:mm");
+    String defaultStart = sdf.format(startSpinner.getValue());
+    String defaultEnd = sdf.format(endSpinner.getValue());
+    JTextField startField = new JTextField(defaultStart);
+    JTextField endField = new JTextField(defaultEnd);
     JTextField propertyField = new JTextField();
     JTextField newValueField = new JTextField();
     panel.add(new JLabel("Event Name:")); panel.add(eventNameField);
-    panel.add(new JLabel("Start DateTime:")); panel.add(startField);
-    panel.add(new JLabel("End DateTime:")); panel.add(endField);
+    panel.add(new JLabel("Start DateTime:")); panel.add(startSpinner);
+    panel.add(new JLabel("End DateTime:")); panel.add(endSpinner);
     panel.add(new JLabel("Property to Edit:")); panel.add(propertyField);
     panel.add(new JLabel("New Value:")); panel.add(newValueField);
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
+      try{
       features.editSingleEvent(propertyField.getText().trim(),
           eventNameField.getText().trim(), startField.getText().trim(),
           endField.getText().trim(), newValueField.getText().trim());
+      JOptionPane.showMessageDialog(frame, "Event updated", "Edit Event", JOptionPane.INFORMATION_MESSAGE);
+    } catch(Exception ex) {
+      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
       refreshCalendarPanel();
     }
   }
