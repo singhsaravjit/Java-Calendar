@@ -1,0 +1,14 @@
+package controller;
+
+public interface Features {
+
+  void createCalendar(String name, String timezone);
+  void switchCalendar(String calendarName);
+  void createEvent(String subject, String startDateTime, String endDateTime,
+      String description, String location,
+      boolean isPrivate, String recurringOptions);
+  void editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue);
+  void editMultipleEvents(String property, String subject, String fromDateTime, String newValue);
+  String getEventsOn(String date);
+
+}

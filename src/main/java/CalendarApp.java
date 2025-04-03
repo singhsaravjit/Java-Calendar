@@ -1,3 +1,5 @@
+import controller.CalendarFeaturesImpl;
+import controller.Features;
 import controller.IController;
 import java.io.FileReader;
 import java.io.InputStreamReader;
@@ -24,6 +26,7 @@ public class CalendarApp {
   public static void main(String[] args) {
     ICalendarManager manager = new CalendarManager();
     IController controller = new CalendarController(manager);
+    Features features = new CalendarFeaturesImpl(manager);
     ICalendarView calendarView;
 
     if (args.length == 0) {
@@ -52,7 +55,7 @@ public class CalendarApp {
       }
     }else if ("--gui".equalsIgnoreCase(args[0])) {
       javax.swing.SwingUtilities.invokeLater(() -> {
-        new SwingCalendarView(controller);
+        new SwingCalendarView(features);
       });
     }else {
       System.out.println("Invalid argument. Use --headless <file> or --interactive.");
