@@ -15,14 +15,15 @@ import java.util.Set;
  * SwingCalendarView implements ICalendarView and provides a modern-looking UI
  * for your calendar application. This version removes the left-hand calendar list
  * and bottom event buttons. Instead, when a user clicks on a date (in the month view)
- * or on a cell (in the weekly view), the user is prompted to create an event or edit
- * existing ones. In the Create Event dialog, a "Recurring" checkbox allows the user to
- * select weekdays and specify recurrence either by number of times or until a given date.
+ * the user can create or edit events. All events created in the month view are
+ * displayed in the week view, which is read-only and shows only the event subject
+ * in the hour cell corresponding to the event’s start time. Now, queries for events
+ * are appended with the active calendar to ensure events from other calendars do not appear.
  */
 public class SwingCalendarView extends JFrame implements ICalendarView {
 
   private IController controller;
-  private JPanel calendarPanel; // For month view
+  private JPanel calendarPanel; // For month view grid
   private JLabel monthLabel;
   private YearMonth currentYearMonth;
   private JLabel activeCalendarLabel;
@@ -81,29 +82,9 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
     setLayout(new BorderLayout(10, 10));
     ((JComponent) getContentPane()).setBorder(new EmptyBorder(10, 10, 10, 10));
 
-    // --- Top Navigation Bar: Month Navigation & Calendar Switcher ---
+    // --- Top Navigation Bar: Calendar Switcher & Active Calendar Label ---
     JPanel topPanel = new JPanel(new BorderLayout(10, 5));
     topPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
-
-    // Navigation: Previous/Next Month and Month Label.
-    JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 10));
-    JButton prevButton = new JButton("Previous Month");
-    JButton nextButton = new JButton("Next Month");
-    monthLabel = new JLabel("", SwingConstants.CENTER);
-    updateMonthLabel();
-    prevButton.addActionListener(e -> {
-      currentYearMonth = currentYearMonth.minusMonths(1);
-      updateMonthLabel();
-      refreshCalendarPanel();
-    });
-    nextButton.addActionListener(e -> {
-      currentYearMonth = currentYearMonth.plusMonths(1);
-      updateMonthLabel();
-      refreshCalendarPanel();
-    });
-    navPanel.add(prevButton);
-    navPanel.add(monthLabel);
-    navPanel.add(nextButton);
 
     // Calendar dropdown (for switching calendars).
     JPanel calendarSwitchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
@@ -122,20 +103,41 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
     activeCalendarLabel = new JLabel("Active Calendar: " + activeCalendarName, SwingConstants.CENTER);
     activeCalendarLabel.setForeground(Color.BLUE);
 
-    topPanel.add(navPanel, BorderLayout.CENTER);
     topPanel.add(calendarSwitchPanel, BorderLayout.EAST);
     topPanel.add(activeCalendarLabel, BorderLayout.SOUTH);
     add(topPanel, BorderLayout.NORTH);
 
     // --- Center: Main Panel with Month View and Weekly View Tabs ---
-    // We'll use a tabbed pane to let the user switch between a month view and a weekly view.
     JTabbedPane tabbedPane = new JTabbedPane();
+
+    JPanel monthViewPanel = new JPanel(new BorderLayout());
+    JPanel monthNavPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 5));
+    JButton prevMonthButton = new JButton("<"); // Arrow button only
+    JButton nextMonthButton = new JButton(">");
+
+    monthLabel = new JLabel("", SwingConstants.CENTER);
+    updateMonthLabel();
+    prevMonthButton.addActionListener(e -> {
+      currentYearMonth = currentYearMonth.minusMonths(1);
+      updateMonthLabel();
+      refreshCalendarPanel();
+    });
+    nextMonthButton.addActionListener(e -> {
+      currentYearMonth = currentYearMonth.plusMonths(1);
+      updateMonthLabel();
+      refreshCalendarPanel();
+    });
+    monthNavPanel.add(prevMonthButton);
+    monthNavPanel.add(monthLabel);
+    monthNavPanel.add(nextMonthButton);
 
     // Month View Panel.
     calendarPanel = new JPanel(new GridLayout(0, 7, 5, 5));
     refreshCalendarPanel();
     JScrollPane monthScroll = new JScrollPane(calendarPanel);
-    tabbedPane.addTab("Month View", monthScroll);
+    monthViewPanel.add(monthNavPanel, BorderLayout.NORTH);
+    monthViewPanel.add(monthScroll, BorderLayout.CENTER);
+    tabbedPane.addTab("Month View", monthViewPanel);
 
     // Weekly View Panel.
     weeklyPanel = new JPanel(new BorderLayout());
@@ -180,6 +182,7 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
     calendarPanel.setBackground(bg);
     JOptionPane.showMessageDialog(this, response, "Switch Calendar", JOptionPane.INFORMATION_MESSAGE);
     refreshCalendarPanel();
+    buildWeeklyView();  // Refresh weekly view to show events for the new calendar
   }
 
   // Update the month label text.
@@ -215,7 +218,8 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
   }
 
   private void showEventsForDay(LocalDate date) {
-    String command = "print events on " + date.toString();
+    // TODO: Append active calendar to the query so only events from the active calendar are shown.
+    String command = "print events on " + date.toString() + " --calendar " + activeCalendarName;
     String result = controller.processInput(command);
     if (result.contains("No events")) {
       int option = JOptionPane.showConfirmDialog(this,
@@ -417,12 +421,15 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
     }
   }
 
-  // Build the Weekly View panel.
   private void buildWeeklyView() {
     weeklyPanel.removeAll();
     weeklyPanel.setLayout(new BorderLayout());
 
-    // Week heading label (e.g., "April 13 - 19, 2020")
+    // Week navigation panel with left/right arrow buttons
+    JPanel navigationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+    JButton prevWeekButton = new JButton("<");
+    JButton nextWeekButton = new JButton(">");
+
     LocalDate endOfWeek = currentWeekStart.plusDays(6);
     String weekLabelText = String.format("%s %d - %s %d, %d",
         currentWeekStart.getMonth().toString(), currentWeekStart.getDayOfMonth(),
@@ -430,15 +437,32 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
         currentWeekStart.getYear());
     JLabel weekLabel = new JLabel(weekLabelText, SwingConstants.CENTER);
     weekLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-    weeklyPanel.add(weekLabel, BorderLayout.NORTH);
 
-    // Build the grid: 1 row for header (days) and rows for each hour.
+    navigationPanel.add(prevWeekButton);
+    navigationPanel.add(weekLabel);
+    navigationPanel.add(nextWeekButton);
+
+    // TODO: Action listeners for week navigation buttons
+    prevWeekButton.addActionListener(e -> {
+      currentWeekStart = currentWeekStart.minusWeeks(1); // Navigate to previous week
+      buildWeeklyView(); // Refresh weekly view
+    });
+    nextWeekButton.addActionListener(e -> {
+      currentWeekStart = currentWeekStart.plusWeeks(1); // Navigate to next week
+      buildWeeklyView(); // Refresh weekly view
+    });
+
+    weeklyPanel.add(navigationPanel, BorderLayout.NORTH);
+
+    // Build the grid panel for week view
     JPanel gridPanel = new JPanel(new GridBagLayout());
-    gridPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
+    gridPanel.setBorder(new EmptyBorder(10, 10, 10, 10)); // overall padding
     GridBagConstraints gbc = new GridBagConstraints();
     gbc.fill = GridBagConstraints.BOTH;
+    // TODO: Set insets for spacing between grid cells
+    gbc.insets = new Insets(5, 5, 5, 5);
 
-    // Header row: Days (Mon-Sun).
+    // Header row: Days (Mon-Sun)
     String[] dayNames = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
     for (int col = 1; col <= 7; col++) {
       gbc.gridx = col;
@@ -452,17 +476,21 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
       gridPanel.add(dayLabel, gbc);
     }
 
-    // Time labels and cells.
-    int firstHour = 8, lastHour = 18;
-    int totalRows = (lastHour - firstHour) + 1;
+    // Show full day: from 00:00 (12AM) to 23:00 (11PM)
+    int firstHour = 0;   // 12AM
+    int lastHour = 23;   // 11PM
+    int totalRows = (lastHour - firstHour) + 1; // 24 rows
     for (int row = 1; row <= totalRows; row++) {
+      // Set insets for spacing between rows
+      gbc.insets = new Insets(5, 5, 5, 5);
+
       // Time label in column 0.
       gbc.gridx = 0;
       gbc.gridy = row;
       gbc.weightx = 0.0;
       gbc.weighty = 0.0;
       int hour = firstHour + row - 1;
-      JLabel timeLabel = new JLabel(hour + ":00", SwingConstants.RIGHT);
+      JLabel timeLabel = new JLabel(String.format("%02d:00", hour), SwingConstants.RIGHT);
       timeLabel.setBorder(new EmptyBorder(0, 0, 0, 5));
       gridPanel.add(timeLabel, gbc);
 
@@ -471,23 +499,49 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
         gbc.gridx = col;
         gbc.gridy = row;
         gbc.weightx = 1.0;
-        gbc.weighty = 0.1;
+        gbc.weighty = 0.1; // allow cell expansion
         LocalDate cellDate = currentWeekStart.plusDays(col - 1);
         JPanel cellPanel = new JPanel(new BorderLayout());
         cellPanel.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200)));
-        final int currentHour = hour; // for use in lambda
 
-        cellPanel.addMouseListener(new MouseAdapter() {
-          @Override
-          public void mouseClicked(MouseEvent e) {
-            if (SwingUtilities.isLeftMouseButton(e)) {
-              JOptionPane.showMessageDialog(SwingCalendarView.this,
-                  "Clicked on " + cellDate + " at " + currentHour + ":00\n"
-                      + "(Open event creation/edit dialog here)",
-                  "Cell Clicked", JOptionPane.INFORMATION_MESSAGE);
+        // TODO: Query events for this cell's date and display only event names
+        // Only display event if its start hour equals the current cell's hour.
+        // Also append the active calendar to the query.
+        String eventsStr = controller.processInput("print events on " + cellDate.toString() + " --calendar " + activeCalendarName);
+        if (!eventsStr.contains("No events")) {
+          String[] eventLines = eventsStr.split("\n");
+          JPanel eventsListPanel = new JPanel();
+          eventsListPanel.setLayout(new BoxLayout(eventsListPanel, BoxLayout.Y_AXIS));
+          for (String line : eventLines) {
+            int startPos = line.indexOf("start=");
+            if (startPos != -1) {
+              int tIndex = line.indexOf("T", startPos);
+              if (tIndex != -1 && line.length() >= tIndex + 3) {
+                String hourStr = line.substring(tIndex + 1, tIndex + 3);
+                try {
+                  int eventHour = Integer.parseInt(hourStr);
+                  // Only add event if its start hour equals the current cell's hour
+                  if (eventHour == hour) {
+                    int subjIndex = line.indexOf("subject='");
+                    if (subjIndex != -1) {
+                      int subjectStart = subjIndex + "subject='".length();
+                      int subjectEnd = line.indexOf("'", subjectStart);
+                      String title = (subjectEnd != -1) ? line.substring(subjectStart, subjectEnd) : "";
+                      JLabel eventLabel = new JLabel(title, SwingConstants.CENTER);
+                      eventLabel.setFont(new Font("SansSerif", Font.PLAIN, 10));
+                      eventLabel.setForeground(Color.BLUE);
+                      eventsListPanel.add(eventLabel);
+                    }
+                  }
+                } catch (NumberFormatException ex) {
+                  // Skip event if hour cannot be parsed
+                }
+              }
             }
           }
-        });
+          cellPanel.add(eventsListPanel, BorderLayout.CENTER);
+        }
+        // TODO: Do not add any mouse listener to cellPanel (week view is read-only)
         gridPanel.add(cellPanel, gbc);
       }
     }
@@ -495,6 +549,9 @@ public class SwingCalendarView extends JFrame implements ICalendarView {
     JScrollPane scrollPane = new JScrollPane(gridPanel,
         ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
         ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+    // Set fixed preferred size to enable vertical scrolling without crowding the view
+    scrollPane.setPreferredSize(new Dimension(800, 400));
+
     weeklyPanel.add(scrollPane, BorderLayout.CENTER);
     weeklyPanel.revalidate();
     weeklyPanel.repaint();
