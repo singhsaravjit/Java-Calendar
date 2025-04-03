@@ -173,7 +173,6 @@ public class SwingCalendarView implements ICalendarView {
     JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
-    startSpinner.setValue(new Date()); // Default value: current date/time
 
 // Create JSpinner for end date/time.
     JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
@@ -185,11 +184,11 @@ public class SwingCalendarView implements ICalendarView {
     endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
 // Add the spinners to the panel instead of JTextFields.
     JTextField eventNameField = new JTextField();
-    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-    String defaultStart = sdf.format(startSpinner.getValue());
-    String defaultEnd = sdf.format(endSpinner.getValue());
-    JTextField startField = new JTextField(defaultStart);
-    JTextField endField = new JTextField(defaultEnd);
+//    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+//    String defaultStart = sdf.format(startSpinner.getValue());
+//    String defaultEnd = sdf.format(endSpinner.getValue());
+//    JTextField startField = new JTextField(defaultStart);
+//    JTextField endField = new JTextField(defaultEnd);
     JTextField descriptionField = new JTextField();
     JTextField locationField = new JTextField();
     JCheckBox privateCheckBox = new JCheckBox("Private");
@@ -235,6 +234,9 @@ public class SwingCalendarView implements ICalendarView {
     int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event on " + date.toString(),
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
+      SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+      String startValue = sdf.format(startSpinner.getValue());
+      String endValue = sdf.format(endSpinner.getValue());
       String recurringOptions = "";
       if (recurringCheckBox.isSelected()) {
         String days = recurrenceDaysField.getText().trim();
@@ -250,8 +252,8 @@ public class SwingCalendarView implements ICalendarView {
       try {
          features.createEvent(
             eventNameField.getText().trim(),
-            startField.getText().trim(),
-            endField.getText().trim(),
+            startValue,
+            endValue,
             descriptionField.getText().trim(),
             locationField.getText().trim(),
             privateCheckBox.isSelected(),
