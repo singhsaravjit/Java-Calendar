@@ -70,4 +70,11 @@ public class CalendarFeaturesImpl implements Features {
     // Assuming the date is in yyyy-MM-dd format.
     return calendarManager.getActiveCalendar().printEventsOn(date);
   }
+
+  @Override
+  public void editCalendar(String calendarName, String property, String newValue) {
+    calendarManager.editCalendar(calendarName, property, newValue);
+  }
+
+
 }
