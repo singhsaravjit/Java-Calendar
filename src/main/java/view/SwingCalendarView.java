@@ -1,10 +1,14 @@
 package view;
 
 import controller.Features;
+
+import java.text.SimpleDateFormat;
 import java.time.YearMonth;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.awt.*;
+import java.util.Date;
+
 import javax.swing.*;
 
 public class SwingCalendarView implements ICalendarView {
@@ -164,12 +168,36 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
+
+
   // Overloaded createEventDialog that pre-populates with a selected date.
   private void createEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
+// Create JSpinner for start date/time.
+    JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
+    startSpinner.setEditor(startEditor);
+    startSpinner.setValue(new Date()); // Default value: current date/time
+
+// Create JSpinner for end date/time.
+    JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
+    endSpinner.setEditor(endEditor);
+    endSpinner.setValue(new Date()); // Default value: current date/time
+
+    startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
+    endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
+// Add the spinners to the panel instead of JTextFields.
+
+
     JTextField eventNameField = new JTextField();
-    String defaultStart = date.toString() + "T09:00";
-    String defaultEnd = date.toString() + "T10:00";
+    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+
+
+   // String defaultStart = date.toString() + "T09:00";
+    //String defaultEnd = date.toString() + "T10:00";
+    String defaultStart = sdf.format(startSpinner.getValue());
+    String defaultEnd = sdf.format(endSpinner.getValue());
     JTextField startField = new JTextField(defaultStart);
     JTextField endField = new JTextField(defaultEnd);
     JTextField descriptionField = new JTextField();
@@ -196,8 +224,12 @@ public class SwingCalendarView implements ICalendarView {
     });
 
     panel.add(new JLabel("Event Name:"));       panel.add(eventNameField);
-    panel.add(new JLabel("Start DateTime:"));     panel.add(startField);
-    panel.add(new JLabel("End DateTime:"));       panel.add(endField);
+    panel.add(new JLabel("Start DateTime:"));
+    panel.add(startSpinner);
+    panel.add(new JLabel("End DateTime:"));
+    panel.add(endSpinner);
+    //panel.add(new JLabel("Start DateTime:"));     panel.add(startField);
+   // panel.add(new JLabel("End DateTime:"));       panel.add(endField);
     panel.add(new JLabel("Description:"));        panel.add(descriptionField);
     panel.add(new JLabel("Location:"));           panel.add(locationField);
     panel.add(new JLabel("Private:"));            panel.add(privateCheckBox);
@@ -235,7 +267,7 @@ public class SwingCalendarView implements ICalendarView {
             privateCheckBox.isSelected(),
             recurringOptions
         );
-        JOptionPane.showMessageDialog(frame, "message", "Create Event", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(frame, "Event created", "Create Event", JOptionPane.INFORMATION_MESSAGE);
       } catch(Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
