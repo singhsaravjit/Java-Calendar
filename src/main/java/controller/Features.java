@@ -10,5 +10,6 @@ public interface Features {
   void editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue);
   void editMultipleEvents(String property, String subject, String fromDateTime, String newValue);
   String getEventsOn(String date);
+  void editCalendar(String calendarName, String property, String newValue);
 
 }
