@@ -17,11 +17,8 @@ public class SwingCalendarView implements ICalendarView {
   private JLabel activeCalendarLabel;
   private String activeCalendarName;
 
-  // Dropdown for switching calendars.
+  // For switching calendars via dropdown.
   private JComboBox<String> calendarDropdown;
-
-  // For demonstration, we maintain a model for the dropdown.
-  // Initially, it contains only the default calendar.
   private DefaultComboBoxModel<String> calendarModel = new DefaultComboBoxModel<>(new String[] { "Default" });
 
   public SwingCalendarView(Features features) {
@@ -45,7 +42,7 @@ public class SwingCalendarView implements ICalendarView {
     frame.setSize(800, 600);
     frame.setLayout(new BorderLayout());
 
-    // Top panel: Navigation and active calendar label + calendar dropdown.
+    // Top panel: Navigation, active calendar label, and calendar dropdown.
     JPanel topPanel = new JPanel(new BorderLayout());
 
     // Navigation panel.
@@ -68,7 +65,7 @@ public class SwingCalendarView implements ICalendarView {
     navigationPanel.add(monthLabel);
     navigationPanel.add(nextButton);
 
-    // TODO: Create dropdown for switching calendars.
+    // Switch panel for calendar dropdown.
     JPanel switchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     calendarDropdown = new JComboBox<>(calendarModel);
     calendarDropdown.setSelectedItem(activeCalendarName);
@@ -90,6 +87,14 @@ public class SwingCalendarView implements ICalendarView {
     topPanel.add(navigationPanel, BorderLayout.CENTER);
     topPanel.add(switchPanel, BorderLayout.EAST);
     topPanel.add(activeCalendarLabel, BorderLayout.SOUTH);
+
+    JMenuBar menuBar = new JMenuBar();
+    JMenu calendarMenu = new JMenu("Menu");
+    updateCalendarMenu(calendarMenu);
+    menuBar.add(calendarMenu);
+    frame.add(menuBar);
+    frame.setJMenuBar(menuBar);
+
     frame.add(topPanel, BorderLayout.NORTH);
 
     // Center panel: Calendar grid.
@@ -99,23 +104,17 @@ public class SwingCalendarView implements ICalendarView {
 
     // Bottom panel: Control buttons.
     JPanel controlPanel = new JPanel();
-    JButton editSingleEventButton = new JButton("Edit Single Event");
-    editSingleEventButton.addActionListener(e -> editSingleEventDialog());
-    controlPanel.add(editSingleEventButton);
-
     JButton editMultipleEventsButton = new JButton("Edit Multiple Events");
     editMultipleEventsButton.addActionListener(e -> editMultipleEventsDialog());
     controlPanel.add(editMultipleEventsButton);
-
     JButton createCalendarButton = new JButton("Create Calendar");
     createCalendarButton.addActionListener(e -> createCalendarDialog());
     controlPanel.add(createCalendarButton);
-
     JButton editCalendarButton = new JButton("Edit Calendar");
     editCalendarButton.addActionListener(e -> editCalendarDialog());
     controlPanel.add(editCalendarButton);
-
     frame.add(controlPanel, BorderLayout.SOUTH);
+
     frame.setVisible(true);
   }
 
@@ -150,31 +149,25 @@ public class SwingCalendarView implements ICalendarView {
   private void showEventsForDay(LocalDate date) {
     String events = features.getEventsOn(date.toString());
     Object[] options;
-    // TODO: If no events exist, offer "Create Event" and "Cancel" options.
     if (events == null || events.isEmpty() || events.contains("No events")) {
       options = new String[] {"Create Event", "Cancel"};
     } else {
-      // TODO: When events exist, offer both "Create Event" and "Edit Event" options.
       options = new String[] {"Create Event", "Edit Event", "Cancel"};
     }
     int option = JOptionPane.showOptionDialog(frame, events, "Events on " + date,
         JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE,
         null, options, options[0]);
     if (option == 0) {
-      // "Create Event" selected: call the overloaded createEventDialog with the date.
       createEventDialog(date);
     } else if (option == 1 && !(events == null || events.isEmpty() || events.contains("No events"))) {
-      // "Edit Event" selected when events exist.
       editSingleEventDialog();
     }
-    // Otherwise do nothing.
   }
 
-  // TODO: New overloaded createEventDialog that pre-populates start and end times based on the selected date.
+  // Overloaded createEventDialog that pre-populates with a selected date.
   private void createEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
     JTextField eventNameField = new JTextField();
-    // Pre-populate start and end fields with the selected date.
     String defaultStart = date.toString() + "T09:00";
     String defaultEnd = date.toString() + "T10:00";
     JTextField startField = new JTextField(defaultStart);
@@ -232,24 +225,33 @@ public class SwingCalendarView implements ICalendarView {
           }
         }
       }
-      try{
-      features.createEvent(eventNameField.getText().trim(), startField.getText().trim(),
-          endField.getText().trim(), descriptionField.getText().trim(),
-          locationField.getText().trim(), privateCheckBox.isSelected(), recurringOptions);
-      JOptionPane.showMessageDialog(frame, "Event Created", "Create Event", JOptionPane.INFORMATION_MESSAGE);
-    } catch(Exception ex) {
-      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-    }
+      try {
+         features.createEvent(
+            eventNameField.getText().trim(),
+            startField.getText().trim(),
+            endField.getText().trim(),
+            descriptionField.getText().trim(),
+            locationField.getText().trim(),
+            privateCheckBox.isSelected(),
+            recurringOptions
+        );
+        JOptionPane.showMessageDialog(frame, "message", "Create Event", JOptionPane.INFORMATION_MESSAGE);
+      } catch(Exception ex) {
+        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+      }
       refreshCalendarPanel();
     }
+  }
+
+  // Fallback createEventDialog that does not pre-populate a date.
+  private void createEventDialog() {
+    createEventDialog(LocalDate.now());
   }
 
   private void createCalendarDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
     JTextField calendarNameField = new JTextField();
-    // TODO: Replace the timezone text field with a dropdown.
     JComboBox<String> timezoneCombo = new JComboBox<>(getTimeZoneIDs());
-    // Set the default timezone to the system default.
     timezoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
 
     panel.add(new JLabel("Calendar Name:"));
@@ -263,20 +265,16 @@ public class SwingCalendarView implements ICalendarView {
       String name = calendarNameField.getText().trim();
       String timezone = (String) timezoneCombo.getSelectedItem();
       try {
-        // TODO: Call the features method and handle potential errors.
         features.createCalendar(name, timezone);
-        // Add the new calendar to the dropdown without removing existing ones.
-        DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>) calendarDropdown.getModel();
-        if (model.getIndexOf(name) == -1) {
-          model.addElement(name);
+        if (((DefaultComboBoxModel<String>) calendarDropdown.getModel()).getIndexOf(name) == -1) {
+          calendarModel.addElement(name);
         }
-        JOptionPane.showMessageDialog(frame, "Calendar created successfully.", "Create Calendar", JOptionPane.INFORMATION_MESSAGE);
-      } catch (Exception ex) {
+        JOptionPane.showMessageDialog(frame, "message", "Create Calendar", JOptionPane.INFORMATION_MESSAGE);
+      } catch(Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
     }
   }
-
 
   private String[] getTimeZoneIDs() {
     java.util.TreeSet<String> zones = new java.util.TreeSet<>(ZoneId.getAvailableZoneIds());
@@ -303,10 +301,8 @@ public class SwingCalendarView implements ICalendarView {
       String newValue = newValueField.getText().trim();
       features.editCalendar(calName, property, newValue);
       if (calName.equalsIgnoreCase(activeCalendarName) && property.equals("name")) {
-        // Update active calendar name and label.
         activeCalendarName = newValue;
         activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
-        // TODO: Update the dropdown model to reflect the changed calendar name.
         int index = calendarModel.getIndexOf(calName);
         if (index != -1) {
           calendarModel.removeElementAt(index);
@@ -314,10 +310,9 @@ public class SwingCalendarView implements ICalendarView {
           calendarDropdown.setSelectedItem(newValue);
         }
       }
-      JOptionPane.showMessageDialog(frame, "Calendar updated successfully.", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+      JOptionPane.showMessageDialog(frame, "message", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
     }
   }
-
 
   private void editSingleEventDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
@@ -362,6 +357,34 @@ public class SwingCalendarView implements ICalendarView {
           eventNameField.getText().trim(), from, newValueField.getText().trim());
       refreshCalendarPanel();
     }
+  }
+
+  private void updateCalendarMenu(JMenu calendarMenu) {
+    calendarMenu.removeAll();
+    for (int i = 0; i < calendarModel.getSize(); i++) {
+      String calName = calendarModel.getElementAt(i);
+      JMenuItem item = new JMenuItem(calName);
+      item.addActionListener(e -> {
+        features.switchCalendar(calName);
+        activeCalendarName = calName;
+        activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+        refreshCalendarPanel();
+      });
+      calendarMenu.add(item);
+    }
+    calendarMenu.addSeparator();
+    JMenuItem editItem = new JMenuItem("Edit Current Calendar");
+    editItem.addActionListener(e -> {
+      editCalendarDialog();
+      updateCalendarMenu(calendarMenu);
+    });
+    calendarMenu.add(editItem);
+    JMenuItem newItem = new JMenuItem("New Calendar");
+    newItem.addActionListener(e -> {
+      createCalendarDialog();
+      updateCalendarMenu(calendarMenu);
+    });
+    calendarMenu.add(newItem);
   }
 
   @Override
