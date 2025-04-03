@@ -7,6 +7,8 @@ import model.ICalendarManager;
 import model.IEvent;
 import model.SingleEvent;
 
+import static controller.CommandParsingUtils.FORMAT;
+
 public class CalendarFeaturesImpl implements Features {
 
   private final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm");
@@ -30,22 +32,52 @@ public class CalendarFeaturesImpl implements Features {
 
   @Override
   public void createEvent(String subject, String startDateTime, String endDateTime,
-      String description, String location,
-      boolean isPrivate, String recurringOptions) {
+                          String description, String location,
+                          boolean isPrivate, String recurringOptions) {
     LocalDateTime start = LocalDateTime.parse(startDateTime, FORMAT);
     LocalDateTime end = LocalDateTime.parse(endDateTime, FORMAT);
     ICalendar active = calendarManager.getActiveCalendar();
     if (recurringOptions == null || recurringOptions.isEmpty()) {
-      // Create a single event
+      // Create a single event.
       IEvent event = new SingleEvent(subject, start, end, description, location, isPrivate);
       active.addEvent(event, false);
     } else {
-      // Create a recurring event. (For simplicity, we pass recurringOptions directly.
-      // In a real system you would parse and validate these parameters.)
-      // For example, assume recurringOptions is a string like "repeats MTW for 3 times" or "repeats MT until 2025-05-01T00:00"
-      active.addRecurringEvent(subject, start, end, recurringOptions, 0, null, description, location, isPrivate);
+      // Parse the recurringOptions string.
+      // Expected formats:
+      // "repeats MTW for 3 times" or "repeats MT until 2025-05-01T00:00"
+      String[] tokens = recurringOptions.split(" ");
+      if (tokens.length < 3) {
+        throw new IllegalArgumentException("Invalid recurring options format.");
+      }
+      // tokens[0] should be "repeats"
+      String days = tokens[1]; // e.g., "MTW"
+      if (tokens[2].equalsIgnoreCase("for")) {
+        // Format: repeats <days> for <count> times
+        if (tokens.length < 5) {
+          throw new IllegalArgumentException("Incomplete recurring options for count.");
+        }
+        try {
+          int count = Integer.parseInt(tokens[3]);
+          // Call addRecurringEvent using count; here we pass the original recurringOptions for reference.
+
+          active.addRecurringEvent(subject, start, end, days, count, null, description, location, isPrivate);
+        } catch (NumberFormatException e) {
+          throw new IllegalArgumentException("Invalid count in recurring options.");
+        }
+      } else if (tokens[2].equalsIgnoreCase("until")) {
+        // Format: repeats <days> until <untilDateTime>
+        if (tokens.length < 4) {
+          throw new IllegalArgumentException("Incomplete recurring options for until date.");
+        }
+        String untilDateTime = tokens[3];
+        LocalDateTime untilTime=LocalDateTime.parse(untilDateTime, FORMAT);
+        active.addRecurringEvent(subject, start, end, days, 0, untilTime, description, location, isPrivate);
+      } else {
+        throw new IllegalArgumentException("Recurring options must contain either 'for' or 'until'.");
+      }
     }
   }
+
 
   @Override
   public void editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue) {
