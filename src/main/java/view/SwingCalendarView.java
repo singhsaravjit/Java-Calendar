@@ -99,10 +99,6 @@ public class SwingCalendarView implements ICalendarView {
 
     // Bottom panel: Control buttons.
     JPanel controlPanel = new JPanel();
-    JButton createEventButton = new JButton("Create Event");
-    createEventButton.addActionListener(e -> createEventDialog());
-    controlPanel.add(createEventButton);
-
     JButton editSingleEventButton = new JButton("Edit Single Event");
     editSingleEventButton.addActionListener(e -> editSingleEventDialog());
     controlPanel.add(editSingleEventButton);
@@ -245,77 +241,6 @@ public class SwingCalendarView implements ICalendarView {
       JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
       refreshCalendarPanel();
-    }
-  }
-
-
-  // --- Dialog methods remain unchanged ---
-  private void createEventDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField eventNameField = new JTextField();
-    JTextField startField = new JTextField("yyyy-MM-ddTHH:mm");
-    JTextField endField = new JTextField("yyyy-MM-ddTHH:mm");
-    JTextField descriptionField = new JTextField();
-    JTextField locationField = new JTextField();
-    JCheckBox privateCheckBox = new JCheckBox("Private");
-    JCheckBox recurringCheckBox = new JCheckBox("Recurring");
-    JTextField recurrenceDaysField = new JTextField();
-    recurrenceDaysField.setEnabled(false);
-    JRadioButton forTimesRadioButton = new JRadioButton("For times", true);
-    JRadioButton untilRadioButton = new JRadioButton("Until date");
-    forTimesRadioButton.setEnabled(false);
-    untilRadioButton.setEnabled(false);
-    ButtonGroup recurrenceGroup = new ButtonGroup();
-    recurrenceGroup.add(forTimesRadioButton);
-    recurrenceGroup.add(untilRadioButton);
-    JTextField recurrenceValueField = new JTextField();
-    recurrenceValueField.setEnabled(false);
-    recurringCheckBox.addActionListener(e -> {
-      boolean selected = recurringCheckBox.isSelected();
-      recurrenceDaysField.setEnabled(selected);
-      forTimesRadioButton.setEnabled(selected);
-      untilRadioButton.setEnabled(selected);
-      recurrenceValueField.setEnabled(selected);
-    });
-    panel.add(new JLabel("Event Name:"));       panel.add(eventNameField);
-    panel.add(new JLabel("Start DateTime:"));     panel.add(startField);
-    panel.add(new JLabel("End DateTime:"));       panel.add(endField);
-    panel.add(new JLabel("Description:"));        panel.add(descriptionField);
-    panel.add(new JLabel("Location:"));           panel.add(locationField);
-    panel.add(new JLabel("Private:"));            panel.add(privateCheckBox);
-    panel.add(new JLabel("Recurring:"));          panel.add(recurringCheckBox);
-    panel.add(new JLabel("Recurrence Days (e.g., MTW):")); panel.add(recurrenceDaysField);
-    panel.add(new JLabel("Recurrence Type:"));
-    JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    radioPanel.add(forTimesRadioButton);
-    radioPanel.add(untilRadioButton);
-    panel.add(radioPanel);
-    panel.add(new JLabel("Recurrence Value:"));   panel.add(recurrenceValueField);
-
-    int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (res == JOptionPane.OK_OPTION) {
-      String recurringOptions = "";
-      if (recurringCheckBox.isSelected()) {
-        String days = recurrenceDaysField.getText().trim();
-        if (!days.isEmpty()) {
-          recurringOptions = "repeats " + days;
-          if (forTimesRadioButton.isSelected()) {
-            recurringOptions += " for " + recurrenceValueField.getText().trim() + " times";
-          } else if (untilRadioButton.isSelected()) {
-            recurringOptions += " until " + recurrenceValueField.getText().trim();
-          }
-        }
-      }
-      try {
-        features.createEvent(eventNameField.getText().trim(), startField.getText().trim(),
-            endField.getText().trim(), descriptionField.getText().trim(),
-            locationField.getText().trim(), privateCheckBox.isSelected(), recurringOptions);
-        JOptionPane.showMessageDialog(frame, "Event Created", "Create Event", JOptionPane.INFORMATION_MESSAGE);
-    } catch(Exception ex) {
-      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-    }
-    refreshCalendarPanel();
     }
   }
 
