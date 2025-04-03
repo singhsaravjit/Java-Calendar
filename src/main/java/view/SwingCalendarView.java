@@ -1,14 +1,12 @@
 package view;
 
 import controller.Features;
-
 import java.text.SimpleDateFormat;
 import java.time.YearMonth;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.awt.*;
 import java.util.Date;
-
 import javax.swing.*;
 
 public class SwingCalendarView implements ICalendarView {
@@ -168,12 +166,10 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
-
-
   // Overloaded createEventDialog that pre-populates with a selected date.
   private void createEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
-// Create JSpinner for start date/time.
+    // Create JSpinner for start date/time.
     JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
@@ -188,14 +184,8 @@ public class SwingCalendarView implements ICalendarView {
     startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
     endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
 // Add the spinners to the panel instead of JTextFields.
-
-
     JTextField eventNameField = new JTextField();
     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-
-
-   // String defaultStart = date.toString() + "T09:00";
-    //String defaultEnd = date.toString() + "T10:00";
     String defaultStart = sdf.format(startSpinner.getValue());
     String defaultEnd = sdf.format(endSpinner.getValue());
     JTextField startField = new JTextField(defaultStart);
@@ -229,7 +219,7 @@ public class SwingCalendarView implements ICalendarView {
     panel.add(new JLabel("End DateTime:"));
     panel.add(endSpinner);
     //panel.add(new JLabel("Start DateTime:"));     panel.add(startField);
-   // panel.add(new JLabel("End DateTime:"));       panel.add(endField);
+    // panel.add(new JLabel("End DateTime:"));       panel.add(endField);
     panel.add(new JLabel("Description:"));        panel.add(descriptionField);
     panel.add(new JLabel("Location:"));           panel.add(locationField);
     panel.add(new JLabel("Private:"));            panel.add(privateCheckBox);
@@ -267,7 +257,7 @@ public class SwingCalendarView implements ICalendarView {
             privateCheckBox.isSelected(),
             recurringOptions
         );
-        JOptionPane.showMessageDialog(frame, "Event created", "Create Event", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(frame, "Event Created", "Create Event", JOptionPane.INFORMATION_MESSAGE);
       } catch(Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -417,6 +407,58 @@ public class SwingCalendarView implements ICalendarView {
       updateCalendarMenu(calendarMenu);
     });
     calendarMenu.add(newItem);
+    calendarMenu.addSeparator();
+
+    // TODO: Add Export Calendar menu item.
+    JMenuItem exportItem = new JMenuItem("Export Calendar");
+    exportItem.addActionListener(e -> {
+      exportCalendarDialog();
+      updateCalendarMenu(calendarMenu);
+    });
+    calendarMenu.add(exportItem);
+
+    // TODO: Add Import Calendar menu item.
+    JMenuItem importItem = new JMenuItem("Import Calendar");
+    importItem.addActionListener(e -> {
+      importCalendarDialog();
+      updateCalendarMenu(calendarMenu);
+    });
+    calendarMenu.add(importItem);
+  }
+
+  private void exportCalendarDialog() {
+    JFileChooser fileChooser = new JFileChooser();
+    fileChooser.setDialogTitle("Export Calendar to CSV");
+    int res = fileChooser.showSaveDialog(frame);
+    if (res == JFileChooser.APPROVE_OPTION) {
+      java.io.File fileToSave = fileChooser.getSelectedFile();
+      try {
+        // Call high-level export method; ensure Features.exportCalendar exists.
+        String message = features.exportCalendar(fileToSave.getAbsolutePath());
+        JOptionPane.showMessageDialog(frame, message, "Export Calendar", JOptionPane.INFORMATION_MESSAGE);
+      } catch (Exception ex) {
+        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+      }
+    }
+  }
+
+  // TODO: Add this method to handle importing a calendar.
+  private void importCalendarDialog() {
+    JFileChooser fileChooser = new JFileChooser();
+    fileChooser.setDialogTitle("Import Calendar from CSV");
+    int res = fileChooser.showOpenDialog(frame);
+    if (res == JFileChooser.APPROVE_OPTION) {
+      java.io.File fileToImport = fileChooser.getSelectedFile();
+      try {
+        // Call high-level import method; ensure Features.importCalendar exists.
+        String message = features.importCalendar(fileToImport.getAbsolutePath());
+        JOptionPane.showMessageDialog(frame, message, "Import Calendar",
+            JOptionPane.INFORMATION_MESSAGE);
+        refreshCalendarPanel();
+      } catch (Exception ex) {
+        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+      }
+    }
   }
 
   @Override

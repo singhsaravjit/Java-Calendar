@@ -108,5 +108,26 @@ public class CalendarFeaturesImpl implements Features {
     calendarManager.editCalendar(calendarName, property, newValue);
   }
 
+  @Override
+  public String exportCalendar(String filePath) {
+    // Create an ExportCommandHandler instance with your calendarManager.
+    ExportCommandHandler exportHandler = new ExportCommandHandler(calendarManager);
+    // Build a tokens array matching the expected format by ExportCommandHandler.
+    String[] tokens = new String[] { "export", "cal", filePath };
+    // Call the handler and return its result.
+    return exportHandler.handleCommand(tokens);
+  }
+
+  @Override
+  public String importCalendar(String filePath) {
+    // Create an ImportCommandHandler instance with your calendarManager.
+    ImportCommandHandler importHandler = new ImportCommandHandler(calendarManager);
+    // Build a tokens array; note: if your filename contains spaces, the handler will concatenate them.
+    String[] tokens = new String[] { "import", "cal", filePath };
+    return importHandler.handleCommand(tokens);
+  }
+
+
+
 
 }
