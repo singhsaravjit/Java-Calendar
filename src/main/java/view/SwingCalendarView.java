@@ -379,7 +379,7 @@ public class SwingCalendarView implements ICalendarView {
         if (((DefaultComboBoxModel<String>) calendarDropdown.getModel()).getIndexOf(name) == -1) {
           calendarModel.addElement(name);
         }
-        JOptionPane.showMessageDialog(frame, "message", "Create Calendar",
+        JOptionPane.showMessageDialog(frame, "Calendar Created Successfully", "Create Calendar",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
