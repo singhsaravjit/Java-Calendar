@@ -1,7 +1,10 @@
 package controller;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+
+import model.CalendarWithTimeZone;
 import model.ICalendar;
 import model.ICalendarManager;
 import model.IEvent;
@@ -127,7 +130,10 @@ public class CalendarFeaturesImpl implements Features {
     return importHandler.handleCommand(tokens);
   }
 
-
-
+  @Override
+  public ZoneId getActiveCalendarTimezone()
+  {
+    return calendarManager.getActiveCalendarTimezone();
+  }
 
 }

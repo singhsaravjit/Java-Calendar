@@ -1,5 +1,7 @@
 package controller;
 
+import java.time.ZoneId;
+
 public interface Features {
 
   void createCalendar(String name, String timezone);
@@ -13,4 +15,5 @@ public interface Features {
   void editCalendar(String calendarName, String property, String newValue);
   String exportCalendar(String filePath);
   String importCalendar(String filePath);
+  ZoneId getActiveCalendarTimezone();
 }

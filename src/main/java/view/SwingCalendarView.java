@@ -139,15 +139,31 @@ public class SwingCalendarView implements ICalendarView {
       calendarPanel.add(new JLabel(""));
     }
     int daysInMonth = currentYearMonth.lengthOfMonth();
+
+    // Get the active calendar's time zone using the new Features method.
+    ZoneId activeZone = features.getActiveCalendarTimezone();
+    LocalDate today = LocalDate.now(activeZone);
+
     for (int day = 1; day <= daysInMonth; day++) {
       LocalDate date = currentYearMonth.atDay(day);
       JButton dayButton = new JButton(String.valueOf(day));
+      dayButton.setPreferredSize(new Dimension(50, 40));
+      dayButton.setMargin(new Insets(0, 0, 0, 0));
+
+      // Highlight the current day.
+      if (date.equals(today)) {
+        dayButton.setBackground(Color.YELLOW);
+        dayButton.setOpaque(true);
+        dayButton.setBorderPainted(false);
+      }
+
       dayButton.addActionListener(e -> showEventsForDay(date));
       calendarPanel.add(dayButton);
     }
     calendarPanel.revalidate();
     calendarPanel.repaint();
   }
+
 
   private void showEventsForDay(LocalDate date) {
     String events = features.getEventsOn(date.toString());
@@ -371,6 +387,7 @@ public class SwingCalendarView implements ICalendarView {
           calendarDropdown.setSelectedItem(newValue);
         }
       }
+      refreshCalendarPanel();
       JOptionPane.showMessageDialog(frame, "abc", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
     }
   }

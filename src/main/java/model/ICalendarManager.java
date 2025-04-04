@@ -1,6 +1,7 @@
 package model;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * This interface managing multiple calendars and allows operations such as creating calendars,
@@ -79,5 +80,6 @@ public interface ICalendarManager {
    */
   ICalendar getActiveCalendar();
   String importCalendar(String fileName);
+  ZoneId getActiveCalendarTimezone();
 
 }
