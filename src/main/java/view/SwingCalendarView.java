@@ -44,11 +44,23 @@ public class SwingCalendarView implements ICalendarView {
     frame.setSize(800, 600);
     frame.setLayout(new BorderLayout());
     JPanel topPanel = new JPanel(new BorderLayout());
-    JPanel navigationPanel = new JPanel();
-    JButton prevButton = new JButton("Previous Month");
-    JButton nextButton = new JButton("Next Month");
-    monthLabel = new JLabel("", SwingConstants.CENTER);
-    updateMonthLabel();
+    JPanel navigationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+
+
+// Use Unicode arrow characters (❮ and ❯) for a minimal look.
+    JButton prevButton = new JButton("\u276E"); // '❮'
+    JButton nextButton = new JButton("\u276F"); // '❯'
+    prevButton.setFont(new Font("SansSerif", Font.PLAIN, 16));
+    nextButton.setFont(new Font("SansSerif", Font.PLAIN, 16));
+    prevButton.setFocusPainted(false);
+    prevButton.setContentAreaFilled(false);
+    prevButton.setBorderPainted(false);
+    nextButton.setFocusPainted(false);
+    nextButton.setContentAreaFilled(false);
+    nextButton.setBorderPainted(false);
+
+    prevButton.setMargin(new Insets(0, 0, 0, 0));
+    nextButton.setMargin(new Insets(0, 0, 0, 0));
     prevButton.addActionListener(e -> {
       currentYearMonth = currentYearMonth.minusMonths(1);
       updateMonthLabel();
@@ -59,9 +71,15 @@ public class SwingCalendarView implements ICalendarView {
       updateMonthLabel();
       refreshCalendarPanel();
     });
+
+    monthLabel = new JLabel("", SwingConstants.CENTER);
+    updateMonthLabel();
+    monthLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
     navigationPanel.add(prevButton);
-    navigationPanel.add(monthLabel);
+    navigationPanel.add(monthLabel);  // If you still want the month label in between
     navigationPanel.add(nextButton);
+
+
     JPanel switchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     calendarDropdown = new JComboBox<>(calendarModel);
     calendarDropdown.setSelectedItem(activeCalendarName);
@@ -124,6 +142,22 @@ public class SwingCalendarView implements ICalendarView {
 //    frame.add(controlPanel, BorderLayout.SOUTH);
     frame.setVisible(true);
   }
+
+
+
+  /**
+   * Helper method to create a minimal arrow button with no border or background.
+   */
+  private JButton createMinimalArrowButton(String arrow) {
+    JButton btn = new JButton(arrow);
+    btn.setFont(new Font("SansSerif", Font.PLAIN, 16));
+    btn.setFocusPainted(false);
+    btn.setContentAreaFilled(false);
+    btn.setBorderPainted(false);
+    btn.setMargin(new Insets(0, 0, 0, 0));
+    return btn;
+  }
+
 
   private void updateMonthLabel() {
     monthLabel.setText(currentYearMonth.getMonth().toString() + " " + currentYearMonth.getYear());
