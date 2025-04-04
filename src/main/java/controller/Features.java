@@ -9,8 +9,8 @@ public interface Features {
   void createEvent(String subject, String startDateTime, String endDateTime,
       String description, String location,
       boolean isPrivate, String recurringOptions);
-  void editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue);
-  void editMultipleEvents(String property, String subject, String fromDateTime, String newValue);
+  String editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue);
+  String editMultipleEvents(String property, String subject, String fromDateTime, String newValue);
   String getEventsOn(String date);
   void editCalendar(String calendarName, String property, String newValue);
   String exportCalendar(String filePath);
