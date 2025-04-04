@@ -433,6 +433,7 @@ public class SwingCalendarView implements ICalendarView {
       } else {
         newValue = nameField.getText().trim();
       }
+      try{
         features.editCalendar(calName, property, newValue);
       if (calName.equalsIgnoreCase(activeCalendarName) && property.equals("name")) {
         activeCalendarName = newValue;
@@ -446,6 +447,9 @@ public class SwingCalendarView implements ICalendarView {
       }
       refreshCalendarPanel();
       JOptionPane.showMessageDialog(frame, "abc", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+    } catch (Exception ex) {
+      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
     }
   }
 
