@@ -45,11 +45,8 @@ public class SwingCalendarView implements ICalendarView {
     frame.setLayout(new BorderLayout());
     JPanel topPanel = new JPanel(new BorderLayout());
     JPanel navigationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-
-
-// Use Unicode arrow characters (❮ and ❯) for a minimal look.
-    JButton prevButton = new JButton("\u276E"); // '❮'
-    JButton nextButton = new JButton("\u276F"); // '❯'
+    JButton prevButton = new JButton("\u276E");
+    JButton nextButton = new JButton("\u276F");
     prevButton.setFont(new Font("SansSerif", Font.PLAIN, 16));
     nextButton.setFont(new Font("SansSerif", Font.PLAIN, 16));
     prevButton.setFocusPainted(false);
@@ -76,7 +73,7 @@ public class SwingCalendarView implements ICalendarView {
     updateMonthLabel();
     monthLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
     navigationPanel.add(prevButton);
-    navigationPanel.add(monthLabel);  // If you still want the month label in between
+    navigationPanel.add(monthLabel);
     navigationPanel.add(nextButton);
 
 
@@ -446,7 +443,8 @@ public class SwingCalendarView implements ICalendarView {
         }
       }
       refreshCalendarPanel();
-      JOptionPane.showMessageDialog(frame, "abc", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+
+      JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
     } catch (Exception ex) {
       JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
     }
@@ -544,13 +542,13 @@ public class SwingCalendarView implements ICalendarView {
     JMenuItem exportItem = new JMenuItem("Export Calendar");
     exportItem.addActionListener(e -> {
       exportCalendarDialog();
-      updateCalendarMenu(fileMenu);
+      updateFileMenu(fileMenu);
     });
     fileMenu.add(exportItem);
     JMenuItem importItem = new JMenuItem("Import Calendar");
     importItem.addActionListener(e -> {
       importCalendarDialog();
-      updateCalendarMenu(fileMenu);
+      updateFileMenu(fileMenu);
     });
     fileMenu.add(importItem);
   }
