@@ -9,6 +9,7 @@ import model.ICalendar;
 import model.ICalendarManager;
 import model.IEvent;
 import model.SingleEvent;
+import util.Constants;
 
 import static controller.CommandParsingUtils.FORMAT;
 
@@ -24,7 +25,6 @@ public class CalendarFeaturesImpl implements Features {
 
   @Override
   public void createCalendar(String name, String timezone) {
-    // Directly call the model‐level API (assumed to be provided in the CalendarManager)
     calendarManager.createCalendar(name, timezone);
   }
 
@@ -41,34 +41,25 @@ public class CalendarFeaturesImpl implements Features {
     LocalDateTime end = LocalDateTime.parse(endDateTime, FORMAT);
     ICalendar active = calendarManager.getActiveCalendar();
     if (recurringOptions == null || recurringOptions.isEmpty()) {
-      // Create a single event.
       IEvent event = new SingleEvent(subject, start, end, description, location, isPrivate);
       active.addEvent(event, false);
     } else {
-      // Parse the recurringOptions string.
-      // Expected formats:
-      // "repeats MTW for 3 times" or "repeats MT until 2025-05-01T00:00"
       String[] tokens = recurringOptions.split(" ");
       if (tokens.length < 3) {
         throw new IllegalArgumentException("Invalid recurring options format.");
       }
-      // tokens[0] should be "repeats"
-      String days = tokens[1]; // e.g., "MTW"
+      String days = tokens[1];
       if (tokens[2].equalsIgnoreCase("for")) {
-        // Format: repeats <days> for <count> times
         if (tokens.length < 5) {
           throw new IllegalArgumentException("Incomplete recurring options for count.");
         }
         try {
           int count = Integer.parseInt(tokens[3]);
-          // Call addRecurringEvent using count; here we pass the original recurringOptions for reference.
-
           active.addRecurringEvent(subject, start, end, days, count, null, description, location, isPrivate);
         } catch (NumberFormatException e) {
           throw new IllegalArgumentException("Invalid count in recurring options.");
         }
       } else if (tokens[2].equalsIgnoreCase("until")) {
-        // Format: repeats <days> until <untilDateTime>
         if (tokens.length < 4) {
           throw new IllegalArgumentException("Incomplete recurring options for until date.");
         }
@@ -83,26 +74,25 @@ public class CalendarFeaturesImpl implements Features {
 
 
   @Override
-  public void editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue) {
-    // Here we parse the date strings into LocalDateTime and call the model’s editSingleEvent method.
-    LocalDateTime start = LocalDateTime.parse(startDateTime, FORMAT);
-    LocalDateTime end = LocalDateTime.parse(endDateTime, FORMAT);
-    // Assuming the model method can take string representations; otherwise pass the parsed values.
-    calendarManager.getActiveCalendar().editSingleEvent(property, subject, startDateTime, endDateTime, newValue);
+  public String editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue) {
+    boolean result = calendarManager.getActiveCalendar().editSingleEvent(property, subject, startDateTime, endDateTime, newValue);
+    return result ? Constants.EVENT_EDIT_SUCCESSFUL : Constants.EVENT_EDIT_UNSUCCESSFUL;
   }
 
   @Override
-  public void editMultipleEvents(String property, String subject, String fromDateTime, String newValue) {
+  public String editMultipleEvents(String property, String subject, String fromDateTime, String newValue) {
+    boolean result;
     if (fromDateTime == null || fromDateTime.isEmpty()) {
-      calendarManager.getActiveCalendar().editEvents(property, subject, newValue);
+      result = calendarManager.getActiveCalendar().editEvents(property, subject, newValue);
+      return result ? Constants.EVENT_EDIT_SUCCESSFUL : Constants.EVENT_EDIT_UNSUCCESSFUL;
     } else {
-      calendarManager.getActiveCalendar().editEventsFrom(property, subject, fromDateTime, newValue);
+      result = calendarManager.getActiveCalendar().editEventsFrom(property, subject, fromDateTime, newValue);
+      return result ? Constants.EVENT_EDIT_SUCCESSFUL : Constants.EVENT_EDIT_UNSUCCESSFUL;
     }
   }
 
   @Override
   public String getEventsOn(String date) {
-    // Assuming the date is in yyyy-MM-dd format.
     return calendarManager.getActiveCalendar().printEventsOn(date);
   }
 

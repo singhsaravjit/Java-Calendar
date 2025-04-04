@@ -433,7 +433,7 @@ public class SwingCalendarView implements ICalendarView {
       } else {
         newValue = nameField.getText().trim();
       }
-      features.editCalendar(calName, property, newValue);
+        features.editCalendar(calName, property, newValue);
       if (calName.equalsIgnoreCase(activeCalendarName) && property.equals("name")) {
         activeCalendarName = newValue;
         activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
@@ -482,10 +482,10 @@ public class SwingCalendarView implements ICalendarView {
         String startValue = sdf.format(startSpinner.getValue());
         String endValue = sdf.format(endSpinner.getValue());
         String property = propertyCombo.getSelectedItem().toString();
-        features.editSingleEvent(property,
+        String resultMsg = features.editSingleEvent(property,
             eventNameField.getText().trim(), startValue,
             endValue, newValueField.getText().trim());
-        JOptionPane.showMessageDialog(frame, "Event updated", "Edit Event",
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
@@ -527,8 +527,10 @@ public class SwingCalendarView implements ICalendarView {
       if (useFromCheckBox.isSelected()) {
         from = sdf.format(fromSpinner.getValue());
       }
-      features.editMultipleEvents(property,
+      String resultMsg = features.editMultipleEvents(property,
           eventNameField.getText().trim(), from, newValueField.getText().trim());
+      JOptionPane.showMessageDialog(frame, resultMsg, "Edit MultipleEvent",
+          JOptionPane.INFORMATION_MESSAGE);
       refreshCalendarPanel();
     }
   }
