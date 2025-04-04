@@ -272,22 +272,55 @@ public class SwingCalendarView implements ICalendarView {
 
   private void createEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
+
+    // Create JSpinner for start date/time.
     JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
+
+    // Create JSpinner for end date/time.
     JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
     endSpinner.setEditor(endEditor);
-    endSpinner.setValue(new Date());
+
+    // Pre-populate with default times for the given date.
     startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
     endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
+
+    // Other text fields.
     JTextField eventNameField = new JTextField();
     JTextField descriptionField = new JTextField();
     JTextField locationField = new JTextField();
+
     JCheckBox privateCheckBox = new JCheckBox("Private");
     JCheckBox recurringCheckBox = new JCheckBox("Recurring");
-    JTextField recurrenceDaysField = new JTextField();
-    recurrenceDaysField.setEnabled(false);
+
+    // Instead of a JTextField for recurrence days, create a panel with checkboxes.
+    JPanel daysPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    JCheckBox monCheck = new JCheckBox("M");
+    JCheckBox tueCheck = new JCheckBox("T");
+    JCheckBox wedCheck = new JCheckBox("W");
+    JCheckBox thuCheck = new JCheckBox("R");
+    JCheckBox friCheck = new JCheckBox("F");
+    JCheckBox satCheck = new JCheckBox("S");
+    JCheckBox sunCheck = new JCheckBox("U");
+    // Initially disable the day checkboxes.
+    monCheck.setEnabled(false);
+    tueCheck.setEnabled(false);
+    wedCheck.setEnabled(false);
+    thuCheck.setEnabled(false);
+    friCheck.setEnabled(false);
+    satCheck.setEnabled(false);
+    sunCheck.setEnabled(false);
+    daysPanel.add(monCheck);
+    daysPanel.add(tueCheck);
+    daysPanel.add(wedCheck);
+    daysPanel.add(thuCheck);
+    daysPanel.add(friCheck);
+    daysPanel.add(satCheck);
+    daysPanel.add(sunCheck);
+
+    // Recurrence type radio buttons.
     JRadioButton forTimesRadioButton = new JRadioButton("For times", true);
     JRadioButton untilRadioButton = new JRadioButton("Until date");
     forTimesRadioButton.setEnabled(false);
@@ -295,16 +328,27 @@ public class SwingCalendarView implements ICalendarView {
     ButtonGroup recurrenceGroup = new ButtonGroup();
     recurrenceGroup.add(forTimesRadioButton);
     recurrenceGroup.add(untilRadioButton);
+
+    // Text field for recurrence value.
     JTextField recurrenceValueField = new JTextField();
     recurrenceValueField.setEnabled(false);
+
+    // When "Recurring" is checked, enable the day checkboxes and recurrence controls.
     recurringCheckBox.addActionListener(e -> {
       boolean selected = recurringCheckBox.isSelected();
-      recurrenceDaysField.setEnabled(selected);
+      monCheck.setEnabled(selected);
+      tueCheck.setEnabled(selected);
+      wedCheck.setEnabled(selected);
+      thuCheck.setEnabled(selected);
+      friCheck.setEnabled(selected);
+      satCheck.setEnabled(selected);
+      sunCheck.setEnabled(selected);
       forTimesRadioButton.setEnabled(selected);
       untilRadioButton.setEnabled(selected);
       recurrenceValueField.setEnabled(selected);
     });
 
+    // Build the panel.
     panel.add(new JLabel("Event Name:"));
     panel.add(eventNameField);
     panel.add(new JLabel("Start DateTime:"));
@@ -319,8 +363,8 @@ public class SwingCalendarView implements ICalendarView {
     panel.add(privateCheckBox);
     panel.add(new JLabel("Recurring:"));
     panel.add(recurringCheckBox);
-    panel.add(new JLabel("Recurrence Days (e.g., MTW):"));
-    panel.add(recurrenceDaysField);
+    panel.add(new JLabel("Recurrence Days:"));
+    panel.add(daysPanel);
     panel.add(new JLabel("Recurrence Type:"));
     JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
     radioPanel.add(forTimesRadioButton);
@@ -328,15 +372,26 @@ public class SwingCalendarView implements ICalendarView {
     panel.add(radioPanel);
     panel.add(new JLabel("Recurrence Value:"));
     panel.add(recurrenceValueField);
+
     int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event on " + date.toString(),
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
       SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
       String startValue = sdf.format(startSpinner.getValue());
       String endValue = sdf.format(endSpinner.getValue());
+
+      // Build the recurringOptions string using the selected checkboxes.
       String recurringOptions = "";
       if (recurringCheckBox.isSelected()) {
-        String days = recurrenceDaysField.getText().trim();
+        StringBuilder daysBuilder = new StringBuilder();
+        if (monCheck.isSelected()) daysBuilder.append("M");
+        if (tueCheck.isSelected()) daysBuilder.append("T");
+        if (wedCheck.isSelected()) daysBuilder.append("W");
+        if (thuCheck.isSelected()) daysBuilder.append("R");
+        if (friCheck.isSelected()) daysBuilder.append("F");
+        if (satCheck.isSelected()) daysBuilder.append("S");
+        if (sunCheck.isSelected()) daysBuilder.append("U");
+        String days = daysBuilder.toString().trim();
         if (!days.isEmpty()) {
           recurringOptions = "repeats " + days;
           if (forTimesRadioButton.isSelected()) {
@@ -347,13 +402,17 @@ public class SwingCalendarView implements ICalendarView {
         }
       }
       try {
-        features.createEvent(eventNameField.getText().trim(), startValue, endValue,
-            descriptionField.getText().trim(), locationField.getText().trim(),
-            privateCheckBox.isSelected(), recurringOptions
+       String message = features.createEvent(
+            eventNameField.getText().trim(),
+            startValue,
+            endValue,
+            descriptionField.getText().trim(),
+            locationField.getText().trim(),
+            privateCheckBox.isSelected(),
+            recurringOptions
         );
-        JOptionPane.showMessageDialog(frame, "Event Created", "Create Event",
-            JOptionPane.INFORMATION_MESSAGE);
-      } catch (Exception ex) {
+        JOptionPane.showMessageDialog(frame, message, "Create Event", JOptionPane.INFORMATION_MESSAGE);
+      } catch(Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
       refreshCalendarPanel();

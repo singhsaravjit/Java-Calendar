@@ -34,15 +34,15 @@ public class CalendarFeaturesImpl implements Features {
   }
 
   @Override
-  public void createEvent(String subject, String startDateTime, String endDateTime,
-                          String description, String location,
-                          boolean isPrivate, String recurringOptions) {
+  public String createEvent(String subject, String startDateTime, String endDateTime, String description, String location, boolean isPrivate, String recurringOptions) {
     LocalDateTime start = LocalDateTime.parse(startDateTime, FORMAT);
     LocalDateTime end = LocalDateTime.parse(endDateTime, FORMAT);
+    boolean result;
     ICalendar active = calendarManager.getActiveCalendar();
     if (recurringOptions == null || recurringOptions.isEmpty()) {
       IEvent event = new SingleEvent(subject, start, end, description, location, isPrivate);
-      active.addEvent(event, false);
+      result = active.addEvent(event, false);
+      return result ? Constants.EVENT_SUCCESSFUL : Constants.NO_ACTIVE_CALENDAR;
     } else {
       String[] tokens = recurringOptions.split(" ");
       if (tokens.length < 3) {
@@ -55,7 +55,8 @@ public class CalendarFeaturesImpl implements Features {
         }
         try {
           int count = Integer.parseInt(tokens[3]);
-          active.addRecurringEvent(subject, start, end, days, count, null, description, location, isPrivate);
+          result = active.addRecurringEvent(subject, start, end, days, count, null, description, location, isPrivate);
+          return result ? Constants.EVENT_SUCCESSFUL : Constants.NO_ACTIVE_CALENDAR;
         } catch (NumberFormatException e) {
           throw new IllegalArgumentException("Invalid count in recurring options.");
         }
@@ -70,6 +71,7 @@ public class CalendarFeaturesImpl implements Features {
         throw new IllegalArgumentException("Recurring options must contain either 'for' or 'until'.");
       }
     }
+    return "Event can-not be created";
   }
 
 
