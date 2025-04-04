@@ -6,7 +6,7 @@ public interface Features {
 
   void createCalendar(String name, String timezone);
   void switchCalendar(String calendarName);
-  void createEvent(String subject, String startDateTime, String endDateTime,
+  String createEvent(String subject, String startDateTime, String endDateTime,
       String description, String location,
       boolean isPrivate, String recurringOptions);
   String editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue);
