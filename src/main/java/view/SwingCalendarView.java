@@ -308,22 +308,58 @@ public class SwingCalendarView implements ICalendarView {
 
   private void editCalendarDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
+
+    // Calendar name field (pre-filled with the active calendar name)
     JTextField calendarNameField = new JTextField(activeCalendarName);
     panel.add(new JLabel("Calendar Name:"));
     panel.add(calendarNameField);
+
+    // Property dropdown for "Name" or "Timezone"
     String[] properties = {"Name", "Timezone"};
     JComboBox<String> propertyCombo = new JComboBox<>(properties);
     panel.add(new JLabel("Property to Edit:"));
     panel.add(propertyCombo);
-    JTextField newValueField = new JTextField();
+
+    // Create a panel with CardLayout for the new value input.
+    JPanel newValuePanel = new JPanel(new CardLayout());
+
+    // For editing name, we use a JTextField.
+    JTextField nameField = new JTextField();
+    // For editing timezone, we use a JComboBox with IANA timezones.
+    JComboBox<String> timezoneCombo = new JComboBox<>(getTimeZoneIDs());
+    timezoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
+
+    // Add both components to the newValuePanel.
+    newValuePanel.add(nameField, "name");
+    newValuePanel.add(timezoneCombo, "timezone");
+
     panel.add(new JLabel("New Value:"));
-    panel.add(newValueField);
+    panel.add(newValuePanel);
+
+    // TODO: Add listener to propertyCombo to switch newValuePanel's card.
+    propertyCombo.addActionListener(e -> {
+      String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
+      CardLayout cl = (CardLayout) newValuePanel.getLayout();
+      if (prop.equals("timezone")) {
+        cl.show(newValuePanel, "timezone");
+      } else {
+        cl.show(newValuePanel, "name");
+      }
+    });
+    // Set initial card (default to "name").
+    ((CardLayout)newValuePanel.getLayout()).show(newValuePanel, "name");
+
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Calendar",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
       String calName = calendarNameField.getText().trim();
       String property = propertyCombo.getSelectedItem().toString().toLowerCase();
-      String newValue = newValueField.getText().trim();
+      String newValue;
+      if (property.equals("timezone")) {
+        newValue = timezoneCombo.getSelectedItem().toString();
+      } else {
+        newValue = nameField.getText().trim();
+      }
       features.editCalendar(calName, property, newValue);
       if (calName.equalsIgnoreCase(activeCalendarName) && property.equals("name")) {
         activeCalendarName = newValue;
@@ -335,19 +371,17 @@ public class SwingCalendarView implements ICalendarView {
           calendarDropdown.setSelectedItem(newValue);
         }
       }
-      JOptionPane.showMessageDialog(frame, "message", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+      JOptionPane.showMessageDialog(frame, "abc", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
     }
   }
 
   private void editSingleEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
-    // Create JSpinner for start date/time.
     JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
     startSpinner.setValue(new Date()); // Default value: current date/time
 
-// Create JSpinner for end date/time.
     JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
     endSpinner.setEditor(endEditor);
@@ -356,26 +390,25 @@ public class SwingCalendarView implements ICalendarView {
     startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
     endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
 
-// Add the spinners to the panel instead of JTextFields.
     JTextField eventNameField = new JTextField();
-    String defaultStart = sdf.format(startSpinner.getValue());
-    String defaultEnd = sdf.format(endSpinner.getValue());
-    JTextField startField = new JTextField(defaultStart);
-    JTextField endField = new JTextField(defaultEnd);
-    JTextField propertyField = new JTextField();
+    String[] properties = {"name", "description", "location", "from", "to"};
+    JComboBox<String> propertyCombo = new JComboBox<>(properties);
     JTextField newValueField = new JTextField();
     panel.add(new JLabel("Event Name:")); panel.add(eventNameField);
     panel.add(new JLabel("Start DateTime:")); panel.add(startSpinner);
     panel.add(new JLabel("End DateTime:")); panel.add(endSpinner);
-    panel.add(new JLabel("Property to Edit:")); panel.add(propertyField);
+    panel.add(new JLabel("Property to Edit:")); panel.add(propertyCombo);
     panel.add(new JLabel("New Value:")); panel.add(newValueField);
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
       try{
-      features.editSingleEvent(propertyField.getText().trim(),
-          eventNameField.getText().trim(), startField.getText().trim(),
-          endField.getText().trim(), newValueField.getText().trim());
+        String startValue = sdf.format(startSpinner.getValue());
+        String endValue = sdf.format(endSpinner.getValue());
+        String property = propertyCombo.getSelectedItem().toString();
+      features.editSingleEvent(property,
+          eventNameField.getText().trim(), startValue,
+          endValue, newValueField.getText().trim());
       JOptionPane.showMessageDialog(frame, "Event updated", "Edit Event", JOptionPane.INFORMATION_MESSAGE);
     } catch(Exception ex) {
       JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
@@ -387,21 +420,38 @@ public class SwingCalendarView implements ICalendarView {
   private void editMultipleEventsDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
     JTextField eventNameField = new JTextField();
-    JTextField propertyField = new JTextField();
+    String[] properties = {"name", "description", "location", "start date", "end date", "for", "until", "repeats"};
+    JComboBox<String> propertyCombo = new JComboBox<>(properties);
     JTextField newValueField = new JTextField();
-    JTextField fromField = new JTextField("yyyy-MM-ddTHH:mm (optional)");
-    panel.add(new JLabel("Event Name:")); panel.add(eventNameField);
-    panel.add(new JLabel("Property to Edit:")); panel.add(propertyField);
-    panel.add(new JLabel("New Value:")); panel.add(newValueField);
-    panel.add(new JLabel("From DateTime (optional):")); panel.add(fromField);
+    JCheckBox useFromCheckBox = new JCheckBox("Use From DateTime");
+    JSpinner fromSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
+    fromSpinner.setEditor(fromEditor);
+    fromSpinner.setValue(new Date()); // Default value: current date/time.
+    fromSpinner.setEnabled(false);
+    useFromCheckBox.addActionListener(e -> fromSpinner.setEnabled(useFromCheckBox.isSelected()));
+//    JTextField fromField = new JTextField("yyyy-MM-ddTHH:mm (optional)");
+    panel.add(new JLabel("Event Name:"));
+    panel.add(eventNameField);
+    panel.add(new JLabel("Property to Edit:"));
+    panel.add(propertyCombo);
+    panel.add(new JLabel("New Value:"));
+    panel.add(newValueField);
+    // Add the checkbox and spinner.
+    panel.add(new JLabel("Include From DateTime:"));
+    panel.add(useFromCheckBox);
+    panel.add(new JLabel("From DateTime:"));
+    panel.add(fromSpinner);
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Multiple Events",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
-      String from = fromField.getText().trim();
-      if (from.equals("yyyy-MM-ddTHH:mm (optional)")) {
-        from = "";
+      String property = propertyCombo.getSelectedItem().toString();
+      SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+      String from = "";
+      if (useFromCheckBox.isSelected()) {
+        from = sdf.format(fromSpinner.getValue());
       }
-      features.editMultipleEvents(propertyField.getText().trim(),
+      features.editMultipleEvents(property,
           eventNameField.getText().trim(), from, newValueField.getText().trim());
       refreshCalendarPanel();
     }
