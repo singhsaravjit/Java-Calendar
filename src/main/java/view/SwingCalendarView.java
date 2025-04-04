@@ -92,10 +92,39 @@ public class SwingCalendarView implements ICalendarView {
     topPanel.add(activeCalendarLabel, BorderLayout.SOUTH);
 
     JMenuBar menuBar = new JMenuBar();
-    JMenu calendarMenu = new JMenu("Menu");
+    JMenu fileMenu = new JMenu("File");
+    updateFileMenu(fileMenu);
+    menuBar.add(fileMenu);
+    menuBar.add(Box.createHorizontalStrut(10));
+    JMenu calendarMenu = new JMenu("Calendar");
     updateCalendarMenu(calendarMenu);
     menuBar.add(calendarMenu);
-    frame.add(menuBar);
+    menuBar.add(Box.createHorizontalStrut(10));
+    JMenu eventMenu = new JMenu("Event");
+    JMenuItem editSingleItem = new JMenuItem("Edit Single Event");
+    editSingleItem.addActionListener(e -> {
+      editSingleEventDialog(LocalDate.now());
+    });
+    eventMenu.add(editSingleItem);
+    JMenuItem editMultipleItem = new JMenuItem("Edit Multiple Events");
+    editMultipleItem.addActionListener(e -> {
+      editMultipleEventsDialog();
+    });
+    eventMenu.add(editMultipleItem);
+    menuBar.add(eventMenu);
+    menuBar.add(Box.createHorizontalStrut(10));
+    // NEW: About Us menu
+    JMenu aboutMenu = new JMenu("About Us");
+    JMenuItem aboutItem = new JMenuItem("About Us");
+    aboutItem.addActionListener(e -> {
+      // Customize the message as needed.
+      JOptionPane.showMessageDialog(frame,
+          "Calendar Application v1.0\n"
+              +"Developed by: Dinesh Bachchani && Saravjit Singh\n",
+          "About Us", JOptionPane.INFORMATION_MESSAGE);
+    });
+    aboutMenu.add(aboutItem);
+    menuBar.add(aboutMenu);
     frame.setJMenuBar(menuBar);
 
     frame.add(topPanel, BorderLayout.NORTH);
@@ -474,6 +503,25 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
+  private void updateFileMenu(JMenu fileMenu) {
+    fileMenu.removeAll();
+    // TODO: Add Export Calendar menu item.
+    JMenuItem exportItem = new JMenuItem("Export Calendar");
+    exportItem.addActionListener(e -> {
+      exportCalendarDialog();
+      updateCalendarMenu(fileMenu);
+    });
+    fileMenu.add(exportItem);
+
+    // TODO: Add Import Calendar menu item.
+    JMenuItem importItem = new JMenuItem("Import Calendar");
+    importItem.addActionListener(e -> {
+      importCalendarDialog();
+      updateCalendarMenu(fileMenu);
+    });
+    fileMenu.add(importItem);
+  }
+
   private void updateCalendarMenu(JMenu calendarMenu) {
     calendarMenu.removeAll();
     for (int i = 0; i < calendarModel.getSize(); i++) {
@@ -501,22 +549,6 @@ public class SwingCalendarView implements ICalendarView {
     });
     calendarMenu.add(newItem);
     calendarMenu.addSeparator();
-
-    // TODO: Add Export Calendar menu item.
-    JMenuItem exportItem = new JMenuItem("Export Calendar");
-    exportItem.addActionListener(e -> {
-      exportCalendarDialog();
-      updateCalendarMenu(calendarMenu);
-    });
-    calendarMenu.add(exportItem);
-
-    // TODO: Add Import Calendar menu item.
-    JMenuItem importItem = new JMenuItem("Import Calendar");
-    importItem.addActionListener(e -> {
-      importCalendarDialog();
-      updateCalendarMenu(calendarMenu);
-    });
-    calendarMenu.add(importItem);
   }
 
   private void exportCalendarDialog() {
