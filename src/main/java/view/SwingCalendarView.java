@@ -135,24 +135,7 @@ public class SwingCalendarView implements ICalendarView {
     calendarPanel = new JPanel(new GridLayout(0, 7));
     refreshCalendarPanel();
     frame.add(calendarPanel, BorderLayout.CENTER);
-//    JPanel controlPanel = new JPanel();
-//    frame.add(controlPanel, BorderLayout.SOUTH);
     frame.setVisible(true);
-  }
-
-
-
-  /**
-   * Helper method to create a minimal arrow button with no border or background.
-   */
-  private JButton createMinimalArrowButton(String arrow) {
-    JButton btn = new JButton(arrow);
-    btn.setFont(new Font("SansSerif", Font.PLAIN, 16));
-    btn.setFocusPainted(false);
-    btn.setContentAreaFilled(false);
-    btn.setBorderPainted(false);
-    btn.setMargin(new Insets(0, 0, 0, 0));
-    return btn;
   }
 
 
@@ -174,27 +157,19 @@ public class SwingCalendarView implements ICalendarView {
       calendarPanel.add(new JLabel(""));
     }
     int daysInMonth = currentYearMonth.lengthOfMonth();
-
-    // Loop over each day of the month.
     for (int day = 1; day <= daysInMonth; day++) {
       LocalDate date = currentYearMonth.atDay(day);
-      // Start with the day number as plain text.
       String buttonText = String.valueOf(day);
-
-      // Query events for this date.
       String events = features.getEventsOn(date.toString());
       if (events != null && !events.isEmpty() && !events.contains("No events")) {
-        // Split into lines and take the first event.
         String[] lines = events.split("\n");
         String firstLine = lines[0];
-        // Try to extract the subject (assuming it is in the format subject='...')
         int subjIndex = firstLine.indexOf("subject='");
         if (subjIndex != -1) {
           int subjectStart = subjIndex + "subject='".length();
           int subjectEnd = firstLine.indexOf("'", subjectStart);
           if (subjectEnd != -1) {
             String subject = firstLine.substring(subjectStart, subjectEnd);
-            // Use HTML formatting: day on one line, event subject on next (smaller blue font)
             buttonText = "<html>" + day + "<br><font size='2' color='blue'>" + subject + "</font></html>";
           }
         }
@@ -202,8 +177,6 @@ public class SwingCalendarView implements ICalendarView {
       JButton dayButton = new JButton(buttonText);
       dayButton.setPreferredSize(new Dimension(50, 40));
       dayButton.setMargin(new Insets(0, 0, 0, 0));
-
-      // Optionally, highlight the current day (you can keep your existing logic here).
       LocalDate today = LocalDate.now(features.getActiveCalendarTimezone());
       if (date.equals(today)) {
         dayButton.setBackground(Color.YELLOW);
@@ -216,40 +189,6 @@ public class SwingCalendarView implements ICalendarView {
     calendarPanel.revalidate();
     calendarPanel.repaint();
   }
-
-
-//  private void refreshCalendarPanel() {
-//    calendarPanel.removeAll();
-//    String[] dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-//    for (String day : dayNames) {
-//      JLabel dayLabel = new JLabel(day, SwingConstants.CENTER);
-//      dayLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-//      calendarPanel.add(dayLabel);
-//    }
-//    LocalDate firstOfMonth = currentYearMonth.atDay(1);
-//    int firstDayIndex = firstOfMonth.getDayOfWeek().getValue() % 7;
-//    for (int i = 0; i < firstDayIndex; i++) {
-//      calendarPanel.add(new JLabel(""));
-//    }
-//    int daysInMonth = currentYearMonth.lengthOfMonth();
-//    ZoneId activeZone = features.getActiveCalendarTimezone();
-//    LocalDate today = LocalDate.now(activeZone);
-//    for (int day = 1; day <= daysInMonth; day++) {
-//      LocalDate date = currentYearMonth.atDay(day);
-//      JButton dayButton = new JButton(String.valueOf(day));
-//      dayButton.setPreferredSize(new Dimension(50, 40));
-//      dayButton.setMargin(new Insets(0, 0, 0, 0));
-//      if (date.equals(today)) {
-//        dayButton.setBackground(Color.YELLOW);
-//        dayButton.setOpaque(true);
-//        dayButton.setBorderPainted(false);
-//      }
-//      dayButton.addActionListener(e -> showEventsForDay(date));
-//      calendarPanel.add(dayButton);
-//    }
-//    calendarPanel.revalidate();
-//    calendarPanel.repaint();
-//  }
 
   private void showEventsForDay(LocalDate date) {
     String events = features.getEventsOn(date.toString());
@@ -272,30 +211,19 @@ public class SwingCalendarView implements ICalendarView {
 
   private void createEventDialog(LocalDate date) {
     JPanel panel = new JPanel(new GridLayout(0, 2));
-
-    // Create JSpinner for start date/time.
     JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
-
-    // Create JSpinner for end date/time.
     JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
     endSpinner.setEditor(endEditor);
-
-    // Pre-populate with default times for the given date.
     startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
     endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
-
-    // Other text fields.
     JTextField eventNameField = new JTextField();
     JTextField descriptionField = new JTextField();
     JTextField locationField = new JTextField();
-
     JCheckBox privateCheckBox = new JCheckBox("Private");
     JCheckBox recurringCheckBox = new JCheckBox("Recurring");
-
-    // Instead of a JTextField for recurrence days, create a panel with checkboxes.
     JPanel daysPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
     JCheckBox monCheck = new JCheckBox("M");
     JCheckBox tueCheck = new JCheckBox("T");
@@ -304,7 +232,6 @@ public class SwingCalendarView implements ICalendarView {
     JCheckBox friCheck = new JCheckBox("F");
     JCheckBox satCheck = new JCheckBox("S");
     JCheckBox sunCheck = new JCheckBox("U");
-    // Initially disable the day checkboxes.
     monCheck.setEnabled(false);
     tueCheck.setEnabled(false);
     wedCheck.setEnabled(false);
@@ -319,8 +246,6 @@ public class SwingCalendarView implements ICalendarView {
     daysPanel.add(friCheck);
     daysPanel.add(satCheck);
     daysPanel.add(sunCheck);
-
-    // Recurrence type radio buttons.
     JRadioButton forTimesRadioButton = new JRadioButton("For times", true);
     JRadioButton untilRadioButton = new JRadioButton("Until date");
     forTimesRadioButton.setEnabled(false);
@@ -328,22 +253,15 @@ public class SwingCalendarView implements ICalendarView {
     ButtonGroup recurrenceGroup = new ButtonGroup();
     recurrenceGroup.add(forTimesRadioButton);
     recurrenceGroup.add(untilRadioButton);
-
-    // Instead of a single JTextField for recurrence value, use a CardLayout panel.
     JPanel recurrenceValuePanel = new JPanel(new CardLayout());
-    // Card 1: Text field for "For times"
     JTextField timesField = new JTextField();
-    // Card 2: Spinner for "Until date"
     JSpinner untilSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor untilEditor = new JSpinner.DateEditor(untilSpinner, "yyyy-MM-dd'T'HH:mm");
     untilSpinner.setEditor(untilEditor);
-    untilSpinner.setValue(new Date()); // Default value: current date/time
+    untilSpinner.setValue(new Date());
     recurrenceValuePanel.add(timesField, "times");
     recurrenceValuePanel.add(untilSpinner, "until");
-    // Initially show the "times" card.
     ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
-
-    // When "Recurring" is checked, enable the day checkboxes and recurrence controls.
     recurringCheckBox.addActionListener(e -> {
       boolean selected = recurringCheckBox.isSelected();
       monCheck.setEnabled(selected);
@@ -360,16 +278,12 @@ public class SwingCalendarView implements ICalendarView {
         ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
       }
     });
-
-    // Listener to switch the card when radio buttons change.
     forTimesRadioButton.addActionListener(e -> {
       ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
     });
     untilRadioButton.addActionListener(e -> {
       ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "until");
     });
-
-    // Build the panel.
     panel.add(new JLabel("Event Name:"));
     panel.add(eventNameField);
     panel.add(new JLabel("Start DateTime:"));
@@ -397,19 +311,16 @@ public class SwingCalendarView implements ICalendarView {
     int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event on " + date.toString(),
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
-      // TODO: Validation for required fields.
       if (eventNameField.getText().trim().isEmpty()) {
         JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
         return;
       }
       if (recurringCheckBox.isSelected()) {
-        // Validate that at least one day checkbox is selected.
         if (!(monCheck.isSelected() || tueCheck.isSelected() || wedCheck.isSelected() ||
             thuCheck.isSelected() || friCheck.isSelected() || satCheck.isSelected() || sunCheck.isSelected())) {
           JOptionPane.showMessageDialog(frame, "At least one recurrence day must be selected.", "Validation Error", JOptionPane.ERROR_MESSAGE);
           return;
         }
-        // If "For times" is selected, ensure a value is provided.
         if (forTimesRadioButton.isSelected() && timesField.getText().trim().isEmpty()) {
           JOptionPane.showMessageDialog(frame, "Please provide a recurrence count for 'For times'.", "Validation Error", JOptionPane.ERROR_MESSAGE);
           return;
@@ -420,7 +331,6 @@ public class SwingCalendarView implements ICalendarView {
       String startValue = sdf.format(startSpinner.getValue());
       String endValue = sdf.format(endSpinner.getValue());
 
-      // Build the recurringOptions string using the selected checkboxes.
       String recurringOptions = "";
       if (recurringCheckBox.isSelected()) {
         StringBuilder daysBuilder = new StringBuilder();
@@ -608,7 +518,6 @@ public class SwingCalendarView implements ICalendarView {
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
-      // TODO: Validate that event name is not empty.
       if (eventNameField.getText().trim().isEmpty()) {
         JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
         return;
@@ -641,25 +550,15 @@ public class SwingCalendarView implements ICalendarView {
 
   private void editMultipleEventsDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
-
-    // Event name input.
     JTextField eventNameField = new JTextField();
-
-    // TODO: Validate that event name is provided.
-    // (This will be done after the user clicks OK.)
-
-    // Property dropdown.
     String[] properties = {"name", "description", "location", "start date", "end date", "for", "until", "repeats"};
     JComboBox<String> propertyCombo = new JComboBox<>(properties);
-
-    // New value input panel using CardLayout.
     JPanel newValuePanel = new JPanel(new CardLayout());
     JTextField newValueTextField = new JTextField();
     JSpinner newValueSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor newValueDateEditor = new JSpinner.DateEditor(newValueSpinner, "yyyy-MM-dd'T'HH:mm");
     newValueSpinner.setEditor(newValueDateEditor);
     newValueSpinner.setValue(new Date());
-    // Panel for "repeats" property: checkboxes for days.
     JPanel repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
     JCheckBox repMon = new JCheckBox("M");
     JCheckBox repTue = new JCheckBox("T");
@@ -692,8 +591,6 @@ public class SwingCalendarView implements ICalendarView {
         cl.show(newValuePanel, "text");
       }
     });
-
-    // "From DateTime" controls.
     JCheckBox useFromCheckBox = new JCheckBox("Use From DateTime");
     JSpinner fromSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
@@ -716,7 +613,6 @@ public class SwingCalendarView implements ICalendarView {
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Multiple Events",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
-      // TODO: Validate that event name is not empty.
       if (eventNameField.getText().trim().isEmpty()) {
         JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
         return;
