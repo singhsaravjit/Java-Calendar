@@ -57,15 +57,14 @@ public class CSVImporter implements IImporter {
             errors.add("Insufficient data in line: " + line);
             continue;
           }
-          String subject = tokens[0].trim();
-          String startDateStr = tokens[1].trim();
-          String startTimeStr = tokens[2].trim();
-          String endDateStr = tokens[3].trim();
-          String endTimeStr = tokens[4].trim();
-          String allDay = tokens[5].trim();
-          String description = tokens[6].trim();
-          String location = tokens[7].trim();
-          String isPrivateStr = tokens[8].trim();
+          String subject = removeEnclosingQuotes(tokens[0]);
+          String startDateStr = removeEnclosingQuotes(tokens[1]);
+          String startTimeStr = removeEnclosingQuotes(tokens[2]);
+          String endDateStr = removeEnclosingQuotes(tokens[3]);
+          String endTimeStr = removeEnclosingQuotes(tokens[4]);
+          String description = removeEnclosingQuotes(tokens[6]);
+          String location = removeEnclosingQuotes(tokens[7]);
+          String isPrivateStr = removeEnclosingQuotes(tokens[8]);
 
           LocalDateTime startDateTime = parseDateTime(startDateStr, startTimeStr);
           LocalDateTime endDateTime = parseDateTime(endDateStr, endTimeStr);
@@ -95,4 +94,13 @@ public class CSVImporter implements IImporter {
     }
     return result.toString();
   }
+
+  private String removeEnclosingQuotes(String token) {
+    token = token.trim();
+    if (token.startsWith("\"") && token.endsWith("\"") && token.length() >= 2) {
+      return token.substring(1, token.length() - 1);
+    }
+    return token;
+  }
+
 }
