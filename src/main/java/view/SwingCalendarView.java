@@ -737,6 +737,11 @@ public class SwingCalendarView implements ICalendarView {
       updateFileMenu(fileMenu);
     });
     fileMenu.add(importItem);
+
+    fileMenu.addSeparator();
+    JMenuItem exitItem = new JMenuItem("Exit");
+    exitItem.addActionListener(e -> System.exit(0));
+    fileMenu.add(exitItem);
   }
 
   private void updateCalendarMenu(JMenu calendarMenu) {
