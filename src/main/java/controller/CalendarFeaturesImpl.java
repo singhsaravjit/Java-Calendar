@@ -66,12 +66,12 @@ public class CalendarFeaturesImpl implements Features {
         }
         String untilDateTime = tokens[3];
         LocalDateTime untilTime=LocalDateTime.parse(untilDateTime, FORMAT);
-        active.addRecurringEvent(subject, start, end, days, 0, untilTime, description, location, isPrivate);
+        result = active.addRecurringEvent(subject, start, end, days, 0, untilTime, description, location, isPrivate);
+        return result ? Constants.EVENT_SUCCESSFUL : Constants.NO_ACTIVE_CALENDAR;
       } else {
         throw new IllegalArgumentException("Recurring options must contain either 'for' or 'until'.");
       }
     }
-    return "Event can-not be created";
   }
 
 
