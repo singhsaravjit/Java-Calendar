@@ -732,10 +732,14 @@ public class SwingCalendarView implements ICalendarView {
       } else {
         newValue = newValueTextField.getText().trim();
       }
+      try{
       String resultMsg = features.editMultipleEvents(property,
           eventNameField.getText().trim(), from, newValue);
       JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
           JOptionPane.INFORMATION_MESSAGE);
+    } catch (Exception ex) {
+      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+    }
       refreshCalendarPanel();
     }
   }
