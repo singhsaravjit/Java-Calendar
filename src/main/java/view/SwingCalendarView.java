@@ -330,8 +330,20 @@ public class SwingCalendarView implements ICalendarView {
     recurrenceGroup.add(untilRadioButton);
 
     // Text field for recurrence value.
-    JTextField recurrenceValueField = new JTextField();
-    recurrenceValueField.setEnabled(false);
+    JPanel recurrenceValuePanel = new JPanel(new CardLayout());
+    // Card 1: Text field for "For times"
+    JTextField timesField = new JTextField();
+    // Card 2: Spinner for "Until date"
+    JSpinner untilSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor untilEditor = new JSpinner.DateEditor(untilSpinner, "yyyy-MM-dd'T'HH:mm");
+    untilSpinner.setEditor(untilEditor);
+    // Set default value for untilSpinner as current date/time.
+    untilSpinner.setValue(new Date());
+
+    recurrenceValuePanel.add(timesField, "times");
+    recurrenceValuePanel.add(untilSpinner, "until");
+    // Initially show "times" card.
+    ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
 
     // When "Recurring" is checked, enable the day checkboxes and recurrence controls.
     recurringCheckBox.addActionListener(e -> {
@@ -345,7 +357,17 @@ public class SwingCalendarView implements ICalendarView {
       sunCheck.setEnabled(selected);
       forTimesRadioButton.setEnabled(selected);
       untilRadioButton.setEnabled(selected);
-      recurrenceValueField.setEnabled(selected);
+      if (selected) {
+        forTimesRadioButton.setSelected(true);
+        ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
+      }
+    });
+
+    forTimesRadioButton.addActionListener(e -> {
+      ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
+    });
+    untilRadioButton.addActionListener(e -> {
+      ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "until");
     });
 
     // Build the panel.
@@ -371,7 +393,7 @@ public class SwingCalendarView implements ICalendarView {
     radioPanel.add(untilRadioButton);
     panel.add(radioPanel);
     panel.add(new JLabel("Recurrence Value:"));
-    panel.add(recurrenceValueField);
+    panel.add(recurrenceValuePanel);
 
     int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event on " + date.toString(),
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
@@ -395,9 +417,11 @@ public class SwingCalendarView implements ICalendarView {
         if (!days.isEmpty()) {
           recurringOptions = "repeats " + days;
           if (forTimesRadioButton.isSelected()) {
-            recurringOptions += " for " + recurrenceValueField.getText().trim() + " times";
+            String timesValue = timesField.getText().trim();
+            recurringOptions += " for " + timesValue + " times";
           } else if (untilRadioButton.isSelected()) {
-            recurringOptions += " until " + recurrenceValueField.getText().trim();
+            String untilValue = sdf.format(untilSpinner.getValue());
+            recurringOptions += " until " + untilValue;
           }
         }
       }
@@ -525,7 +549,30 @@ public class SwingCalendarView implements ICalendarView {
     JTextField eventNameField = new JTextField();
     String[] properties = {"name", "description", "location", "from", "to"};
     JComboBox<String> propertyCombo = new JComboBox<>(properties);
-    JTextField newValueField = new JTextField();
+    JPanel newValuePanel = new JPanel(new CardLayout());
+    // Card "text" for non-date properties.
+    JTextField textField = new JTextField();
+    // Card "date" for date properties ("from" or "to") using a spinner.
+    JSpinner dateSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
+    dateSpinner.setEditor(dateEditor);
+    dateSpinner.setValue(new Date()); // default current date/time
+    // Add both cards.
+    newValuePanel.add(textField, "text");
+    newValuePanel.add(dateSpinner, "date");
+    // Show the "text" card by default.
+    ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
+
+    // Listener on propertyCombo: if "from" or "to" is selected, show date spinner.
+    propertyCombo.addActionListener(e -> {
+      String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
+      CardLayout cl = (CardLayout) newValuePanel.getLayout();
+      if (selectedProp.equals("from") || selectedProp.equals("to")) {
+        cl.show(newValuePanel, "date");
+      } else {
+        cl.show(newValuePanel, "text");
+      }
+    });
     panel.add(new JLabel("Event Name:"));
     panel.add(eventNameField);
     panel.add(new JLabel("Start DateTime:"));
@@ -535,7 +582,7 @@ public class SwingCalendarView implements ICalendarView {
     panel.add(new JLabel("Property to Edit:"));
     panel.add(propertyCombo);
     panel.add(new JLabel("New Value:"));
-    panel.add(newValueField);
+    panel.add(newValuePanel);
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
@@ -543,9 +590,15 @@ public class SwingCalendarView implements ICalendarView {
         String startValue = sdf.format(startSpinner.getValue());
         String endValue = sdf.format(endSpinner.getValue());
         String property = propertyCombo.getSelectedItem().toString();
+        String newValue;
+        if (property.equalsIgnoreCase("from") || property.equalsIgnoreCase("to")) {
+          newValue = sdf.format(dateSpinner.getValue());
+        } else {
+          newValue = textField.getText().trim();
+        }
         String resultMsg = features.editSingleEvent(property,
             eventNameField.getText().trim(), startValue,
-            endValue, newValueField.getText().trim());
+            endValue, newValue);
         JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
