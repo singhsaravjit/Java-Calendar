@@ -473,6 +473,10 @@ public class SwingCalendarView implements ICalendarView {
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
       String name = calendarNameField.getText().trim();
+      if (name.isEmpty()) {
+        JOptionPane.showMessageDialog(frame, "Calendar Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
       String timezone = (String) timezoneCombo.getSelectedItem();
       try {
         features.createCalendar(name, timezone);
@@ -529,6 +533,10 @@ public class SwingCalendarView implements ICalendarView {
         newValue = timezoneCombo.getSelectedItem().toString();
       } else {
         newValue = nameField.getText().trim();
+        if (newValue.isEmpty()) {
+          JOptionPane.showMessageDialog(frame, "New value for 'Name' cannot be empty.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+          return;
+        }
       }
       try{
         features.editCalendar(calName, property, newValue);
