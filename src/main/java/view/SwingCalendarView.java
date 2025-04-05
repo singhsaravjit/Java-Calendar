@@ -610,11 +610,65 @@ public class SwingCalendarView implements ICalendarView {
 
   private void editMultipleEventsDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
+
+    // Event name input.
     JTextField eventNameField = new JTextField();
-    String[] properties = {"name", "description", "location", "start date", "end date", "for",
-        "until", "repeats"};
+
+    // Property dropdown.
+    String[] properties = {"name", "description", "location", "start date", "end date", "for", "until", "repeats"};
     JComboBox<String> propertyCombo = new JComboBox<>(properties);
-    JTextField newValueField = new JTextField();
+
+    // Create a CardLayout panel for the new value input.
+    JPanel newValuePanel = new JPanel(new CardLayout());
+
+    // Card 1: Text field for non-date, non-repeats properties.
+    JTextField newValueTextField = new JTextField();
+
+    // Card 2: Spinner for date properties ("start date", "end date", "until").
+    JSpinner newValueSpinner = new JSpinner(new SpinnerDateModel());
+    JSpinner.DateEditor newValueDateEditor = new JSpinner.DateEditor(newValueSpinner, "yyyy-MM-dd'T'HH:mm");
+    newValueSpinner.setEditor(newValueDateEditor);
+    newValueSpinner.setValue(new Date());
+
+    // Card 3: Panel with checkboxes for "repeats" property.
+    JPanel repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    JCheckBox repMon = new JCheckBox("M");
+    JCheckBox repTue = new JCheckBox("T");
+    JCheckBox repWed = new JCheckBox("W");
+    JCheckBox repThu = new JCheckBox("R");
+    JCheckBox repFri = new JCheckBox("F");
+    JCheckBox repSat = new JCheckBox("S");
+    JCheckBox repSun = new JCheckBox("U");
+    repeatsPanel.add(repMon);
+    repeatsPanel.add(repTue);
+    repeatsPanel.add(repWed);
+    repeatsPanel.add(repThu);
+    repeatsPanel.add(repFri);
+    repeatsPanel.add(repSat);
+    repeatsPanel.add(repSun);
+
+    // Add all cards to the newValuePanel.
+    newValuePanel.add(newValueTextField, "text");
+    newValuePanel.add(newValueSpinner, "date");
+    newValuePanel.add(repeatsPanel, "repeats");
+
+    // Initially, show the "text" card.
+    ((CardLayout)newValuePanel.getLayout()).show(newValuePanel, "text");
+
+    // Listener on propertyCombo: switch card based on selected property.
+    propertyCombo.addActionListener(e -> {
+      String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
+      CardLayout cl = (CardLayout) newValuePanel.getLayout();
+      if (prop.equals("start date") || prop.equals("end date") || prop.equals("until")) {
+        cl.show(newValuePanel, "date");
+      } else if (prop.equals("repeats")) {
+        cl.show(newValuePanel, "repeats");
+      } else {
+        cl.show(newValuePanel, "text");
+      }
+    });
+
+    // "From DateTime" controls remain unchanged.
     JCheckBox useFromCheckBox = new JCheckBox("Use From DateTime");
     JSpinner fromSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
@@ -622,16 +676,19 @@ public class SwingCalendarView implements ICalendarView {
     fromSpinner.setValue(new Date());
     fromSpinner.setEnabled(false);
     useFromCheckBox.addActionListener(e -> fromSpinner.setEnabled(useFromCheckBox.isSelected()));
+
+    // Add controls to the panel.
     panel.add(new JLabel("Event Name:"));
     panel.add(eventNameField);
     panel.add(new JLabel("Property to Edit:"));
     panel.add(propertyCombo);
     panel.add(new JLabel("New Value:"));
-    panel.add(newValueField);
+    panel.add(newValuePanel);
     panel.add(new JLabel("Include From DateTime:"));
     panel.add(useFromCheckBox);
     panel.add(new JLabel("From DateTime:"));
     panel.add(fromSpinner);
+
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Multiple Events",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
@@ -641,9 +698,26 @@ public class SwingCalendarView implements ICalendarView {
       if (useFromCheckBox.isSelected()) {
         from = sdf.format(fromSpinner.getValue());
       }
+      String newValue;
+      if (property.equalsIgnoreCase("start date") || property.equalsIgnoreCase("end date")
+          || property.equalsIgnoreCase("until")) {
+        newValue = sdf.format(newValueSpinner.getValue());
+      } else if (property.equalsIgnoreCase("repeats")) {
+        StringBuilder sb = new StringBuilder();
+        if (repMon.isSelected()) sb.append("M");
+        if (repTue.isSelected()) sb.append("T");
+        if (repWed.isSelected()) sb.append("W");
+        if (repThu.isSelected()) sb.append("R");
+        if (repFri.isSelected()) sb.append("F");
+        if (repSat.isSelected()) sb.append("S");
+        if (repSun.isSelected()) sb.append("U");
+        newValue = sb.toString();
+      } else {
+        newValue = newValueTextField.getText().trim();
+      }
       String resultMsg = features.editMultipleEvents(property,
-          eventNameField.getText().trim(), from, newValueField.getText().trim());
-      JOptionPane.showMessageDialog(frame, resultMsg, "Edit MultipleEvent",
+          eventNameField.getText().trim(), from, newValue);
+      JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
           JOptionPane.INFORMATION_MESSAGE);
       refreshCalendarPanel();
     }
