@@ -329,7 +329,7 @@ public class SwingCalendarView implements ICalendarView {
     recurrenceGroup.add(forTimesRadioButton);
     recurrenceGroup.add(untilRadioButton);
 
-    // Text field for recurrence value.
+    // Instead of a single JTextField for recurrence value, use a CardLayout panel.
     JPanel recurrenceValuePanel = new JPanel(new CardLayout());
     // Card 1: Text field for "For times"
     JTextField timesField = new JTextField();
@@ -337,12 +337,10 @@ public class SwingCalendarView implements ICalendarView {
     JSpinner untilSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor untilEditor = new JSpinner.DateEditor(untilSpinner, "yyyy-MM-dd'T'HH:mm");
     untilSpinner.setEditor(untilEditor);
-    // Set default value for untilSpinner as current date/time.
-    untilSpinner.setValue(new Date());
-
+    untilSpinner.setValue(new Date()); // Default value: current date/time
     recurrenceValuePanel.add(timesField, "times");
     recurrenceValuePanel.add(untilSpinner, "until");
-    // Initially show "times" card.
+    // Initially show the "times" card.
     ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
 
     // When "Recurring" is checked, enable the day checkboxes and recurrence controls.
@@ -363,6 +361,7 @@ public class SwingCalendarView implements ICalendarView {
       }
     });
 
+    // Listener to switch the card when radio buttons change.
     forTimesRadioButton.addActionListener(e -> {
       ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
     });
@@ -398,6 +397,25 @@ public class SwingCalendarView implements ICalendarView {
     int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event on " + date.toString(),
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
+      // TODO: Validation for required fields.
+      if (eventNameField.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
+      if (recurringCheckBox.isSelected()) {
+        // Validate that at least one day checkbox is selected.
+        if (!(monCheck.isSelected() || tueCheck.isSelected() || wedCheck.isSelected() ||
+            thuCheck.isSelected() || friCheck.isSelected() || satCheck.isSelected() || sunCheck.isSelected())) {
+          JOptionPane.showMessageDialog(frame, "At least one recurrence day must be selected.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+          return;
+        }
+        // If "For times" is selected, ensure a value is provided.
+        if (forTimesRadioButton.isSelected() && timesField.getText().trim().isEmpty()) {
+          JOptionPane.showMessageDialog(frame, "Please provide a recurrence count for 'For times'.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+          return;
+        }
+      }
+
       SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
       String startValue = sdf.format(startSpinner.getValue());
       String endValue = sdf.format(endSpinner.getValue());
@@ -426,7 +444,7 @@ public class SwingCalendarView implements ICalendarView {
         }
       }
       try {
-       String message = features.createEvent(
+        String message = features.createEvent(
             eventNameField.getText().trim(),
             startValue,
             endValue,
@@ -436,13 +454,12 @@ public class SwingCalendarView implements ICalendarView {
             recurringOptions
         );
         JOptionPane.showMessageDialog(frame, message, "Create Event", JOptionPane.INFORMATION_MESSAGE);
-      } catch(Exception ex) {
+      } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
       refreshCalendarPanel();
     }
   }
-
   private void createCalendarDialog() {
     JPanel panel = new JPanel(new GridLayout(0, 2));
     JTextField calendarNameField = new JTextField();
