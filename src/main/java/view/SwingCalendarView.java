@@ -567,20 +567,15 @@ public class SwingCalendarView implements ICalendarView {
     String[] properties = {"name", "description", "location", "from", "to"};
     JComboBox<String> propertyCombo = new JComboBox<>(properties);
     JPanel newValuePanel = new JPanel(new CardLayout());
-    // Card "text" for non-date properties.
     JTextField textField = new JTextField();
-    // Card "date" for date properties ("from" or "to") using a spinner.
     JSpinner dateSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
     dateSpinner.setEditor(dateEditor);
-    dateSpinner.setValue(new Date()); // default current date/time
-    // Add both cards.
+    dateSpinner.setValue(new Date());
     newValuePanel.add(textField, "text");
     newValuePanel.add(dateSpinner, "date");
-    // Show the "text" card by default.
     ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
 
-    // Listener on propertyCombo: if "from" or "to" is selected, show date spinner.
     propertyCombo.addActionListener(e -> {
       String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
       CardLayout cl = (CardLayout) newValuePanel.getLayout();
@@ -590,6 +585,7 @@ public class SwingCalendarView implements ICalendarView {
         cl.show(newValuePanel, "text");
       }
     });
+
     panel.add(new JLabel("Event Name:"));
     panel.add(eventNameField);
     panel.add(new JLabel("Start DateTime:"));
@@ -600,9 +596,15 @@ public class SwingCalendarView implements ICalendarView {
     panel.add(propertyCombo);
     panel.add(new JLabel("New Value:"));
     panel.add(newValuePanel);
+
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
+      // TODO: Validate that event name is not empty.
+      if (eventNameField.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
       try {
         String startValue = sdf.format(startSpinner.getValue());
         String endValue = sdf.format(endSpinner.getValue());
@@ -612,6 +614,10 @@ public class SwingCalendarView implements ICalendarView {
           newValue = sdf.format(dateSpinner.getValue());
         } else {
           newValue = textField.getText().trim();
+        }
+        if (property.equalsIgnoreCase("name") && newValue.isEmpty()) {
+          JOptionPane.showMessageDialog(frame, "New value for 'name' cannot be empty.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+          return;
         }
         String resultMsg = features.editSingleEvent(property,
             eventNameField.getText().trim(), startValue,
@@ -631,23 +637,21 @@ public class SwingCalendarView implements ICalendarView {
     // Event name input.
     JTextField eventNameField = new JTextField();
 
+    // TODO: Validate that event name is provided.
+    // (This will be done after the user clicks OK.)
+
     // Property dropdown.
     String[] properties = {"name", "description", "location", "start date", "end date", "for", "until", "repeats"};
     JComboBox<String> propertyCombo = new JComboBox<>(properties);
 
-    // Create a CardLayout panel for the new value input.
+    // New value input panel using CardLayout.
     JPanel newValuePanel = new JPanel(new CardLayout());
-
-    // Card 1: Text field for non-date, non-repeats properties.
     JTextField newValueTextField = new JTextField();
-
-    // Card 2: Spinner for date properties ("start date", "end date", "until").
     JSpinner newValueSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor newValueDateEditor = new JSpinner.DateEditor(newValueSpinner, "yyyy-MM-dd'T'HH:mm");
     newValueSpinner.setEditor(newValueDateEditor);
     newValueSpinner.setValue(new Date());
-
-    // Card 3: Panel with checkboxes for "repeats" property.
+    // Panel for "repeats" property: checkboxes for days.
     JPanel repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
     JCheckBox repMon = new JCheckBox("M");
     JCheckBox repTue = new JCheckBox("T");
@@ -664,15 +668,11 @@ public class SwingCalendarView implements ICalendarView {
     repeatsPanel.add(repSat);
     repeatsPanel.add(repSun);
 
-    // Add all cards to the newValuePanel.
     newValuePanel.add(newValueTextField, "text");
     newValuePanel.add(newValueSpinner, "date");
     newValuePanel.add(repeatsPanel, "repeats");
+    ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
 
-    // Initially, show the "text" card.
-    ((CardLayout)newValuePanel.getLayout()).show(newValuePanel, "text");
-
-    // Listener on propertyCombo: switch card based on selected property.
     propertyCombo.addActionListener(e -> {
       String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
       CardLayout cl = (CardLayout) newValuePanel.getLayout();
@@ -685,7 +685,7 @@ public class SwingCalendarView implements ICalendarView {
       }
     });
 
-    // "From DateTime" controls remain unchanged.
+    // "From DateTime" controls.
     JCheckBox useFromCheckBox = new JCheckBox("Use From DateTime");
     JSpinner fromSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
@@ -694,7 +694,6 @@ public class SwingCalendarView implements ICalendarView {
     fromSpinner.setEnabled(false);
     useFromCheckBox.addActionListener(e -> fromSpinner.setEnabled(useFromCheckBox.isSelected()));
 
-    // Add controls to the panel.
     panel.add(new JLabel("Event Name:"));
     panel.add(eventNameField);
     panel.add(new JLabel("Property to Edit:"));
@@ -709,6 +708,11 @@ public class SwingCalendarView implements ICalendarView {
     int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Multiple Events",
         JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
     if (res == JOptionPane.OK_OPTION) {
+      // TODO: Validate that event name is not empty.
+      if (eventNameField.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
       String property = propertyCombo.getSelectedItem().toString();
       SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
       String from = "";
@@ -732,14 +736,14 @@ public class SwingCalendarView implements ICalendarView {
       } else {
         newValue = newValueTextField.getText().trim();
       }
-      try{
-      String resultMsg = features.editMultipleEvents(property,
-          eventNameField.getText().trim(), from, newValue);
-      JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
-          JOptionPane.INFORMATION_MESSAGE);
-    } catch (Exception ex) {
-      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-    }
+      try {
+        String resultMsg = features.editMultipleEvents(property,
+            eventNameField.getText().trim(), from, newValue);
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
+            JOptionPane.INFORMATION_MESSAGE);
+      } catch (Exception ex) {
+        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+      }
       refreshCalendarPanel();
     }
   }
