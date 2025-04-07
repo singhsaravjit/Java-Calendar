@@ -1,6 +1,7 @@
 package view.dialogs;
 
 
+import dto.EditCalendarDTO;
 import java.awt.*;
 import java.awt.event.*;
 import java.time.ZoneId;
@@ -13,7 +14,7 @@ import javax.swing.*;
 public class EditCalendarDialog extends JDialog {
 
   private boolean submitted = false;
-  private EditCalendarResult result;
+  private EditCalendarDTO result;
 
   // UI components
   private JTextField calendarNameField;
@@ -97,7 +98,7 @@ public class EditCalendarDialog extends JDialog {
           } else {
             newValue = nameField.getText().trim();
           }
-          result = new EditCalendarResult(originalName, property, newValue);
+          result = new EditCalendarDTO(originalName, property, newValue);
           submitted = true;
           setVisible(false);
         }
@@ -134,23 +135,9 @@ public class EditCalendarDialog extends JDialog {
   /**
    * Displays the dialog and returns the result if submitted; returns null if cancelled.
    */
-  public EditCalendarResult showDialog() {
+  public EditCalendarDTO showDialog() {
     setVisible(true);
     return submitted ? result : null;
   }
 
-  /**
-   * Container class for the edit calendar result.
-   */
-  public static class EditCalendarResult {
-    public final String calendarName;  // original calendar name
-    public final String property;      // property to edit ("name" or "timezone")
-    public final String newValue;      // new value for the property
-
-    public EditCalendarResult(String calendarName, String property, String newValue) {
-      this.calendarName = calendarName;
-      this.property = property;
-      this.newValue = newValue;
-    }
-  }
 }

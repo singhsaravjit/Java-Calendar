@@ -1,5 +1,6 @@
 package view.dialogs;
 
+import dto.CreateEventDTO;
 import java.awt.*;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -14,7 +15,7 @@ import java.sql.Timestamp;
  */
 public class CreateEventDialog extends JDialog {
   private boolean submitted = false;
-  private CreateEventResult result;
+  private CreateEventDTO result;
   private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 
   // UI components
@@ -176,7 +177,7 @@ public class CreateEventDialog extends JDialog {
     return true;
   }
 
-  private CreateEventResult gatherResult() {
+  private CreateEventDTO gatherResult() {
     String eventName = eventNameField.getText().trim();
     String startValue = sdf.format(startSpinner.getValue());
     String endValue = sdf.format(endSpinner.getValue());
@@ -205,42 +206,18 @@ public class CreateEventDialog extends JDialog {
         }
       }
     }
-    return new CreateEventResult(eventName, startValue, endValue, description, location, isPrivate, recurringOptions);
+    return new CreateEventDTO(eventName, startValue, endValue, description, location, isPrivate, recurringOptions);
   }
 
   /**
    * Displays the dialog and returns the event data if submitted, or null if cancelled.
    */
-  public CreateEventResult showDialog() {
+  public CreateEventDTO showDialog() {
     setVisible(true);
     if (submitted) {
       return result;
     }
     return null;
-  }
-
-  /**
-   * A container for the event details collected from the dialog.
-   */
-  public static class CreateEventResult {
-    public final String eventName;
-    public final String startDateTime;
-    public final String endDateTime;
-    public final String description;
-    public final String location;
-    public final boolean isPrivate;
-    public final String recurringOptions;
-
-    public CreateEventResult(String eventName, String startDateTime, String endDateTime,
-                             String description, String location, boolean isPrivate, String recurringOptions) {
-      this.eventName = eventName;
-      this.startDateTime = startDateTime;
-      this.endDateTime = endDateTime;
-      this.description = description;
-      this.location = location;
-      this.isPrivate = isPrivate;
-      this.recurringOptions = recurringOptions;
-    }
   }
 }
 

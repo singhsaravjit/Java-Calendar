@@ -2,6 +2,9 @@ package view;
 
 import controller.Features;
 import dto.CalendarDTO;
+import dto.CreateEventDTO;
+import dto.EditCalendarDTO;
+import dto.EditSingleEventDTO;
 import java.text.SimpleDateFormat;
 import java.time.YearMonth;
 import java.time.LocalDate;
@@ -220,7 +223,7 @@ public class SwingCalendarView implements ICalendarView {
 
   private void createEventDialog(LocalDate date) {
     CreateEventDialog dialog = new CreateEventDialog(frame, date);
-    CreateEventDialog.CreateEventResult result = dialog.showDialog();
+    CreateEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
         String message = features.createEvent(
@@ -265,7 +268,7 @@ public class SwingCalendarView implements ICalendarView {
   private void editCalendarDialog() {
     // Create and display the EditCalendarDialog.
     EditCalendarDialog dialog = new EditCalendarDialog(frame, activeCalendarName);
-    EditCalendarDialog.EditCalendarResult result = dialog.showDialog();
+    EditCalendarDTO result = dialog.showDialog();
     if (result != null) {
       try {
         features.editCalendar(result.calendarName, result.property, result.newValue);
@@ -290,7 +293,7 @@ public class SwingCalendarView implements ICalendarView {
 
   private void editSingleEventDialog(LocalDate date) {
     EditSingleEventDialog dialog = new EditSingleEventDialog(frame, date);
-    EditSingleEventDialog.EditSingleEventResult result = dialog.showDialog();
+    EditSingleEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
         String resultMsg = features.editSingleEvent(
