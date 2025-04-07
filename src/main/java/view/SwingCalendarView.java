@@ -6,8 +6,16 @@ import java.time.YearMonth;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.awt.*;
-import java.util.Date;
+
 import javax.swing.*;
+
+import view.dialogs.CreateCalendarDialog;
+import view.dialogs.CreateEventDialog;
+import view.dialogs.EditCalendarDialog;
+import view.dialogs.EditMultipleEventsDialog;
+import view.dialogs.EditSingleEventDialog;
+import view.dialogs.ExportCalendarDialog;
+import view.dialogs.ImportCalendarDialog;
 
 public class SwingCalendarView implements ICalendarView {
 
@@ -210,158 +218,18 @@ public class SwingCalendarView implements ICalendarView {
   }
 
   private void createEventDialog(LocalDate date) {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
-    startSpinner.setEditor(startEditor);
-    JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
-    endSpinner.setEditor(endEditor);
-    startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
-    endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
-    JTextField eventNameField = new JTextField();
-    JTextField descriptionField = new JTextField();
-    JTextField locationField = new JTextField();
-    JCheckBox privateCheckBox = new JCheckBox("Private");
-    JCheckBox recurringCheckBox = new JCheckBox("Recurring");
-    JPanel daysPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    JCheckBox monCheck = new JCheckBox("M");
-    JCheckBox tueCheck = new JCheckBox("T");
-    JCheckBox wedCheck = new JCheckBox("W");
-    JCheckBox thuCheck = new JCheckBox("R");
-    JCheckBox friCheck = new JCheckBox("F");
-    JCheckBox satCheck = new JCheckBox("S");
-    JCheckBox sunCheck = new JCheckBox("U");
-    monCheck.setEnabled(false);
-    tueCheck.setEnabled(false);
-    wedCheck.setEnabled(false);
-    thuCheck.setEnabled(false);
-    friCheck.setEnabled(false);
-    satCheck.setEnabled(false);
-    sunCheck.setEnabled(false);
-    daysPanel.add(monCheck);
-    daysPanel.add(tueCheck);
-    daysPanel.add(wedCheck);
-    daysPanel.add(thuCheck);
-    daysPanel.add(friCheck);
-    daysPanel.add(satCheck);
-    daysPanel.add(sunCheck);
-    JRadioButton forTimesRadioButton = new JRadioButton("For times", true);
-    JRadioButton untilRadioButton = new JRadioButton("Until date");
-    forTimesRadioButton.setEnabled(false);
-    untilRadioButton.setEnabled(false);
-    ButtonGroup recurrenceGroup = new ButtonGroup();
-    recurrenceGroup.add(forTimesRadioButton);
-    recurrenceGroup.add(untilRadioButton);
-    JPanel recurrenceValuePanel = new JPanel(new CardLayout());
-    JTextField timesField = new JTextField();
-    JSpinner untilSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor untilEditor = new JSpinner.DateEditor(untilSpinner, "yyyy-MM-dd'T'HH:mm");
-    untilSpinner.setEditor(untilEditor);
-    untilSpinner.setValue(new Date());
-    recurrenceValuePanel.add(timesField, "times");
-    recurrenceValuePanel.add(untilSpinner, "until");
-    ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
-    recurringCheckBox.addActionListener(e -> {
-      boolean selected = recurringCheckBox.isSelected();
-      monCheck.setEnabled(selected);
-      tueCheck.setEnabled(selected);
-      wedCheck.setEnabled(selected);
-      thuCheck.setEnabled(selected);
-      friCheck.setEnabled(selected);
-      satCheck.setEnabled(selected);
-      sunCheck.setEnabled(selected);
-      forTimesRadioButton.setEnabled(selected);
-      untilRadioButton.setEnabled(selected);
-      if (selected) {
-        forTimesRadioButton.setSelected(true);
-        ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
-      }
-    });
-    forTimesRadioButton.addActionListener(e -> {
-      ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
-    });
-    untilRadioButton.addActionListener(e -> {
-      ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "until");
-    });
-    panel.add(new JLabel("Event Name:"));
-    panel.add(eventNameField);
-    panel.add(new JLabel("Start DateTime:"));
-    panel.add(startSpinner);
-    panel.add(new JLabel("End DateTime:"));
-    panel.add(endSpinner);
-    panel.add(new JLabel("Description:"));
-    panel.add(descriptionField);
-    panel.add(new JLabel("Location:"));
-    panel.add(locationField);
-    panel.add(new JLabel("Private:"));
-    panel.add(privateCheckBox);
-    panel.add(new JLabel("Recurring:"));
-    panel.add(recurringCheckBox);
-    panel.add(new JLabel("Recurrence Days:"));
-    panel.add(daysPanel);
-    panel.add(new JLabel("Recurrence Type:"));
-    JPanel radioPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    radioPanel.add(forTimesRadioButton);
-    radioPanel.add(untilRadioButton);
-    panel.add(radioPanel);
-    panel.add(new JLabel("Recurrence Value:"));
-    panel.add(recurrenceValuePanel);
-
-    int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Event on " + date.toString(),
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (res == JOptionPane.OK_OPTION) {
-      if (eventNameField.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-        return;
-      }
-      if (recurringCheckBox.isSelected()) {
-        if (!(monCheck.isSelected() || tueCheck.isSelected() || wedCheck.isSelected() ||
-            thuCheck.isSelected() || friCheck.isSelected() || satCheck.isSelected() || sunCheck.isSelected())) {
-          JOptionPane.showMessageDialog(frame, "At least one recurrence day must be selected.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-          return;
-        }
-        if (forTimesRadioButton.isSelected() && timesField.getText().trim().isEmpty()) {
-          JOptionPane.showMessageDialog(frame, "Please provide a recurrence count for 'For times'.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-          return;
-        }
-      }
-
-      SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-      String startValue = sdf.format(startSpinner.getValue());
-      String endValue = sdf.format(endSpinner.getValue());
-
-      String recurringOptions = "";
-      if (recurringCheckBox.isSelected()) {
-        StringBuilder daysBuilder = new StringBuilder();
-        if (monCheck.isSelected()) daysBuilder.append("M");
-        if (tueCheck.isSelected()) daysBuilder.append("T");
-        if (wedCheck.isSelected()) daysBuilder.append("W");
-        if (thuCheck.isSelected()) daysBuilder.append("R");
-        if (friCheck.isSelected()) daysBuilder.append("F");
-        if (satCheck.isSelected()) daysBuilder.append("S");
-        if (sunCheck.isSelected()) daysBuilder.append("U");
-        String days = daysBuilder.toString().trim();
-        if (!days.isEmpty()) {
-          recurringOptions = "repeats " + days;
-          if (forTimesRadioButton.isSelected()) {
-            String timesValue = timesField.getText().trim();
-            recurringOptions += " for " + timesValue + " times";
-          } else if (untilRadioButton.isSelected()) {
-            String untilValue = sdf.format(untilSpinner.getValue());
-            recurringOptions += " until " + untilValue;
-          }
-        }
-      }
+    CreateEventDialog dialog = new CreateEventDialog(frame, date);
+    CreateEventDialog.CreateEventResult result = dialog.showDialog();
+    if (result != null) {
       try {
         String message = features.createEvent(
-            eventNameField.getText().trim(),
-            startValue,
-            endValue,
-            descriptionField.getText().trim(),
-            locationField.getText().trim(),
-            privateCheckBox.isSelected(),
-            recurringOptions
+            result.eventName,
+            result.startDateTime,
+            result.endDateTime,
+            result.description,
+            result.location,
+            result.isPrivate,
+            result.recurringOptions
         );
         JOptionPane.showMessageDialog(frame, message, "Create Event", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
@@ -370,177 +238,68 @@ public class SwingCalendarView implements ICalendarView {
       refreshCalendarPanel();
     }
   }
+
+
   private void createCalendarDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField calendarNameField = new JTextField();
-    JComboBox<String> timezoneCombo = new JComboBox<>(getTimeZoneIDs());
-    timezoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
-    panel.add(new JLabel("Calendar Name:"));
-    panel.add(calendarNameField);
-    panel.add(new JLabel("Timezone:"));
-    panel.add(timezoneCombo);
-    int res = JOptionPane.showConfirmDialog(frame, panel, "Create New Calendar",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (res == JOptionPane.OK_OPTION) {
-      String name = calendarNameField.getText().trim();
-      if (name.isEmpty()) {
-        JOptionPane.showMessageDialog(frame, "Calendar Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-        return;
-      }
-      String timezone = (String) timezoneCombo.getSelectedItem();
+    // Create and display the CreateCalendarDialog.
+    CreateCalendarDialog dialog = new CreateCalendarDialog(frame);
+    CreateCalendarDialog.CreateCalendarResult result = dialog.showDialog();
+    if (result != null) {
       try {
-        features.createCalendar(name, timezone);
-        if (((DefaultComboBoxModel<String>) calendarDropdown.getModel()).getIndexOf(name) == -1) {
-          calendarModel.addElement(name);
+        features.createCalendar(result.calendarName, result.timezone);
+        // Add the new calendar to the dropdown if it's not already there.
+        DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>) calendarDropdown.getModel();
+        if (model.getIndexOf(result.calendarName) == -1) {
+          calendarModel.addElement(result.calendarName);
         }
-        JOptionPane.showMessageDialog(frame, "Calendar Created Successfully", "Create Calendar",
-            JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(frame, "Calendar Created Successfully",
+            "Create Calendar", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
     }
   }
 
-  private String[] getTimeZoneIDs() {
-    java.util.TreeSet<String> zones = new java.util.TreeSet<>(ZoneId.getAvailableZoneIds());
-    return zones.toArray(new String[0]);
-  }
 
   private void editCalendarDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField calendarNameField = new JTextField(activeCalendarName);
-    panel.add(new JLabel("Calendar Name:"));
-    panel.add(calendarNameField);
-    String[] properties = {"Name", "Timezone"};
-    JComboBox<String> propertyCombo = new JComboBox<>(properties);
-    panel.add(new JLabel("Property to Edit:"));
-    panel.add(propertyCombo);
-    JPanel newValuePanel = new JPanel(new CardLayout());
-    JTextField nameField = new JTextField();
-    JComboBox<String> timezoneCombo = new JComboBox<>(getTimeZoneIDs());
-    timezoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
-    newValuePanel.add(nameField, "name");
-    newValuePanel.add(timezoneCombo, "timezone");
-    panel.add(new JLabel("New Value:"));
-    panel.add(newValuePanel);
-    propertyCombo.addActionListener(e -> {
-      String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
-      CardLayout cl = (CardLayout) newValuePanel.getLayout();
-      if (prop.equals("timezone")) {
-        cl.show(newValuePanel, "timezone");
-      } else {
-        cl.show(newValuePanel, "name");
-      }
-    });
-    ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "name");
-    int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Calendar",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (res == JOptionPane.OK_OPTION) {
-      String calName = calendarNameField.getText().trim();
-      String property = propertyCombo.getSelectedItem().toString().toLowerCase();
-      String newValue;
-      if (property.equals("timezone")) {
-        newValue = timezoneCombo.getSelectedItem().toString();
-      } else {
-        newValue = nameField.getText().trim();
-        if (newValue.isEmpty()) {
-          JOptionPane.showMessageDialog(frame, "New value for 'Name' cannot be empty.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-          return;
+    // Create and display the EditCalendarDialog.
+    EditCalendarDialog dialog = new EditCalendarDialog(frame, activeCalendarName);
+    EditCalendarDialog.EditCalendarResult result = dialog.showDialog();
+    if (result != null) {
+      try {
+        features.editCalendar(result.calendarName, result.property, result.newValue);
+        // If editing the calendar name of the active calendar, update activeCalendarName and dropdown.
+        if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(activeCalendarName)) {
+          activeCalendarName = result.newValue;
+          activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+          int index = calendarModel.getIndexOf(result.calendarName);
+          if (index != -1) {
+            calendarModel.removeElementAt(index);
+            calendarModel.insertElementAt(result.newValue, index);
+            calendarDropdown.setSelectedItem(result.newValue);
+          }
         }
+        refreshCalendarPanel();
+        JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+      } catch (Exception ex) {
+        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
-      try{
-        features.editCalendar(calName, property, newValue);
-      if (calName.equalsIgnoreCase(activeCalendarName) && property.equals("name")) {
-        activeCalendarName = newValue;
-        activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
-        int index = calendarModel.getIndexOf(calName);
-        if (index != -1) {
-          calendarModel.removeElementAt(index);
-          calendarModel.insertElementAt(newValue, index);
-          calendarDropdown.setSelectedItem(newValue);
-        }
-      }
-      refreshCalendarPanel();
-
-      JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
-    } catch (Exception ex) {
-      JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-    }
     }
   }
 
   private void editSingleEventDialog(LocalDate date) {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JSpinner startSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
-    startSpinner.setEditor(startEditor);
-    startSpinner.setValue(new Date());
-    JSpinner endSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
-    endSpinner.setEditor(endEditor);
-    endSpinner.setValue(new Date());
-    startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
-    endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
-    JTextField eventNameField = new JTextField();
-    String[] properties = {"name", "description", "location", "from", "to"};
-    JComboBox<String> propertyCombo = new JComboBox<>(properties);
-    JPanel newValuePanel = new JPanel(new CardLayout());
-    JTextField textField = new JTextField();
-    JSpinner dateSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
-    dateSpinner.setEditor(dateEditor);
-    dateSpinner.setValue(new Date());
-    newValuePanel.add(textField, "text");
-    newValuePanel.add(dateSpinner, "date");
-    ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
-
-    propertyCombo.addActionListener(e -> {
-      String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
-      CardLayout cl = (CardLayout) newValuePanel.getLayout();
-      if (selectedProp.equals("from") || selectedProp.equals("to")) {
-        cl.show(newValuePanel, "date");
-      } else {
-        cl.show(newValuePanel, "text");
-      }
-    });
-
-    panel.add(new JLabel("Event Name:"));
-    panel.add(eventNameField);
-    panel.add(new JLabel("Start DateTime:"));
-    panel.add(startSpinner);
-    panel.add(new JLabel("End DateTime:"));
-    panel.add(endSpinner);
-    panel.add(new JLabel("Property to Edit:"));
-    panel.add(propertyCombo);
-    panel.add(new JLabel("New Value:"));
-    panel.add(newValuePanel);
-
-    int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Single Event",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (res == JOptionPane.OK_OPTION) {
-      if (eventNameField.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-        return;
-      }
+    EditSingleEventDialog dialog = new EditSingleEventDialog(frame, date);
+    EditSingleEventDialog.EditSingleEventResult result = dialog.showDialog();
+    if (result != null) {
       try {
-        String startValue = sdf.format(startSpinner.getValue());
-        String endValue = sdf.format(endSpinner.getValue());
-        String property = propertyCombo.getSelectedItem().toString();
-        String newValue;
-        if (property.equalsIgnoreCase("from") || property.equalsIgnoreCase("to")) {
-          newValue = sdf.format(dateSpinner.getValue());
-        } else {
-          newValue = textField.getText().trim();
-        }
-        if (property.equalsIgnoreCase("name") && newValue.isEmpty()) {
-          JOptionPane.showMessageDialog(frame, "New value for 'name' cannot be empty.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-          return;
-        }
-        String resultMsg = features.editSingleEvent(property,
-            eventNameField.getText().trim(), startValue,
-            endValue, newValue);
-        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event",
-            JOptionPane.INFORMATION_MESSAGE);
+        String resultMsg = features.editSingleEvent(
+            result.property,
+            result.eventName,
+            result.startValue,
+            result.endValue,
+            result.newValue
+        );
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -549,102 +308,17 @@ public class SwingCalendarView implements ICalendarView {
   }
 
   private void editMultipleEventsDialog() {
-    JPanel panel = new JPanel(new GridLayout(0, 2));
-    JTextField eventNameField = new JTextField();
-    String[] properties = {"name", "description", "location", "start date", "end date", "for", "until", "repeats"};
-    JComboBox<String> propertyCombo = new JComboBox<>(properties);
-    JPanel newValuePanel = new JPanel(new CardLayout());
-    JTextField newValueTextField = new JTextField();
-    JSpinner newValueSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor newValueDateEditor = new JSpinner.DateEditor(newValueSpinner, "yyyy-MM-dd'T'HH:mm");
-    newValueSpinner.setEditor(newValueDateEditor);
-    newValueSpinner.setValue(new Date());
-    JPanel repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    JCheckBox repMon = new JCheckBox("M");
-    JCheckBox repTue = new JCheckBox("T");
-    JCheckBox repWed = new JCheckBox("W");
-    JCheckBox repThu = new JCheckBox("R");
-    JCheckBox repFri = new JCheckBox("F");
-    JCheckBox repSat = new JCheckBox("S");
-    JCheckBox repSun = new JCheckBox("U");
-    repeatsPanel.add(repMon);
-    repeatsPanel.add(repTue);
-    repeatsPanel.add(repWed);
-    repeatsPanel.add(repThu);
-    repeatsPanel.add(repFri);
-    repeatsPanel.add(repSat);
-    repeatsPanel.add(repSun);
-
-    newValuePanel.add(newValueTextField, "text");
-    newValuePanel.add(newValueSpinner, "date");
-    newValuePanel.add(repeatsPanel, "repeats");
-    ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
-
-    propertyCombo.addActionListener(e -> {
-      String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
-      CardLayout cl = (CardLayout) newValuePanel.getLayout();
-      if (prop.equals("start date") || prop.equals("end date") || prop.equals("until")) {
-        cl.show(newValuePanel, "date");
-      } else if (prop.equals("repeats")) {
-        cl.show(newValuePanel, "repeats");
-      } else {
-        cl.show(newValuePanel, "text");
-      }
-    });
-    JCheckBox useFromCheckBox = new JCheckBox("Use From DateTime");
-    JSpinner fromSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
-    fromSpinner.setEditor(fromEditor);
-    fromSpinner.setValue(new Date());
-    fromSpinner.setEnabled(false);
-    useFromCheckBox.addActionListener(e -> fromSpinner.setEnabled(useFromCheckBox.isSelected()));
-
-    panel.add(new JLabel("Event Name:"));
-    panel.add(eventNameField);
-    panel.add(new JLabel("Property to Edit:"));
-    panel.add(propertyCombo);
-    panel.add(new JLabel("New Value:"));
-    panel.add(newValuePanel);
-    panel.add(new JLabel("Include From DateTime:"));
-    panel.add(useFromCheckBox);
-    panel.add(new JLabel("From DateTime:"));
-    panel.add(fromSpinner);
-
-    int res = JOptionPane.showConfirmDialog(frame, panel, "Edit Multiple Events",
-        JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-    if (res == JOptionPane.OK_OPTION) {
-      if (eventNameField.getText().trim().isEmpty()) {
-        JOptionPane.showMessageDialog(frame, "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-        return;
-      }
-      String property = propertyCombo.getSelectedItem().toString();
-      SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-      String from = "";
-      if (useFromCheckBox.isSelected()) {
-        from = sdf.format(fromSpinner.getValue());
-      }
-      String newValue;
-      if (property.equalsIgnoreCase("start date") || property.equalsIgnoreCase("end date")
-          || property.equalsIgnoreCase("until")) {
-        newValue = sdf.format(newValueSpinner.getValue());
-      } else if (property.equalsIgnoreCase("repeats")) {
-        StringBuilder sb = new StringBuilder();
-        if (repMon.isSelected()) sb.append("M");
-        if (repTue.isSelected()) sb.append("T");
-        if (repWed.isSelected()) sb.append("W");
-        if (repThu.isSelected()) sb.append("R");
-        if (repFri.isSelected()) sb.append("F");
-        if (repSat.isSelected()) sb.append("S");
-        if (repSun.isSelected()) sb.append("U");
-        newValue = sb.toString();
-      } else {
-        newValue = newValueTextField.getText().trim();
-      }
+    EditMultipleEventsDialog dialog = new EditMultipleEventsDialog(frame);
+    EditMultipleEventsDialog.EditMultipleEventsResult result = dialog.showDialog();
+    if (result != null) {
       try {
-        String resultMsg = features.editMultipleEvents(property,
-            eventNameField.getText().trim(), from, newValue);
-        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
-            JOptionPane.INFORMATION_MESSAGE);
+        String resultMsg = features.editMultipleEvents(
+            result.property,
+            result.eventName,
+            result.fromValue,
+            result.newValue
+        );
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -652,17 +326,21 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
+
   private void updateFileMenu(JMenu fileMenu) {
     fileMenu.removeAll();
+
+    // In your updateFileMenu or wherever you want to call export/import:
     JMenuItem exportItem = new JMenuItem("Export Calendar");
     exportItem.addActionListener(e -> {
-      exportCalendarDialog();
+      ExportCalendarDialog.showDialog(frame, features);
       updateFileMenu(fileMenu);
     });
     fileMenu.add(exportItem);
+
     JMenuItem importItem = new JMenuItem("Import Calendar");
     importItem.addActionListener(e -> {
-      importCalendarDialog();
+      ImportCalendarDialog.showDialog(frame, features);
       updateFileMenu(fileMenu);
     });
     fileMenu.add(importItem);
@@ -688,39 +366,6 @@ public class SwingCalendarView implements ICalendarView {
     });
     calendarMenu.add(newItem);
     calendarMenu.addSeparator();
-  }
-
-  private void exportCalendarDialog() {
-    JFileChooser fileChooser = new JFileChooser();
-    fileChooser.setDialogTitle("Export Calendar to CSV");
-    int res = fileChooser.showSaveDialog(frame);
-    if (res == JFileChooser.APPROVE_OPTION) {
-      java.io.File fileToSave = fileChooser.getSelectedFile();
-      try {
-        String message = features.exportCalendar(fileToSave.getAbsolutePath());
-        JOptionPane.showMessageDialog(frame, message, "Export Calendar",
-            JOptionPane.INFORMATION_MESSAGE);
-      } catch (Exception ex) {
-        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-      }
-    }
-  }
-
-  private void importCalendarDialog() {
-    JFileChooser fileChooser = new JFileChooser();
-    fileChooser.setDialogTitle("Import Calendar from CSV");
-    int res = fileChooser.showOpenDialog(frame);
-    if (res == JFileChooser.APPROVE_OPTION) {
-      java.io.File fileToImport = fileChooser.getSelectedFile();
-      try {
-        String message = features.importCalendar(fileToImport.getAbsolutePath());
-        JOptionPane.showMessageDialog(frame, message, "Import Calendar",
-            JOptionPane.INFORMATION_MESSAGE);
-        refreshCalendarPanel();
-      } catch (Exception ex) {
-        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-      }
-    }
   }
 
   @Override
