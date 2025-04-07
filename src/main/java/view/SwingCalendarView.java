@@ -1,6 +1,7 @@
 package view;
 
 import controller.Features;
+import dto.CalendarDTO;
 import java.text.SimpleDateFormat;
 import java.time.YearMonth;
 import java.time.LocalDate;
@@ -243,7 +244,7 @@ public class SwingCalendarView implements ICalendarView {
   private void createCalendarDialog() {
     // Create and display the CreateCalendarDialog.
     CreateCalendarDialog dialog = new CreateCalendarDialog(frame);
-    CreateCalendarDialog.CreateCalendarResult result = dialog.showDialog();
+    CalendarDTO result = dialog.showDialog();
     if (result != null) {
       try {
         features.createCalendar(result.calendarName, result.timezone);
