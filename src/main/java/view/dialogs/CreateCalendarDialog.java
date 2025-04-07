@@ -1,4 +1,5 @@
 package view.dialogs;
+import dto.CalendarDTO;
 import java.awt.*;
 import java.awt.event.*;
 import java.time.ZoneId;
@@ -11,7 +12,7 @@ import javax.swing.*;
 public class CreateCalendarDialog extends JDialog {
 
   private boolean submitted = false;
-  private CreateCalendarResult result;
+  private CalendarDTO result;
 
   // UI components
   private JTextField calendarNameField;
@@ -52,7 +53,7 @@ public class CreateCalendarDialog extends JDialog {
       @Override
       public void actionPerformed(ActionEvent e) {
         if (validateInput()) {
-          result = new CreateCalendarResult(
+          result = new CalendarDTO(
               calendarNameField.getText().trim(),
               (String) timezoneCombo.getSelectedItem());
           submitted = true;
@@ -89,21 +90,9 @@ public class CreateCalendarDialog extends JDialog {
   /**
    * Shows the dialog and returns the result if submitted, or null if cancelled.
    */
-  public CreateCalendarResult showDialog() {
+  public CalendarDTO showDialog() {
     setVisible(true);
     return submitted ? result : null;
   }
 
-  /**
-   * Container for the calendar details.
-   */
-  public static class CreateCalendarResult {
-    public final String calendarName;
-    public final String timezone;
-
-    public CreateCalendarResult(String calendarName, String timezone) {
-      this.calendarName = calendarName;
-      this.timezone = timezone;
-    }
-  }
 }
