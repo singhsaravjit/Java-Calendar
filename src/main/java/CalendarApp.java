@@ -30,10 +30,11 @@ public class CalendarApp {
     ICalendarView calendarView;
 
     if (args.length == 0) {
-      System.out.println("Error: No arguments provided. Use --headless <file> or --interactive.");
-      System.exit(1);
+      javax.swing.SwingUtilities.invokeLater(() -> {
+        new SwingCalendarView(features);
+      });
     }
-    if(args[0].equalsIgnoreCase("--mode")) {
+    else if(args[0].equalsIgnoreCase("--mode")) {
       if (args[1].equalsIgnoreCase("headless")) {
         if (args.length != 3) {
           System.out.println("Usage: --headless <path-of-script-file>");
@@ -53,12 +54,9 @@ public class CalendarApp {
         calendarView = new InteractiveCalendarView(controller, consoleReader, System.out);
         calendarView.input();
       }
-    }else if ("--gui".equalsIgnoreCase(args[0])) {
-      javax.swing.SwingUtilities.invokeLater(() -> {
-        new SwingCalendarView(features);
-      });
     }else {
-      System.out.println("Invalid argument. Use --headless <file> or --interactive.");
+      System.out.println("Invalid argument. Use --mode headless <file> or --mode interactive or" +
+          " leave it empty for GUI");
       System.exit(1);
     }
   }
