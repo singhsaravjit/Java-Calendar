@@ -68,7 +68,7 @@ public class SwingCalendarView implements ICalendarView {
     nextButton.setContentAreaFilled(false);
     nextButton.setBorderPainted(false);
 
-    prevButton.setMargin(new Insets(0, 0, 0, 0));
+    prevButton.setMargin(new Insets(0, 200, 0, 0));
     nextButton.setMargin(new Insets(0, 0, 0, 0));
     prevButton.addActionListener(e -> {
       currentYearMonth = currentYearMonth.minusMonths(1);
