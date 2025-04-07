@@ -1,6 +1,7 @@
 package view.dialogs;
 
 
+import dto.EditSingleEventDTO;
 import java.awt.*;
 import java.awt.event.*;
 import java.text.SimpleDateFormat;
@@ -13,7 +14,7 @@ import javax.swing.*;
 public class EditSingleEventDialog extends JDialog {
 
   private boolean submitted = false;
-  private EditSingleEventResult result;
+  private EditSingleEventDTO result;
   private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 
   // UI Components
@@ -128,7 +129,7 @@ public class EditSingleEventDialog extends JDialog {
             return;
           }
         }
-        result = new EditSingleEventResult(
+        result = new EditSingleEventDTO(
             eventNameField.getText().trim(),
             sdf.format(startSpinner.getValue()),
             sdf.format(endSpinner.getValue()),
@@ -153,27 +154,8 @@ public class EditSingleEventDialog extends JDialog {
   /**
    * Displays the dialog and returns the result if submitted, or null if cancelled.
    */
-  public EditSingleEventResult showDialog() {
+  public EditSingleEventDTO showDialog() {
     setVisible(true);
     return submitted ? result : null;
-  }
-
-  /**
-   * Result container for the edit single event dialog.
-   */
-  public static class EditSingleEventResult {
-    public final String eventName;
-    public final String startValue;
-    public final String endValue;
-    public final String property;
-    public final String newValue;
-
-    public EditSingleEventResult(String eventName, String startValue, String endValue, String property, String newValue) {
-      this.eventName = eventName;
-      this.startValue = startValue;
-      this.endValue = endValue;
-      this.property = property;
-      this.newValue = newValue;
-    }
   }
 }
