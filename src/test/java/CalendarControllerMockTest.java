@@ -5,6 +5,7 @@ import controller.IController;
 
 import java.io.StringReader;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import model.ICalendar;
 import model.ICalendarManager;
@@ -127,6 +128,16 @@ public class CalendarControllerMockTest {
     @Override
     public ICalendar getActiveCalendar() {
       log.append("getActiveCalendar()\n");
+      return null;
+    }
+
+    @Override
+    public String importCalendar(String fileName) {
+      return "";
+    }
+
+    @Override
+    public ZoneId getActiveCalendarTimezone() {
       return null;
     }
 
