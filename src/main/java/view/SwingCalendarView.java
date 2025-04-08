@@ -6,13 +6,14 @@ import dto.CreateEventDTO;
 import dto.EditCalendarDTO;
 import dto.EditSingleEventDTO;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
 import java.time.YearMonth;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.awt.*;
-
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.*;
-
 import view.dialogs.CreateCalendarDialog;
 import view.dialogs.CreateEventDialog;
 import view.dialogs.EditCalendarDialog;
@@ -67,7 +68,6 @@ public class SwingCalendarView implements ICalendarView {
     nextButton.setFocusPainted(false);
     nextButton.setContentAreaFilled(false);
     nextButton.setBorderPainted(false);
-
     prevButton.setMargin(new Insets(0, 200, 0, 0));
     nextButton.setMargin(new Insets(0, 0, 0, 0));
     prevButton.addActionListener(e -> {
@@ -87,8 +87,6 @@ public class SwingCalendarView implements ICalendarView {
     navigationPanel.add(prevButton);
     navigationPanel.add(monthLabel);
     navigationPanel.add(nextButton);
-
-
     JPanel switchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     calendarDropdown = new JComboBox<>(calendarModel);
     calendarDropdown.setSelectedItem(activeCalendarName);
@@ -109,7 +107,6 @@ public class SwingCalendarView implements ICalendarView {
     topPanel.add(navigationPanel, BorderLayout.CENTER);
     topPanel.add(switchPanel, BorderLayout.EAST);
     topPanel.add(activeCalendarLabel, BorderLayout.SOUTH);
-
     JMenuBar menuBar = new JMenuBar();
     JMenu fileMenu = new JMenu("File");
     updateFileMenu(fileMenu);
@@ -134,12 +131,10 @@ public class SwingCalendarView implements ICalendarView {
     menuBar.add(Box.createHorizontalStrut(10));
     JMenu aboutMenu = new JMenu("About Us");
     JMenuItem aboutItem = new JMenuItem("About Us");
-    aboutItem.addActionListener(e -> {
-      JOptionPane.showMessageDialog(frame,
-          "Calendar Application v1.0\n"
-              + "Developed by: Dinesh Bachchani && Saravjit Singh\n",
-          "About Us", JOptionPane.INFORMATION_MESSAGE);
-    });
+    aboutItem.addActionListener(e -> JOptionPane.showMessageDialog(frame,
+        "Calendar Application v1.0\n"
+            + "Developed by: Dinesh Bachchani && Saravjit Singh\n",
+        "About Us", JOptionPane.INFORMATION_MESSAGE));
     aboutMenu.add(aboutItem);
     menuBar.add(aboutMenu);
     frame.setJMenuBar(menuBar);
@@ -150,7 +145,6 @@ public class SwingCalendarView implements ICalendarView {
     frame.setVisible(true);
   }
 
-
   private void updateMonthLabel() {
     monthLabel.setText(currentYearMonth.getMonth().toString() + " " + currentYearMonth.getYear());
   }
@@ -160,44 +154,97 @@ public class SwingCalendarView implements ICalendarView {
     String[] dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
     for (String day : dayNames) {
       JLabel dayLabel = new JLabel(day, SwingConstants.CENTER);
+      dayLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+      dayLabel.setOpaque(true);
+      dayLabel.setBackground(Color.WHITE);
       dayLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
       calendarPanel.add(dayLabel);
     }
+
     LocalDate firstOfMonth = currentYearMonth.atDay(1);
     int firstDayIndex = firstOfMonth.getDayOfWeek().getValue() % 7;
     for (int i = 0; i < firstDayIndex; i++) {
-      calendarPanel.add(new JLabel(""));
+      JPanel emptyPanel = new JPanel();
+      emptyPanel.setOpaque(true);
+      emptyPanel.setBackground(Color.WHITE);
+      emptyPanel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
+      calendarPanel.add(emptyPanel);
     }
+    Map<LocalDate, String> holidays = getUSHolidays(currentYearMonth);
     int daysInMonth = currentYearMonth.lengthOfMonth();
+    LocalDate today = LocalDate.now(features.getActiveCalendarTimezone());
+    final int MAX_DISPLAY = 2;
+
     for (int day = 1; day <= daysInMonth; day++) {
       LocalDate date = currentYearMonth.atDay(day);
-      String buttonText = String.valueOf(day);
+      String buttonText = "<html>" + day;
+      java.util.List<String> eventLines = new java.util.ArrayList<>();
+
+      // If there's a US holiday on this day, add it with red text.
+      if (holidays.containsKey(date)) {
+        String holidayName = holidays.get(date);
+        eventLines.add("<font size='2' color='red'>" + holidayName + "</font>");
+      }
+
+      // Get events for this date from Features.
       String events = features.getEventsOn(date.toString());
       if (events != null && !events.isEmpty() && !events.contains("No events")) {
         String[] lines = events.split("\n");
-        String firstLine = lines[0];
-        int subjIndex = firstLine.indexOf("subject='");
-        if (subjIndex != -1) {
-          int subjectStart = subjIndex + "subject='".length();
-          int subjectEnd = firstLine.indexOf("'", subjectStart);
-          if (subjectEnd != -1) {
-            String subject = firstLine.substring(subjectStart, subjectEnd);
-            buttonText = "<html>" + day + "<br><font size='2' color='blue'>" + subject + "</font></html>";
+        for (String line : lines) {
+          // Try to extract the subject from the event string.
+          int subjIndex = line.indexOf("subject='");
+          if (subjIndex != -1) {
+            int subjectStart = subjIndex + "subject='".length();
+            int subjectEnd = line.indexOf("'", subjectStart);
+            if (subjectEnd != -1) {
+              String subject = line.substring(subjectStart, subjectEnd);
+              eventLines.add("<font size='2' color='blue'>" + subject + "</font>");
+            }
+          } else {
+            eventLines.add("<font size='2' color='blue'>" + line + "</font>");
           }
         }
       }
+
+      // Display up to MAX_DISPLAY events.
+      int totalEvents = eventLines.size();
+      for (int i = 0; i < Math.min(totalEvents, MAX_DISPLAY); i++) {
+        buttonText += "<br>" + eventLines.get(i);
+      }
+      // If there are more events than we can display, add an indicator.
+      if (totalEvents > MAX_DISPLAY) {
+        buttonText += "<br><font size='2' color='blue'>+" + (totalEvents - MAX_DISPLAY) + " more</font>";
+      }
+      buttonText += "</html>";
+
       JButton dayButton = new JButton(buttonText);
-      dayButton.setPreferredSize(new Dimension(50, 40));
+      dayButton.setFont(new Font("SansSerif", Font.PLAIN, 12));
       dayButton.setMargin(new Insets(0, 0, 0, 0));
-      LocalDate today = LocalDate.now(features.getActiveCalendarTimezone());
+      dayButton.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
+      dayButton.setOpaque(true);
+      dayButton.setContentAreaFilled(true);
+
+      // Highlight coloring priority:
+      // 1. If today, then yellow.
+      // 2. Else if a holiday exists, then light red/pink.
+      // 3. Else if weekend, then light blue.
+      // 4. Otherwise, white.
       if (date.equals(today)) {
         dayButton.setBackground(Color.YELLOW);
-        dayButton.setOpaque(true);
-        dayButton.setBorderPainted(false);
+      } else if (holidays.containsKey(date)) {
+        dayButton.setBackground(new Color(255, 200, 200)); // light red/pink
+      } else if (date.getDayOfWeek() == DayOfWeek.SATURDAY ||
+          date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+        dayButton.setBackground(new Color(173, 216, 230)); // light blue
+      } else {
+        dayButton.setBackground(Color.WHITE);
       }
+
+      // Attach an action listener to show detailed events on click.
       dayButton.addActionListener(e -> showEventsForDay(date));
       calendarPanel.add(dayButton);
     }
+
     calendarPanel.revalidate();
     calendarPanel.repaint();
   }
@@ -370,6 +417,48 @@ public class SwingCalendarView implements ICalendarView {
     });
     calendarMenu.add(newItem);
     calendarMenu.addSeparator();
+  }
+
+  private Map<LocalDate, String> getUSHolidays(YearMonth ym) {
+    Map<LocalDate, String> holidays = new HashMap<>();
+    int year = ym.getYear();
+    // New Year's Day: January 1
+    if (ym.getMonthValue() == 1) {
+      holidays.put(LocalDate.of(year, 1, 1), "New Year's Day");
+    }
+    // Independence Day: July 4
+    if (ym.getMonthValue() == 7) {
+      holidays.put(LocalDate.of(year, 7, 4), "Independence Day");
+    }
+    // Christmas Day: December 25
+    if (ym.getMonthValue() == 12) {
+      holidays.put(LocalDate.of(year, 12, 25), "Christmas");
+    }
+    // Memorial Day: Last Monday in May
+    if (ym.getMonthValue() == 5) {
+      LocalDate lastDay = LocalDate.of(year, 5, ym.lengthOfMonth());
+      while (lastDay.getDayOfWeek() != DayOfWeek.MONDAY) {
+        lastDay = lastDay.minusDays(1);
+      }
+      holidays.put(lastDay, "Memorial Day");
+    }
+    // Thanksgiving Day: Fourth Thursday in November
+    if (ym.getMonthValue() == 11) {
+      LocalDate firstDay = LocalDate.of(year, 11, 1);
+      int count = 0;
+      LocalDate thanksgiving = firstDay;
+      while (true) {
+        if (thanksgiving.getDayOfWeek() == DayOfWeek.THURSDAY) {
+          count++;
+        }
+        if (count == 4) {
+          break;
+        }
+        thanksgiving = thanksgiving.plusDays(1);
+      }
+      holidays.put(thanksgiving, "Thanksgiving");
+    }
+    return holidays;
   }
 
   @Override
