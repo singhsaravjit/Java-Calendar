@@ -393,6 +393,7 @@ public class SwingCalendarView implements ICalendarView {
     importItem.addActionListener(e -> {
       ImportCalendarDialog.showDialog(frame, features);
       updateFileMenu(fileMenu);
+      refreshCalendarPanel();
     });
     fileMenu.add(importItem);
 
