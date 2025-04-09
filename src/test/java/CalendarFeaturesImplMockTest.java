@@ -17,11 +17,10 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Mock-based tests for the CalendarFeaturesImpl class.
- * This class tests the main calendar operations such as creating and switching calendars,
- * creating single and recurring events, editing events, exporting/importing calendars,
- * and retrieving the active calendar timezone. The tests use a mock ICalendarManager and
- * a dummy ICalendar to log method calls.
+ * Mock-based tests for the CalendarFeaturesImpl class. This class tests the main calendar
+ * operations such as creating and switching calendars, creating single and recurring events,
+ * editing events, exporting/importing calendars, and retrieving the active calendar timezone. The
+ * tests use a mock ICalendarManager and a dummy ICalendar to log method calls.
  */
 public class CalendarFeaturesImplMockTest {
 
@@ -58,7 +57,7 @@ public class CalendarFeaturesImplMockTest {
         "Project discussion", "Room 101", false, "");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("addEvent(Meeting, 2025-03-10T10:00, 2025-03-10T11:00)"));
-    assertTrue(result.equals(Constants.EVENT_SUCCESSFUL));
+    assertEquals(Constants.EVENT_SUCCESSFUL, result);
   }
 
   @Test
@@ -71,9 +70,9 @@ public class CalendarFeaturesImplMockTest {
         "2025-03-11T09:15",
         "Daily standup", "Office", false, recurringOptions);
     String logOutput = log.toString();
-    assertTrue(logOutput.contains("addRecurringEvent(Standup, 2025-03-11T09:00, " +
-        "2025-03-11T09:15, MTW, 3"));
-    assertTrue(result.equals(Constants.EVENT_SUCCESSFUL));
+    assertTrue(logOutput.contains("addRecurringEvent(Standup, 2025-03-11T09:00, "
+        + "2025-03-11T09:15, MTW, 3"));
+    assertEquals(Constants.EVENT_SUCCESSFUL, result);
   }
 
   @Test
@@ -86,9 +85,9 @@ public class CalendarFeaturesImplMockTest {
         "2025-03-12T16:00",
         "Java Workshop", "Lab", false, recurringOptions);
     String logOutput = log.toString();
-    assertTrue(logOutput.contains("addRecurringEvent(Workshop, 2025-03-12T14:00, " +
-        "2025-03-12T16:00, F, 0, 2025-03-20T00:00"));
-    assertTrue(result.equals(Constants.EVENT_SUCCESSFUL));
+    assertTrue(logOutput.contains("addRecurringEvent(Workshop, 2025-03-12T14:00, "
+        + "2025-03-12T16:00, F, 0, 2025-03-20T00:00"));
+    assertEquals(Constants.EVENT_SUCCESSFUL, result);
   }
 
   @Test
@@ -99,9 +98,9 @@ public class CalendarFeaturesImplMockTest {
     String result = features.editSingleEvent("name", "Meeting",
         "2025-03-10T10:00", "2025-03-10T11:00", "Standup");
     String logOutput = log.toString();
-    assertTrue(logOutput.contains("editSingleEvent(name, Meeting, 2025-03-10T10:00, " +
-        "2025-03-10T11:00, Standup)"));
-    assertTrue(result.equals(Constants.EVENT_EDIT_SUCCESSFUL));
+    assertTrue(logOutput.contains("editSingleEvent(name, Meeting, 2025-03-10T10:00, "
+        + "2025-03-10T11:00, Standup)"));
+    assertEquals(Constants.EVENT_EDIT_SUCCESSFUL, result);
   }
 
   @Test
@@ -113,7 +112,7 @@ public class CalendarFeaturesImplMockTest {
         "", "Updated description");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("editEvents(description, Meeting, Updated description)"));
-    assertTrue(result.equals(Constants.EVENT_EDIT_SUCCESSFUL));
+    assertEquals(Constants.EVENT_EDIT_SUCCESSFUL, result);
   }
 
   @Test
@@ -125,7 +124,7 @@ public class CalendarFeaturesImplMockTest {
         "2025-03-10T10:00", "New Room");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("editEventsFrom(location, Meeting, 2025-03-10T10:00, New Room)"));
-    assertTrue(result.equals(Constants.EVENT_EDIT_SUCCESSFUL));
+    assertEquals(Constants.EVENT_EDIT_SUCCESSFUL, result);
   }
 
   @Test
@@ -136,7 +135,7 @@ public class CalendarFeaturesImplMockTest {
     String events = features.getEventsOn("2025-03-10");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("printEventsOn(2025-03-10)"));
-    assertTrue(events.equals("Dummy Event"));
+    assertEquals("Dummy Event", events);
   }
 
   @Test
@@ -166,7 +165,9 @@ public class CalendarFeaturesImplMockTest {
     ICalendarManager mockManager = new MockCalendarManager(log);
     IFeatures features = new CalendarFeaturesImpl(mockManager);
     String result = features.importCalendar("importFile.csv");
-    assertEquals(result,"Error reading file: importFile.csv (The system cannot find the file specified)");
+    assertEquals("Error reading file: importFile.csv (The system cannot find the file "
+            + "specified)",
+        result);
   }
 
   @Test
@@ -179,8 +180,8 @@ public class CalendarFeaturesImplMockTest {
   }
 
   /**
-   * A simple mock for the CalendarManager that records method calls.
-   * It returns a dummy active calendar and logs operations.
+   * A simple mock for the CalendarManager that records method calls. It returns a dummy active
+   * calendar and logs operations.
    */
   private static class MockCalendarManager implements ICalendarManager {
 
@@ -227,7 +228,7 @@ public class CalendarFeaturesImplMockTest {
 
     @Override
     public void copyEvent(String eventName, LocalDateTime eventStart, String targetCal,
-                          LocalDateTime targetStart) {
+        LocalDateTime targetStart) {
       log.append(String.format("copyEvent(%s, %s, %s, %s)\n", eventName, eventStart,
           targetCal, targetStart));
     }
@@ -239,7 +240,7 @@ public class CalendarFeaturesImplMockTest {
 
     @Override
     public void copyEventsBetween(String startDate, String endDate, String targetCal,
-                                  String targetStartDate) {
+        String targetStartDate) {
       log.append(String.format("copyEventsBetween(%s, %s, %s, %s)\n", startDate, endDate,
           targetCal, targetStartDate));
     }
@@ -272,11 +273,11 @@ public class CalendarFeaturesImplMockTest {
 
     @Override
     public boolean addRecurringEvent(String eventName, LocalDateTime startDateTime,
-                                     LocalDateTime endDateTime, String recurrenceDaysStr,
-                                     int occurrences,
-                                     LocalDateTime recurrenceUntil, String description,
-                                     String location,
-                                     boolean isPrivate) {
+        LocalDateTime endDateTime, String recurrenceDaysStr,
+        int occurrences,
+        LocalDateTime recurrenceUntil, String description,
+        String location,
+        boolean isPrivate) {
       log.append(String.format("addRecurringEvent(%s, %s, %s, %s, %d, %s, %s, %s, %b)\n",
           eventName,
           startDateTime.toString(),
@@ -292,7 +293,7 @@ public class CalendarFeaturesImplMockTest {
 
     @Override
     public boolean editSingleEvent(String property, String eventName, String startStr,
-                                   String endStr, String newValue) {
+        String endStr, String newValue) {
       log.append(String.format("editSingleEvent(%s, %s, %s, %s, %s)\n",
           property, eventName, startStr, endStr, newValue));
       return true;
@@ -300,7 +301,7 @@ public class CalendarFeaturesImplMockTest {
 
     @Override
     public boolean editEventsFrom(String property, String eventName, String startStr,
-                                  String newValue) {
+        String newValue) {
       log.append(String.format("editEventsFrom(%s, %s, %s, %s)\n",
           property, eventName, startStr, newValue));
       return true;

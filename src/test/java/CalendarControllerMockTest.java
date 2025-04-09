@@ -50,8 +50,8 @@ public class CalendarControllerMockTest {
 
   @Test
   public void testCopySingleEventCommand() {
-    String inputCommands = "copy event Meeting on 2025-03-10T10:00 --target AnotherCal " +
-        "to 2025-03-12T15:00\n"
+    String inputCommands = "copy event Meeting on 2025-03-10T10:00 --target AnotherCal "
+        + "to 2025-03-12T15:00\n"
         + "exit\n";
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
@@ -61,8 +61,8 @@ public class CalendarControllerMockTest {
     ICalendarView view = new InteractiveCalendarView(controller, in, out);
     view.input();
     String logOutput = log.toString();
-    assertTrue(logOutput.contains("copyEvent(Meeting, 2025-03-10T10:00, AnotherCal, " +
-        "2025-03-12T15:00)"));
+    assertTrue(logOutput.contains("copyEvent(Meeting, 2025-03-10T10:00, AnotherCal, "
+        + "2025-03-12T15:00)"));
   }
 
   @Test

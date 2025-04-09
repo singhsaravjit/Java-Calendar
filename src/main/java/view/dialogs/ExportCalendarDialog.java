@@ -39,7 +39,7 @@ public class ExportCalendarDialog {
         filePath += ".csv";
       }
       try {
-        String message = features.exportCalendar(fileToSave.getAbsolutePath());
+        String message = features.exportCalendar(filePath);
         JOptionPane.showMessageDialog(parent, message, "Export Calendar",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {

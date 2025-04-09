@@ -103,6 +103,12 @@ public class CSVImporter implements IImporter {
     return result.toString();
   }
 
+  /**
+   * This helper method is used to remove the enclosing quotes from the given string.
+   *
+   * @param token represents entered input string
+   * @return the string without enclosing quotes.
+   */
   private String removeEnclosingQuotes(String token) {
     token = token.trim();
     if (token.startsWith("\"") && token.endsWith("\"") && token.length() >= 2) {

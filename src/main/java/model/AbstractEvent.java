@@ -135,6 +135,13 @@ public abstract class AbstractEvent implements IEvent {
         endDate, endTime, allDayEvent, description, location, privateFlag);
   }
 
+  /**
+   * This helper method is used to convert the given date in LocalDateTime format to Date based on
+   * the zone.
+   *
+   * @param dateTime represents the provided datetime.
+   * @return the datetime in Date format based on the zone.
+   */
   private Date convertToDate(LocalDateTime dateTime) {
     return Date.from(dateTime.atZone(ZoneId.systemDefault()).toInstant());
   }

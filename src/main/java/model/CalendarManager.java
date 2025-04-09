@@ -1,8 +1,6 @@
 package model;
 
 import exception.CalendarOperationException;
-import importer.CSVImporter;
-import importer.IImporter;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
