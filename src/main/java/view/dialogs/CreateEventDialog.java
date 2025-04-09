@@ -79,21 +79,9 @@ public class CreateEventDialog extends JDialog {
    * @param date the date to set default times for the event.
    */
   private void initComponents(LocalDate date) {
-    JPanel contentPanel = createContentPanel();
+    JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
+    contentPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
     setContentPane(contentPanel);
-    JPanel inputPanel = createInputPanel(date);
-    contentPanel.add(inputPanel, BorderLayout.CENTER);
-    JPanel buttonPanel = createButtonPanel();
-    contentPanel.add(buttonPanel, BorderLayout.SOUTH);
-  }
-
-  private JPanel createContentPanel() {
-    JPanel panel = new JPanel(new BorderLayout(10, 10));
-    panel.setBorder(new EmptyBorder(15, 15, 15, 15));
-    return panel;
-  }
-
-  private JPanel createInputPanel(LocalDate date) {
     JPanel inputPanel = new JPanel(new GridLayout(0, 2, 10, 10));
     inputPanel.setBackground(Color.WHITE);
     eventNameField = new JTextField();
@@ -101,15 +89,15 @@ public class CreateEventDialog extends JDialog {
     inputPanel.add(new JLabel("Event Name:", SwingConstants.RIGHT));
     inputPanel.add(eventNameField);
     startSpinner = new JSpinner(new SpinnerDateModel());
-    startSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
-    JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor startEditor = new
+        JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
     startSpinner.setValue(Timestamp.valueOf(date.atTime(9, 0)));
     inputPanel.add(new JLabel("Start DateTime:", SwingConstants.RIGHT));
     inputPanel.add(startSpinner);
     endSpinner = new JSpinner(new SpinnerDateModel());
-    endSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
-    JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor endEditor = new
+        JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
     endSpinner.setEditor(endEditor);
     endSpinner.setValue(Timestamp.valueOf(date.atTime(10, 0)));
     inputPanel.add(new JLabel("End DateTime:", SwingConstants.RIGHT));
@@ -130,22 +118,21 @@ public class CreateEventDialog extends JDialog {
     recurringCheckBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
     inputPanel.add(new JLabel("Recurring:", SwingConstants.RIGHT));
     inputPanel.add(recurringCheckBox);
-    JPanel recurrencePanel = createRecurrencePanel();
-    inputPanel.add(new JLabel("Recurrence Options:", SwingConstants.RIGHT));
-    inputPanel.add(recurrencePanel);
-    return inputPanel;
-  }
-
-  private JPanel createRecurrencePanel() {
     JPanel daysPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-    daysPanel.setBackground(Color.WHITE);
-    monCheck = createRepeatCheckBox("M");
-    tueCheck = createRepeatCheckBox("T");
-    wedCheck = createRepeatCheckBox("W");
-    thuCheck = createRepeatCheckBox("R");
-    friCheck = createRepeatCheckBox("F");
-    satCheck = createRepeatCheckBox("S");
-    sunCheck = createRepeatCheckBox("U");
+    monCheck = new JCheckBox("M");
+    tueCheck = new JCheckBox("T");
+    wedCheck = new JCheckBox("W");
+    thuCheck = new JCheckBox("R");
+    friCheck = new JCheckBox("F");
+    satCheck = new JCheckBox("S");
+    sunCheck = new JCheckBox("U");
+    monCheck.setEnabled(false);
+    tueCheck.setEnabled(false);
+    wedCheck.setEnabled(false);
+    thuCheck.setEnabled(false);
+    friCheck.setEnabled(false);
+    satCheck.setEnabled(false);
+    sunCheck.setEnabled(false);
     daysPanel.add(monCheck);
     daysPanel.add(tueCheck);
     daysPanel.add(wedCheck);
@@ -153,6 +140,8 @@ public class CreateEventDialog extends JDialog {
     daysPanel.add(friCheck);
     daysPanel.add(satCheck);
     daysPanel.add(sunCheck);
+    inputPanel.add(new JLabel("Recurrence Days:", SwingConstants.RIGHT));
+    inputPanel.add(daysPanel);
     forTimesRadioButton = new JRadioButton("For times", true);
     untilRadioButton = new JRadioButton("Until date");
     forTimesRadioButton.setEnabled(false);
@@ -161,11 +150,13 @@ public class CreateEventDialog extends JDialog {
     recurrenceGroup.add(forTimesRadioButton);
     recurrenceGroup.add(untilRadioButton);
     JPanel recTypePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-    recTypePanel.setBackground(Color.WHITE);
     recTypePanel.add(forTimesRadioButton);
     recTypePanel.add(untilRadioButton);
+    inputPanel.add(new JLabel("Recurrence Type:", SwingConstants.RIGHT));
+    inputPanel.add(recTypePanel);
     recurrenceValuePanel = new JPanel(new CardLayout());
-    timesSpinner = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
+    timesSpinner = new JSpinner(new
+        SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
     timesSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     untilSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor untilDateEditor = new JSpinner.DateEditor(untilSpinner,
@@ -175,11 +166,21 @@ public class CreateEventDialog extends JDialog {
     recurrenceValuePanel.add(timesSpinner, "times");
     recurrenceValuePanel.add(untilSpinner, "until");
     ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
-    JPanel recurrencePanel = new JPanel(new BorderLayout());
-    recurrencePanel.setBackground(Color.WHITE);
-    recurrencePanel.add(daysPanel, BorderLayout.NORTH);
-    recurrencePanel.add(recTypePanel, BorderLayout.CENTER);
-    recurrencePanel.add(recurrenceValuePanel, BorderLayout.SOUTH);
+    inputPanel.add(new JLabel("Recurrence Value:", SwingConstants.RIGHT));
+    inputPanel.add(recurrenceValuePanel);
+    contentPanel.add(inputPanel, BorderLayout.CENTER);
+    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+    JButton submitButton = new JButton("Submit");
+    JButton cancelButton = new JButton("Cancel");
+    submitButton.setBackground(new Color(0, 153, 76));
+    submitButton.setForeground(Color.WHITE);
+    submitButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+    cancelButton.setBackground(new Color(204, 0, 0));
+    cancelButton.setForeground(Color.WHITE);
+    cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+    buttonPanel.add(submitButton);
+    buttonPanel.add(cancelButton);
+    contentPanel.add(buttonPanel, BorderLayout.SOUTH);
     recurringCheckBox.addActionListener(e -> {
       boolean selected = recurringCheckBox.isSelected();
       monCheck.setEnabled(selected);
@@ -196,52 +197,24 @@ public class CreateEventDialog extends JDialog {
         ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
       }
     });
-    forTimesRadioButton.addActionListener(e ->
-        ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times"));
-    untilRadioButton.addActionListener(e ->
-        ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "until"));
+    forTimesRadioButton.addActionListener(e -> {
+      ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "times");
+    });
+    untilRadioButton.addActionListener(e -> {
+      ((CardLayout) recurrenceValuePanel.getLayout()).show(recurrenceValuePanel, "until");
+    });
 
-    return recurrencePanel;
-  }
-
-  private JCheckBox createRepeatCheckBox(String text) {
-    JCheckBox checkBox = new JCheckBox(text);
-    checkBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
-    checkBox.setBackground(Color.WHITE);
-    return checkBox;
-  }
-
-  private JPanel createButtonPanel() {
-    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-    buttonPanel.setBackground(Color.WHITE);
-    JButton submitButton = new JButton("Submit");
-    JButton cancelButton = new JButton("Cancel");
-    submitButton.setBackground(new Color(0, 153, 76));
-    submitButton.setForeground(Color.WHITE);
-    submitButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-    cancelButton.setBackground(new Color(204, 0, 0));
-    cancelButton.setForeground(Color.WHITE);
-    cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-    buttonPanel.add(submitButton);
-    buttonPanel.add(cancelButton);
-    submitButton.addActionListener(e -> onSubmit());
-    cancelButton.addActionListener(e -> onCancel());
-
-    return buttonPanel;
-  }
-
-  private void onSubmit() {
-    if (!validateInput()) {
-      return;
-    }
-    result = gatherResult();
-    submitted = true;
-    setVisible(false);
-  }
-
-  private void onCancel() {
-    submitted = false;
-    setVisible(false);
+    submitButton.addActionListener(e -> {
+      if (validateInput()) {
+        result = gatherResult();
+        submitted = true;
+        setVisible(false);
+      }
+    });
+    cancelButton.addActionListener(e -> {
+      submitted = false;
+      setVisible(false);
+    });
   }
 
   /**
