@@ -80,8 +80,6 @@ public interface ICalendarManager {
    */
   ICalendar getActiveCalendar();
 
-  String importCalendar(String fileName);
-
   ZoneId getActiveCalendarTimezone();
 
 }

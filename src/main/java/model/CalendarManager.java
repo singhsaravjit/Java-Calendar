@@ -131,9 +131,9 @@ public class CalendarManager implements ICalendarManager {
         toCopy.getSubject(),
         targetStartDate,
         newEndDate,
-        toCopy instanceof AbstractEvent ? ((AbstractEvent) toCopy).description : "",
-        toCopy instanceof AbstractEvent ? ((AbstractEvent) toCopy).location : "",
-        toCopy instanceof AbstractEvent ? ((AbstractEvent) toCopy).isPrivate : false
+        toCopy.getDescription(),
+        toCopy.getLocation(),
+        toCopy.getPrivate()
     );
 
     boolean added = dest.addEvent(newEvent, false);
@@ -274,24 +274,7 @@ public class CalendarManager implements ICalendarManager {
     CalendarWithTimeZone destCal = (CalendarWithTimeZone) dest;
     return new SourceDestPair(sourceCal, destCal);
   }
-
-  /**
-   * This method is used to import the calendar with the file provided to it.
-   *
-   * @param fileName represents the name of the file from which the new calendar needs to be
-   *                 imported.
-   * @return the success method along with number of events if everything works properly otherwise
-   *         will return the error message if something goes wrong.
-   */
-  public String importCalendar(String fileName) {
-    ICalendar activeCal = getActiveCalendar();
-    if (activeCal == null) {
-      return "Error: No active calendar available.";
-    }
-    IImporter importer = new CSVImporter();
-    return importer.importCalendar(activeCal, fileName);
-  }
-
+  
   @Override
   public ZoneId getActiveCalendarTimezone() {
     CalendarWithTimeZone c = (CalendarWithTimeZone) getActiveCalendar();

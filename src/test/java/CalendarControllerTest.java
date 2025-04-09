@@ -4811,7 +4811,7 @@ public class CalendarControllerTest {
         "import cal src/ImportedFile.csv\n" +
         "exit\n";
     String expected = "Calendar created\n" +
-        "Error: No active calendar available.";
+        "Error: No Active Calendar found";
     ICalendarManager manager = new CalendarManager();
     CalendarController controller = new CalendarController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
