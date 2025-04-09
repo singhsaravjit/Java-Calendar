@@ -112,6 +112,8 @@ The application supports three different modes when run from the JAR file:
 
 1. **Headless Mode:**
    java -jar Assignment6.jar --mode headless path-of-script-file
+
+   Note: To run the headless mode smoothly, please keep the script file at same location as your jar file.
 3. **Interactive Mode:**
    java -jar Assignment6.jar --mode interactive
 4. **GUI Mode:**
