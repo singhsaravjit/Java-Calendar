@@ -1,6 +1,6 @@
 package view;
 
-import controller.Features;
+import controller.IFeatures;
 import dto.CalendarDTO;
 import dto.CreateEventDTO;
 import dto.EditCalendarDTO;
@@ -23,7 +23,7 @@ import view.dialogs.ImportCalendarDialog;
 
 public class SwingCalendarView implements ICalendarView {
 
-  private Features features;
+  private IFeatures IFeatures;
   private JFrame frame;
   private JPanel calendarPanel;
   private JLabel monthLabel;
@@ -35,8 +35,8 @@ public class SwingCalendarView implements ICalendarView {
       new String[]{"Default"});
   SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 
-  public SwingCalendarView(Features features) {
-    this.features = features;
+  public SwingCalendarView(IFeatures IFeatures) {
+    this.IFeatures = IFeatures;
     this.currentYearMonth = YearMonth.now();
     initDefaultCalendar();
     initialize();
@@ -45,8 +45,8 @@ public class SwingCalendarView implements ICalendarView {
   private void initDefaultCalendar() {
     String defaultCalendarName = "Default";
     String systemTimezone = ZoneId.systemDefault().toString();
-    features.createCalendar(defaultCalendarName, systemTimezone);
-    features.switchCalendar(defaultCalendarName);
+    IFeatures.createCalendar(defaultCalendarName, systemTimezone);
+    IFeatures.switchCalendar(defaultCalendarName);
     activeCalendarName = defaultCalendarName;
   }
 
@@ -95,7 +95,7 @@ public class SwingCalendarView implements ICalendarView {
     calendarDropdown.addActionListener(e -> {
       String selected = (String) calendarDropdown.getSelectedItem();
       if (selected != null && !selected.equals(activeCalendarName)) {
-        features.switchCalendar(selected);
+        IFeatures.switchCalendar(selected);
         activeCalendarName = selected;
         activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
         refreshCalendarPanel();
@@ -172,7 +172,7 @@ public class SwingCalendarView implements ICalendarView {
     for (int day = 1; day <= daysInMonth; day++) {
       LocalDate date = currentYearMonth.atDay(day);
       String buttonText = String.valueOf(day);
-      String events = features.getEventsOn(date.toString());
+      String events = IFeatures.getEventsOn(date.toString());
       if (events != null && !events.isEmpty() && !events.contains("No events")) {
         String[] lines = events.split("\n");
         String firstLine = lines[0];
@@ -189,7 +189,7 @@ public class SwingCalendarView implements ICalendarView {
       JButton dayButton = new JButton(buttonText);
       dayButton.setPreferredSize(new Dimension(50, 40));
       dayButton.setMargin(new Insets(0, 0, 0, 0));
-      LocalDate today = LocalDate.now(features.getActiveCalendarTimezone());
+      LocalDate today = LocalDate.now(IFeatures.getActiveCalendarTimezone());
       if (date.equals(today)) {
         dayButton.setBackground(Color.YELLOW);
         dayButton.setOpaque(true);
@@ -203,7 +203,7 @@ public class SwingCalendarView implements ICalendarView {
   }
 
   private void showEventsForDay(LocalDate date) {
-    String events = features.getEventsOn(date.toString());
+    String events = IFeatures.getEventsOn(date.toString());
     Object[] options;
     if (events == null || events.isEmpty() || events.contains("No events")) {
       options = new String[]{"Create Event", "Cancel"};
@@ -226,7 +226,7 @@ public class SwingCalendarView implements ICalendarView {
     CreateEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String message = features.createEvent(
+        String message = IFeatures.createEvent(
             result.eventName,
             result.startDateTime,
             result.endDateTime,
@@ -250,7 +250,7 @@ public class SwingCalendarView implements ICalendarView {
     CalendarDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        features.createCalendar(result.calendarName, result.timezone);
+        IFeatures.createCalendar(result.calendarName, result.timezone);
         // Add the new calendar to the dropdown if it's not already there.
         DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>) calendarDropdown.getModel();
         if (model.getIndexOf(result.calendarName) == -1) {
@@ -271,7 +271,7 @@ public class SwingCalendarView implements ICalendarView {
     EditCalendarDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        features.editCalendar(result.calendarName, result.property, result.newValue);
+        IFeatures.editCalendar(result.calendarName, result.property, result.newValue);
         // If editing the calendar name of the active calendar, update activeCalendarName and dropdown.
         if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(activeCalendarName)) {
           activeCalendarName = result.newValue;
@@ -296,7 +296,7 @@ public class SwingCalendarView implements ICalendarView {
     EditSingleEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editSingleEvent(
+        String resultMsg = IFeatures.editSingleEvent(
             result.property,
             result.eventName,
             result.startValue,
@@ -316,7 +316,7 @@ public class SwingCalendarView implements ICalendarView {
     EditMultipleEventsDialog.EditMultipleEventsResult result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editMultipleEvents(
+        String resultMsg = IFeatures.editMultipleEvents(
             result.property,
             result.eventName,
             result.fromValue,
@@ -337,14 +337,14 @@ public class SwingCalendarView implements ICalendarView {
     // In your updateFileMenu or wherever you want to call export/import:
     JMenuItem exportItem = new JMenuItem("Export Calendar");
     exportItem.addActionListener(e -> {
-      ExportCalendarDialog.showDialog(frame, features);
+      ExportCalendarDialog.showDialog(frame, IFeatures);
       updateFileMenu(fileMenu);
     });
     fileMenu.add(exportItem);
 
     JMenuItem importItem = new JMenuItem("Import Calendar");
     importItem.addActionListener(e -> {
-      ImportCalendarDialog.showDialog(frame, features);
+      ImportCalendarDialog.showDialog(frame, IFeatures);
       updateFileMenu(fileMenu);
       refreshCalendarPanel();
     });

@@ -1,5 +1,5 @@
 import controller.CalendarFeaturesImpl;
-import controller.Features;
+import controller.IFeatures;
 import controller.IController;
 import java.io.FileReader;
 import java.io.InputStreamReader;
@@ -26,12 +26,12 @@ public class CalendarApp {
   public static void main(String[] args) {
     ICalendarManager manager = new CalendarManager();
     IController controller = new CalendarController(manager);
-    Features features = new CalendarFeaturesImpl(manager);
+    IFeatures IFeatures = new CalendarFeaturesImpl(manager);
     ICalendarView calendarView;
 
     if (args.length == 0) {
       javax.swing.SwingUtilities.invokeLater(() -> {
-        new SwingCalendarView(features);
+        new SwingCalendarView(IFeatures);
       });
     }
     else if(args[0].equalsIgnoreCase("--mode")) {
