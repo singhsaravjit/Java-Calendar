@@ -11,6 +11,7 @@ import view.ICalendarView;
 import view.InteractiveCalendarView;
 import view.HeadlessCalendarView;
 import view.SwingCalendarView;
+import static javax.swing.SwingUtilities.invokeLater;
 
 /**
  * The main entry point for the Calendar application. Allows users to select between Interactive ,
@@ -30,7 +31,7 @@ public class CalendarApp {
     ICalendarView calendarView;
 
     if (args.length == 0) {
-      javax.swing.SwingUtilities.invokeLater(() -> {
+      invokeLater(() -> {
         new SwingCalendarView(features);
       });
     } else if (args[0].equalsIgnoreCase("--mode")) {
