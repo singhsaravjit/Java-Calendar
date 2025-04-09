@@ -5,7 +5,6 @@ import dto.CalendarDTO;
 import dto.CreateEventDTO;
 import dto.EditCalendarDTO;
 import dto.EditSingleEventDTO;
-import java.text.SimpleDateFormat;
 import java.time.DayOfWeek;
 import java.time.YearMonth;
 import java.time.LocalDate;
@@ -22,9 +21,15 @@ import view.dialogs.EditSingleEventDialog;
 import view.dialogs.ExportCalendarDialog;
 import view.dialogs.ImportCalendarDialog;
 
+/**
+ * This class is used to creates and manages the main calendar user interface using Swing.
+ * It implements the ICalendarView interface and uses a Features object to work with
+ * calendars and events. The calendar view shows a month view with days, events,
+ * and holidays. It also provides menus to create and edit calendars and events.
+ */
 public class SwingCalendarView implements ICalendarView {
 
-  private Features features;
+  private final Features features;
   private JFrame frame;
   private JPanel calendarPanel;
   private JLabel monthLabel;
@@ -32,10 +37,13 @@ public class SwingCalendarView implements ICalendarView {
   private JLabel activeCalendarLabel;
   private String activeCalendarName;
   private JComboBox<String> calendarDropdown;
-  private DefaultComboBoxModel<String> calendarModel = new DefaultComboBoxModel<>(
+  private final DefaultComboBoxModel<String> calendarModel = new DefaultComboBoxModel<>(
       new String[]{"Default"});
-  SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 
+  /**
+   * This constructor is used to initialize a calendar view.
+   * @param features instance that provides methods for calendar operations.
+   */
   public SwingCalendarView(Features features) {
     this.features = features;
     this.currentYearMonth = YearMonth.now();
@@ -43,6 +51,10 @@ public class SwingCalendarView implements ICalendarView {
     initialize();
   }
 
+  /**
+   * This method is used to initializes the default calendar on start.
+   * It creates a default calendar and switches to it.
+   */
   private void initDefaultCalendar() {
     String defaultCalendarName = "Default";
     String systemTimezone = ZoneId.systemDefault().toString();
@@ -51,6 +63,10 @@ public class SwingCalendarView implements ICalendarView {
     activeCalendarName = defaultCalendarName;
   }
 
+  /**
+   * This method is used to sets up the main frame, menus, and panels.
+   * This method creates the calendar navigation controls, menus, and the main calendar grid.
+   */
   private void initialize() {
     frame = new JFrame("Calendar Application");
     frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -145,10 +161,19 @@ public class SwingCalendarView implements ICalendarView {
     frame.setVisible(true);
   }
 
+  /**
+   * This helper method is used to updates the month label to show the current month and year.
+   */
   private void updateMonthLabel() {
     monthLabel.setText(currentYearMonth.getMonth().toString() + " " + currentYearMonth.getYear());
   }
 
+  /**
+   * This helper method is used to Refreshes the calendar view.
+   * This method rebuilds the calendar view with day labels, and creates a button for each day.
+   * It also shows events and US holidays, and sets different colors for today,
+   * holidays, and weekends.
+   */
   private void refreshCalendarPanel() {
     calendarPanel.removeAll();
     String[] dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
@@ -160,7 +185,6 @@ public class SwingCalendarView implements ICalendarView {
       dayLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK));
       calendarPanel.add(dayLabel);
     }
-
     LocalDate firstOfMonth = currentYearMonth.atDay(1);
     int firstDayIndex = firstOfMonth.getDayOfWeek().getValue() % 7;
     for (int i = 0; i < firstDayIndex; i++) {
@@ -179,19 +203,14 @@ public class SwingCalendarView implements ICalendarView {
       LocalDate date = currentYearMonth.atDay(day);
       String buttonText = "<html>" + day;
       java.util.List<String> eventLines = new java.util.ArrayList<>();
-
-      // If there's a US holiday on this day, add it with red text.
       if (holidays.containsKey(date)) {
         String holidayName = holidays.get(date);
         eventLines.add("<font size='2' color='red'>" + holidayName + "</font>");
       }
-
-      // Get events for this date from Features.
       String events = features.getEventsOn(date.toString());
       if (events != null && !events.isEmpty() && !events.contains("No events")) {
         String[] lines = events.split("\n");
         for (String line : lines) {
-          // Try to extract the subject from the event string.
           int subjIndex = line.indexOf("subject='");
           if (subjIndex != -1) {
             int subjectStart = subjIndex + "subject='".length();
@@ -205,54 +224,48 @@ public class SwingCalendarView implements ICalendarView {
           }
         }
       }
-
-      // Display up to MAX_DISPLAY events.
       int totalEvents = eventLines.size();
       for (int i = 0; i < Math.min(totalEvents, MAX_DISPLAY); i++) {
         buttonText += "<br>" + eventLines.get(i);
       }
-      // If there are more events than we can display, add an indicator.
       if (totalEvents > MAX_DISPLAY) {
-        buttonText += "<br><font size='2' color='blue'>+" + (totalEvents - MAX_DISPLAY) + " more</font>";
+        buttonText +=
+            "<br><font size='2' color='blue'>+" + (totalEvents - MAX_DISPLAY) + " more</font>";
       }
       buttonText += "</html>";
-
       JButton dayButton = new JButton(buttonText);
       dayButton.setFont(new Font("SansSerif", Font.PLAIN, 12));
       dayButton.setMargin(new Insets(0, 0, 0, 0));
       dayButton.setBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY));
       dayButton.setOpaque(true);
       dayButton.setContentAreaFilled(true);
-
-      // Highlight coloring priority:
-      // 1. If today, then yellow.
-      // 2. Else if a holiday exists, then light red/pink.
-      // 3. Else if weekend, then light blue.
-      // 4. Otherwise, white.
       if (date.equals(today)) {
         dayButton.setBackground(Color.YELLOW);
       } else if (holidays.containsKey(date)) {
-        dayButton.setBackground(new Color(255, 200, 200)); // light red/pink
+        dayButton.setBackground(new Color(255, 200, 200));
       } else if (date.getDayOfWeek() == DayOfWeek.SATURDAY ||
           date.getDayOfWeek() == DayOfWeek.SUNDAY) {
-        dayButton.setBackground(new Color(173, 216, 230)); // light blue
+        dayButton.setBackground(new Color(173, 216, 230));
       } else {
         dayButton.setBackground(Color.WHITE);
       }
-
-      // Attach an action listener to show detailed events on click.
       dayButton.addActionListener(e -> showEventsForDay(date));
       calendarPanel.add(dayButton);
     }
-
     calendarPanel.revalidate();
     calendarPanel.repaint();
   }
 
+  /**
+   * This method is used to shows a dialog with events for the given day.
+   * @param date the day whose events will be shown.
+   */
   private void showEventsForDay(LocalDate date) {
     String events = features.getEventsOn(date.toString());
     Object[] options;
-    if (events == null || events.isEmpty() || events.contains("No events")) {
+    final boolean noEvents = events == null || events.isEmpty() || events.contains(
+        "No events");
+    if (noEvents) {
       options = new String[]{"Create Event", "Cancel"};
     } else {
       options = new String[]{"Create Event", "Edit Event", "Cancel"};
@@ -262,27 +275,25 @@ public class SwingCalendarView implements ICalendarView {
         null, options, options[0]);
     if (option == 0) {
       createEventDialog(date);
-    } else if (option == 1 && !(events == null || events.isEmpty() || events.contains(
-        "No events"))) {
+    } else if (option == 1 && !noEvents) {
       editSingleEventDialog(date);
     }
   }
 
+  /**
+   * This method is used to open the Create Event dialog for the given date.
+   * @param date the date for which to create a new event.
+   */
   private void createEventDialog(LocalDate date) {
     CreateEventDialog dialog = new CreateEventDialog(frame, date);
     CreateEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String message = features.createEvent(
-            result.eventName,
-            result.startDateTime,
-            result.endDateTime,
-            result.description,
-            result.location,
-            result.isPrivate,
-            result.recurringOptions
-        );
-        JOptionPane.showMessageDialog(frame, message, "Create Event", JOptionPane.INFORMATION_MESSAGE);
+        String message = features.createEvent(result.eventName, result.startDateTime,
+            result.endDateTime, result.description, result.location, result.isPrivate,
+            result.recurringOptions);
+        JOptionPane.showMessageDialog(frame, message, "Create Event",
+            JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -290,15 +301,15 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
-
+  /**
+   * This method is used to open the Create Calendar dialog.
+   */
   private void createCalendarDialog() {
-    // Create and display the CreateCalendarDialog.
     CreateCalendarDialog dialog = new CreateCalendarDialog(frame);
     CalendarDTO result = dialog.showDialog();
     if (result != null) {
       try {
         features.createCalendar(result.calendarName, result.timezone);
-        // Add the new calendar to the dropdown if it's not already there.
         DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>) calendarDropdown.getModel();
         if (model.getIndexOf(result.calendarName) == -1) {
           calendarModel.addElement(result.calendarName);
@@ -311,16 +322,17 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
-
+  /**
+   * This method is used to open the Edit Calendar dialog.
+   */
   private void editCalendarDialog() {
-    // Create and display the EditCalendarDialog.
     EditCalendarDialog dialog = new EditCalendarDialog(frame, activeCalendarName);
     EditCalendarDTO result = dialog.showDialog();
     if (result != null) {
       try {
         features.editCalendar(result.calendarName, result.property, result.newValue);
-        // If editing the calendar name of the active calendar, update activeCalendarName and dropdown.
-        if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(activeCalendarName)) {
+        if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(
+            activeCalendarName)) {
           activeCalendarName = result.newValue;
           activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
           int index = calendarModel.getIndexOf(result.calendarName);
@@ -331,26 +343,27 @@ public class SwingCalendarView implements ICalendarView {
           }
         }
         refreshCalendarPanel();
-        JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar",
+            JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
     }
   }
 
+  /**
+   * This method is used to open the Edit Single Event dialog for a given date.
+   * @param date represents the date for which to edit an event.
+   */
   private void editSingleEventDialog(LocalDate date) {
     EditSingleEventDialog dialog = new EditSingleEventDialog(frame, date);
     EditSingleEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editSingleEvent(
-            result.property,
-            result.eventName,
-            result.startValue,
-            result.endValue,
-            result.newValue
-        );
-        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event", JOptionPane.INFORMATION_MESSAGE);
+        String resultMsg = features.editSingleEvent(result.property, result.eventName,
+            result.startValue, result.endValue, result.newValue);
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event",
+            JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -358,18 +371,18 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
+  /**
+   * This method is used to open the Edit Multiple Events dialog.
+   */
   private void editMultipleEventsDialog() {
     EditMultipleEventsDialog dialog = new EditMultipleEventsDialog(frame);
     EditMultipleEventsDialog.EditMultipleEventsResult result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editMultipleEvents(
-            result.property,
-            result.eventName,
-            result.fromValue,
-            result.newValue
-        );
-        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events", JOptionPane.INFORMATION_MESSAGE);
+        String resultMsg = features.editMultipleEvents(result.property, result.eventName,
+            result.fromValue, result.newValue);
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
+            JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -377,18 +390,18 @@ public class SwingCalendarView implements ICalendarView {
     }
   }
 
-
+  /**
+   * This method is used to updates the File menu with options for export, import, and exit.
+   * @param fileMenu represents the File menu to update.
+   */
   private void updateFileMenu(JMenu fileMenu) {
     fileMenu.removeAll();
-
-    // In your updateFileMenu or wherever you want to call export/import:
     JMenuItem exportItem = new JMenuItem("Export Calendar");
     exportItem.addActionListener(e -> {
       ExportCalendarDialog.showDialog(frame, features);
       updateFileMenu(fileMenu);
     });
     fileMenu.add(exportItem);
-
     JMenuItem importItem = new JMenuItem("Import Calendar");
     importItem.addActionListener(e -> {
       ImportCalendarDialog.showDialog(frame, features);
@@ -396,13 +409,16 @@ public class SwingCalendarView implements ICalendarView {
       refreshCalendarPanel();
     });
     fileMenu.add(importItem);
-
     fileMenu.addSeparator();
     JMenuItem exitItem = new JMenuItem("Exit");
     exitItem.addActionListener(e -> System.exit(0));
     fileMenu.add(exitItem);
   }
 
+  /**
+   * This method is used to updates the Calendar menu with options to edit or create a new calendar.
+   * @param calendarMenu represents the Calendar menu to update.
+   */
   private void updateCalendarMenu(JMenu calendarMenu) {
     calendarMenu.removeAll();
     JMenuItem editItem = new JMenuItem("Edit Current Calendar");
@@ -420,22 +436,25 @@ public class SwingCalendarView implements ICalendarView {
     calendarMenu.addSeparator();
   }
 
+  /**
+   * This helper method is used to returns a map of US holidays for the given month.
+   * It adds fixed holidays like New Year's Day, Independence Day, Christmas, as well as computed
+   * holidays like Memorial Day and Thanksgiving.
+   * @param ym the YearMonth for which to get the holidays.
+   * @return a map where the key is the holiday date and the value is the holiday name.
+   */
   private Map<LocalDate, String> getUSHolidays(YearMonth ym) {
     Map<LocalDate, String> holidays = new HashMap<>();
     int year = ym.getYear();
-    // New Year's Day: January 1
     if (ym.getMonthValue() == 1) {
       holidays.put(LocalDate.of(year, 1, 1), "New Year's Day");
     }
-    // Independence Day: July 4
     if (ym.getMonthValue() == 7) {
       holidays.put(LocalDate.of(year, 7, 4), "Independence Day");
     }
-    // Christmas Day: December 25
     if (ym.getMonthValue() == 12) {
       holidays.put(LocalDate.of(year, 12, 25), "Christmas");
     }
-    // Memorial Day: Last Monday in May
     if (ym.getMonthValue() == 5) {
       LocalDate lastDay = LocalDate.of(year, 5, ym.lengthOfMonth());
       while (lastDay.getDayOfWeek() != DayOfWeek.MONDAY) {
@@ -443,7 +462,6 @@ public class SwingCalendarView implements ICalendarView {
       }
       holidays.put(lastDay, "Memorial Day");
     }
-    // Thanksgiving Day: Fourth Thursday in November
     if (ym.getMonthValue() == 11) {
       LocalDate firstDay = LocalDate.of(year, 11, 1);
       int count = 0;

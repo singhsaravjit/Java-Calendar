@@ -8,36 +8,39 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
+/**
+ * This class is used to create a dialog for exporting a calendar to a CSV file.
+ * It lets the user pick a file name and automatically adds the ".csv" extension if needed.
+ * Then it calls the exportCalendar method from the Features interface.
+ */
 public class ExportCalendarDialog {
 
   /**
-   * Shows a file chooser dialog for exporting the calendar.
-   * Calls the Features.exportCalendar method with the chosen file path.
+   * This method is used to displays a file chooser dialog that allows the user to save the calendar as a CSV file.
+   * It will call the exportCalendar method and shows a message if the export is successful or an error message if
+   * something goes wrong.
    *
-   * @param parent the parent frame
-   * @param features the Features instance (controller callback)
+   * @param parent represents the parent frame of the file chooser dialog.
+   * @param features represents the features instance that contains the exportCalendar method.
    */
   public static void showDialog(JFrame parent, Features features) {
-    // Create the JFileChooser with a consistent font.
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setFont(new Font("SansSerif", Font.PLAIN, 14));
     fileChooser.setDialogTitle("Export Calendar to CSV");
-
-    // Create a CSV filter and add it (this filter is shown along with the "All Files" option).
     FileNameExtensionFilter csvFilter = new FileNameExtensionFilter("CSV Files (*.csv)", "csv");
     fileChooser.setFileFilter(csvFilter);
 
     int res = fileChooser.showSaveDialog(parent);
     if (res == JFileChooser.APPROVE_OPTION) {
       File fileToSave = fileChooser.getSelectedFile();
-      // Append .csv if not already provided.
       String filePath = fileToSave.getAbsolutePath();
       if (!filePath.toLowerCase().endsWith(".csv")) {
         filePath += ".csv";
       }
       try {
         String message = features.exportCalendar(filePath);
-        JOptionPane.showMessageDialog(parent, message, "Export Calendar", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(parent, message, "Export Calendar",
+            JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(parent, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
