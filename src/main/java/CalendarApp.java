@@ -26,15 +26,14 @@ public class CalendarApp {
   public static void main(String[] args) {
     ICalendarManager manager = new CalendarManager();
     IController controller = new CalendarController(manager);
-    IFeatures IFeatures = new CalendarFeaturesImpl(manager);
+    IFeatures features = new CalendarFeaturesImpl(manager);
     ICalendarView calendarView;
 
     if (args.length == 0) {
       javax.swing.SwingUtilities.invokeLater(() -> {
-        new SwingCalendarView(IFeatures);
+        new SwingCalendarView(features);
       });
-    }
-    else if(args[0].equalsIgnoreCase("--mode")) {
+    } else if (args[0].equalsIgnoreCase("--mode")) {
       if (args[1].equalsIgnoreCase("headless")) {
         if (args.length != 3) {
           System.out.println("Usage: --headless <path-of-script-file>");
@@ -54,9 +53,9 @@ public class CalendarApp {
         calendarView = new InteractiveCalendarView(controller, consoleReader, System.out);
         calendarView.input();
       }
-    }else {
-      System.out.println("Invalid argument. Use --mode headless <file> or --mode interactive or" +
-          " leave it empty for GUI");
+    } else {
+      System.out.println("Invalid argument. Use --mode headless <file> or --mode interactive or"
+          + " leave it empty for GUI");
       System.exit(1);
     }
   }

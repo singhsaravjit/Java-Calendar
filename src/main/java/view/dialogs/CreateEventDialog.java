@@ -12,8 +12,20 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.sql.Timestamp;
 import java.util.Date;
-import javax.swing.*;
+import javax.swing.ButtonGroup;
+import javax.swing.JCheckBox;
+import javax.swing.JRadioButton;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerDateModel;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.border.EmptyBorder;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 
 /**
  * This class is used to create a dialog that helps the user create a new event. It shows a frame
@@ -33,18 +45,25 @@ public class CreateEventDialog extends JDialog {
   private JTextField locationField;
   private JCheckBox privateCheckBox;
   private JCheckBox recurringCheckBox;
-  private JCheckBox monCheck, tueCheck, wedCheck, thuCheck, friCheck, satCheck, sunCheck;
+  private JCheckBox monCheck;
+  private JCheckBox tueCheck;
+  private JCheckBox wedCheck;
+  private JCheckBox thuCheck;
+  private JCheckBox friCheck;
+  private JCheckBox satCheck;
+  private JCheckBox sunCheck;
   private JRadioButton forTimesRadioButton;
   private JRadioButton untilRadioButton;
-  private ButtonGroup recurrenceGroup;
   private JPanel recurrenceValuePanel;
   private JSpinner timesSpinner;
   private JSpinner untilSpinner;
 
   /**
-   * This constructor is used to initialize the dialog window with the title "Create New Event on.."
+   * This constructor is used to initialize the dialog window with the title "Create New Event
+   * on.."
+   *
    * @param parent the parent frame for this dialog.
-   * @param date the date for which the event is being created.
+   * @param date   the date for which the event is being created.
    */
   public CreateEventDialog(Frame parent, LocalDate date) {
     super(parent, "Create New Event on " + date.toString(), true);
@@ -56,6 +75,7 @@ public class CreateEventDialog extends JDialog {
   /**
    * This method is used to initializes the dialog components. It sets up the layout, adds the
    * necessary things like the input fields, spinners, checkboxes, radio buttons, and buttons.
+   *
    * @param date the date to set default times for the event.
    */
   private void initComponents(LocalDate date) {
@@ -69,13 +89,15 @@ public class CreateEventDialog extends JDialog {
     inputPanel.add(new JLabel("Event Name:", SwingConstants.RIGHT));
     inputPanel.add(eventNameField);
     startSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor startEditor = new
+        JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
     startSpinner.setValue(Timestamp.valueOf(date.atTime(9, 0)));
     inputPanel.add(new JLabel("Start DateTime:", SwingConstants.RIGHT));
     inputPanel.add(startSpinner);
     endSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor endEditor = new
+        JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
     endSpinner.setEditor(endEditor);
     endSpinner.setValue(Timestamp.valueOf(date.atTime(10, 0)));
     inputPanel.add(new JLabel("End DateTime:", SwingConstants.RIGHT));
@@ -124,7 +146,7 @@ public class CreateEventDialog extends JDialog {
     untilRadioButton = new JRadioButton("Until date");
     forTimesRadioButton.setEnabled(false);
     untilRadioButton.setEnabled(false);
-    recurrenceGroup = new ButtonGroup();
+    ButtonGroup recurrenceGroup = new ButtonGroup();
     recurrenceGroup.add(forTimesRadioButton);
     recurrenceGroup.add(untilRadioButton);
     JPanel recTypePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
@@ -133,7 +155,8 @@ public class CreateEventDialog extends JDialog {
     inputPanel.add(new JLabel("Recurrence Type:", SwingConstants.RIGHT));
     inputPanel.add(recTypePanel);
     recurrenceValuePanel = new JPanel(new CardLayout());
-    timesSpinner = new JSpinner(new SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
+    timesSpinner = new JSpinner(new
+        SpinnerNumberModel(1, 1, Integer.MAX_VALUE, 1));
     timesSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     untilSpinner = new JSpinner(new SpinnerDateModel());
     JSpinner.DateEditor untilDateEditor = new JSpinner.DateEditor(untilSpinner,
@@ -195,28 +218,31 @@ public class CreateEventDialog extends JDialog {
   }
 
   /**
-   * This method is used as an validation to check if the user entered correct information or not. It shows a message if the event name is empty, or if recurrence is selected without a day or
-   * a valid count.
+   * This method is used as an validation to check if the user entered correct information or not.
+   * It shows a message if the event name is empty, or if recurrence is selected without a day or a
+   * valid count.
+   *
    * @return true if the input is valid, false otherwise.
    */
   private boolean validateInput() {
     if (eventNameField.getText().trim().isEmpty()) {
-      JOptionPane.showMessageDialog(this, "Event Name is required.", "Validation Error",
-          JOptionPane.ERROR_MESSAGE);
+      JOptionPane.showMessageDialog(this,
+          "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
       return false;
     }
     if (recurringCheckBox.isSelected()) {
-      if (!(monCheck.isSelected() || tueCheck.isSelected() || wedCheck.isSelected() ||
-          thuCheck.isSelected() || friCheck.isSelected() || satCheck.isSelected()
+      if (!(monCheck.isSelected() || tueCheck.isSelected() || wedCheck.isSelected()
+          || thuCheck.isSelected() || friCheck.isSelected() || satCheck.isSelected()
           || sunCheck.isSelected())) {
-        JOptionPane.showMessageDialog(this, "At least one recurrence day must be selected.",
+        JOptionPane.showMessageDialog(this,
+            "At least one recurrence day must be selected.",
             "Validation Error", JOptionPane.ERROR_MESSAGE);
         return false;
       }
       if (forTimesRadioButton.isSelected() && ((Number) timesSpinner.getValue()).intValue() <= 0) {
         JOptionPane.showMessageDialog(this,
-            "Please provide a valid recurrence count for 'For times'.", "Validation Error",
-            JOptionPane.ERROR_MESSAGE);
+            "Please provide a valid recurrence count for 'For times'.",
+            "Validation Error", JOptionPane.ERROR_MESSAGE);
         return false;
       }
     }
@@ -224,7 +250,9 @@ public class CreateEventDialog extends JDialog {
   }
 
   /**
-   * This method is used to collects the data entered by the user and creates a CreateEventDTO object.
+   * This method is used to collects the data entered by the user and creates a CreateEventDTO
+   * object.
+   *
    * @return a CreateEventDTO with all the event details from the input fields.
    */
   private CreateEventDTO gatherResult() {
@@ -277,6 +305,7 @@ public class CreateEventDialog extends JDialog {
   /**
    * This method is to show the dialog. After the dialog closes, it returns a CreateEventDTO if the
    * user has provided valid input.
+   *
    * @return a CreateEventDTO with event details, or null if the dialog was canceled.
    */
   public CreateEventDTO showDialog() {

@@ -110,7 +110,7 @@ public class CalendarManager implements ICalendarManager {
 
   @Override
   public void copyEvent(String eventName, LocalDateTime eventStartDate,
-                        String targetCalendar, LocalDateTime targetStartDate) {
+      String targetCalendar, LocalDateTime targetStartDate) {
     ICalendar source = getActiveCalendar();
     if (source == null) {
       throw new IllegalArgumentException(Constants.NO_ACTIVE_CALENDAR);
@@ -167,7 +167,7 @@ public class CalendarManager implements ICalendarManager {
 
   @Override
   public void copyEventsBetween(String startDate, String endDate,
-                                String targetCalendar, String targetStartDate) {
+      String targetCalendar, String targetStartDate) {
     SourceDestPair pair = getSourceAndDestCalendars(targetCalendar);
     CalendarWithTimeZone sourceCalendar = pair.sourceCal;
     CalendarWithTimeZone destinationCal = pair.destCal;
@@ -211,8 +211,8 @@ public class CalendarManager implements ICalendarManager {
    * @param destination          represents the destination calendar.
    */
   private void copySingleEvent(IEvent original,
-                               LocalDateTime newStartInSourceZone, ZoneId sourceZone, ZoneId destZone,
-                               ICalendar destination) {
+      LocalDateTime newStartInSourceZone, ZoneId sourceZone, ZoneId destZone,
+      ICalendar destination) {
 
     Instant startInstant = newStartInSourceZone.atZone(sourceZone).toInstant();
     LocalDateTime finalStart = LocalDateTime.ofInstant(startInstant, destZone);
@@ -275,6 +275,14 @@ public class CalendarManager implements ICalendarManager {
     return new SourceDestPair(sourceCal, destCal);
   }
 
+  /**
+   * This method is used to import the calendar with the file provided to it.
+   *
+   * @param fileName represents the name of the file from which the new calendar needs to be
+   *                 imported.
+   * @return the success method along with number of events if everything works properly otherwise
+   *         will return the error message if something goes wrong.
+   */
   public String importCalendar(String fileName) {
     ICalendar activeCal = getActiveCalendar();
     if (activeCal == null) {
@@ -285,9 +293,8 @@ public class CalendarManager implements ICalendarManager {
   }
 
   @Override
-  public ZoneId getActiveCalendarTimezone()
-  {
-    CalendarWithTimeZone c= (CalendarWithTimeZone) getActiveCalendar();
+  public ZoneId getActiveCalendarTimezone() {
+    CalendarWithTimeZone c = (CalendarWithTimeZone) getActiveCalendar();
     return c.getTimeZone();
   }
 }

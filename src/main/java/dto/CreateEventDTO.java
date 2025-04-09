@@ -27,7 +27,8 @@ public class CreateEventDTO {
    * @param recurringOptions the recurring options for the event
    */
   public CreateEventDTO(String eventName, String startDateTime, String endDateTime,
-                        String description, String location, boolean isPrivate, String recurringOptions) {
+                        String description, String location, boolean isPrivate,
+      String recurringOptions) {
     this.eventName = eventName;
     this.startDateTime = startDateTime;
     this.endDateTime = endDateTime;

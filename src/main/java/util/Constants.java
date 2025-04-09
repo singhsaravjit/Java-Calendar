@@ -86,5 +86,6 @@ public class Constants {
   public static String START_DATE_AFTER_END_DATE = "Start date should be before end date";
   public static String START_TIME_AFTER_END_TIME = "Start time must be before end time";
   public static String CONFLICT_EVENTS = "Conflict with existing event";
+  public static final int MAX_DISPLAY = 2;
 
 }

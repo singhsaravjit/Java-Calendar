@@ -79,7 +79,9 @@ public interface ICalendarManager {
    * @return the active ICalendar instance, or null if no calendar is active
    */
   ICalendar getActiveCalendar();
+
   String importCalendar(String fileName);
+
   ZoneId getActiveCalendarTimezone();
 
 }
