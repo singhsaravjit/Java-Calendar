@@ -1,6 +1,6 @@
 # Calendar Application
 
-This Calendar Application is an interactive tool for managing both single and recurring events, now featuring a modern Swing-based graphical user interface (GUI) in addition to its original text-based mode. The application uses a Model‑View‑Controller (MVC) design pattern and supports multiple calendars with optional time zone awareness.
+This Calendar Application is an interactive tool for managing both single and recurring events, now featuring a modern Swing-based graphical user interface (GUI) in addition to its original text-based mode. The application uses a Model‑View‑Controller (MVC) design pattern and supports multiple calendars with time zone.
 
 ## 1. Project Overview
 
@@ -110,11 +110,11 @@ This Calendar Application is an interactive tool for managing both single and re
 
 The application supports three different modes when run from the JAR file:
 
-1. **Headless Mode:**  
+1. **Headless Mode:**
    java -jar Assignment6.jar --mode headless path-of-script-file
-2. **Interactive Mode:**
+3. **Interactive Mode:**
    java -jar Assignment6.jar --mode interactive
-3. **GUI Mode:**
+4. **GUI Mode:**
    java -jar Assignment6.jar
 
 ## 5. Features: What Works & Known Limitations
@@ -151,13 +151,17 @@ The application supports three different modes when run from the JAR file:
 ## 6. Team Contributions
 
 - **Member A:**  
-  Developed the core calendar classes (`AbstractCalendar`, `CalendarWithTimeZone`) and implemented multi-calendar/time zone features.
+  Developed the core calendar classes (`AbstractCalendar`, `CalendarWithTimeZone`) and implemented multi-calendar/time zone features.  
+  Also worked on the implementation of the new interface `IFeatures` and its concrete class `CalendarFeaturesImpl`, which acts as the bridge between the Swing view and the model.
 
 - **Member B:**  
-  Created `CalendarManager`, implemented the command pattern in the controller (`CalendarFeaturesImpl`), and developed the export/import mechanism (`IExporter`/`CSVExporter` and `IImporter`/`CSVImporter`).
+  Created `CalendarManager` and implemented the command pattern in the controller.  
+  Developed the export mechanism (`IExporter`/`CSVExporter`) and also introduced the new importer package (`IImporter`/`CSVImporter`) where new functionality was added.  
+  Furthermore, contributed to command processing for import operations (e.g., in `ImportCommandHandler`).
 
 - **Both Members:**  
   Collaboratively designed and implemented test cases, integrated the new Swing GUI, and produced comprehensive documentation.
+
 
 ## 7. Future Improvements
 
@@ -169,6 +173,9 @@ The application supports three different modes when run from the JAR file:
 
 - **Event Deletion & Reminders:**  
   Implement features for event deletion and reminders.
+
+- **Event copies between calendars in GUI:**  
+  Copy events between two calendars is supported in Interactive and Headless mode. We can add this copy feature in GUI mode to make it more user-friendly.
 
 - **Improved DST Handling:**  
   Enhance time zone management to robustly handle complex Daylight Saving Time transitions.
