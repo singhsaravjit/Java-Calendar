@@ -224,7 +224,7 @@ public class EditMultipleEventsDialog extends JDialog {
         if (useFromCheckBox.isSelected()) {
           fromValue = sdf.format(fromSpinner.getValue());
         }
-        result = new EditMultipleEventsResult(
+        result = new EditMultipleEventsDTO(
             eventNameField.getText().trim(),
             property,
             newValue,
