@@ -16,7 +16,9 @@ import java.time.DayOfWeek;
 import java.time.YearMonth;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -111,12 +113,12 @@ public class SwingCalendarView implements ICalendarView {
   private JPanel createTopPanel() {
     JPanel topPanel = new JPanel(new BorderLayout());
     JPanel navigationPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-    JButton prevButton = createNavButton("\u276E", 200, () -> {
+    JButton prevButton = createNavButton("<", 200, () -> {
       currentYearMonth = currentYearMonth.minusMonths(1);
       updateMonthLabel();
       refreshCalendarPanel();
     });
-    JButton nextButton = createNavButton("\u276F", 0, () -> {
+    JButton nextButton = createNavButton(">", 0, () -> {
       currentYearMonth = currentYearMonth.plusMonths(1);
       updateMonthLabel();
       refreshCalendarPanel();
@@ -179,14 +181,44 @@ public class SwingCalendarView implements ICalendarView {
    */
   private JMenuBar createMenuBar() {
     JMenuBar menuBar = new JMenuBar();
+    menuBar.add(createFileMenu());
+    menuBar.add(Box.createHorizontalStrut(10));
+    menuBar.add(createCalendarMenu());
+    menuBar.add(Box.createHorizontalStrut(10));
+    menuBar.add(createEventMenu());
+    menuBar.add(Box.createHorizontalStrut(10));
+    menuBar.add(createAboutMenu());
+    return menuBar;
+  }
+
+  /**
+   * This helper method is used to create the file menu for the menu bar.
+   *
+   * @return created JMenuBar.
+   */
+  private JMenu createFileMenu() {
     JMenu fileMenu = new JMenu("File");
     updateFileMenu(fileMenu);
-    menuBar.add(fileMenu);
-    menuBar.add(Box.createHorizontalStrut(10));
+    return fileMenu;
+  }
+
+  /**
+   * This helper method is used to create the calendar menu for the main menu bar.
+   *
+   * @return created JMenuBar.
+   */
+  private JMenu createCalendarMenu() {
     JMenu calendarMenu = new JMenu("Calendar");
     updateCalendarMenu(calendarMenu);
-    menuBar.add(calendarMenu);
-    menuBar.add(Box.createHorizontalStrut(10));
+    return calendarMenu;
+  }
+
+  /**
+   * This helper method is used to create the event menu for the main menu bar.
+   *
+   * @return created JMenuBar.
+   */
+  private JMenu createEventMenu() {
     JMenu eventMenu = new JMenu("Event");
     JMenuItem editSingleItem = new JMenuItem("Edit Single Event");
     editSingleItem.addActionListener(e -> editSingleEventDialog(LocalDate.now()));
@@ -194,16 +226,22 @@ public class SwingCalendarView implements ICalendarView {
     JMenuItem editMultipleItem = new JMenuItem("Edit Multiple Events");
     editMultipleItem.addActionListener(e -> editMultipleEventsDialog());
     eventMenu.add(editMultipleItem);
-    menuBar.add(eventMenu);
-    menuBar.add(Box.createHorizontalStrut(10));
+    return eventMenu;
+  }
+
+  /**
+   * This helper method is used to create the about menu for the main menu bar.
+   *
+   * @return created JMenuBar.
+   */
+  private JMenu createAboutMenu() {
     JMenu aboutMenu = new JMenu("About Us");
     JMenuItem aboutItem = new JMenuItem("About Us");
     aboutItem.addActionListener(e -> JOptionPane.showMessageDialog(frame,
         "Calendar Application v1.0\nDeveloped by: Dinesh Bachchani && Saravjit Singh\n",
         "About Us", JOptionPane.INFORMATION_MESSAGE));
     aboutMenu.add(aboutItem);
-    menuBar.add(aboutMenu);
-    return menuBar;
+    return aboutMenu;
   }
 
   /**
@@ -284,8 +322,8 @@ public class SwingCalendarView implements ICalendarView {
    * @return the HTML formatted button text.
    */
   private String buildDayButtonText(LocalDate date, Map<LocalDate, String> holidays) {
-    String buttonText = "<html>" + date.getDayOfMonth();
-    java.util.List<String> eventLines = new java.util.ArrayList<>();
+    StringBuilder buttonText = new StringBuilder("<html>" + date.getDayOfMonth());
+    List<String> eventLines = new ArrayList<>();
     if (holidays.containsKey(date)) {
       String holidayName = holidays.get(date);
       eventLines.add("<font size='2' color='red'>" + holidayName + "</font>");
@@ -309,14 +347,14 @@ public class SwingCalendarView implements ICalendarView {
     }
     int totalEvents = eventLines.size();
     for (int i = 0; i < Math.min(totalEvents, Constants.MAX_DISPLAY); i++) {
-      buttonText += "<br>" + eventLines.get(i);
+      buttonText.append("<br>").append(eventLines.get(i));
     }
     if (totalEvents > Constants.MAX_DISPLAY) {
-      buttonText += "<br><font size='2' color='blue'>+" + (totalEvents - Constants.MAX_DISPLAY)
-          + " more</font>";
+      buttonText.append("<br><font size='2' color='blue'>+")
+          .append(totalEvents - Constants.MAX_DISPLAY).append(" more</font>");
     }
-    buttonText += "</html>";
-    return buttonText;
+    buttonText.append("</html>");
+    return buttonText.toString();
   }
 
   /**
@@ -406,7 +444,6 @@ public class SwingCalendarView implements ICalendarView {
     if (result != null) {
       try {
         features.createCalendar(result.calendarName, result.timezone);
-        // Add the new calendar to the dropdown if it's not already there.
         features.createCalendar(result.calendarName, result.timezone);
         DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>)
             calendarDropdown.getModel();
@@ -433,21 +470,18 @@ public class SwingCalendarView implements ICalendarView {
         if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(
             activeCalendarName)) {
           features.editCalendar(result.calendarName, result.property, result.newValue);
-          if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(
-              activeCalendarName)) {
-            activeCalendarName = result.newValue;
-            activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
-            int index = calendarModel.getIndexOf(result.calendarName);
-            if (index != -1) {
-              calendarModel.removeElementAt(index);
-              calendarModel.insertElementAt(result.newValue, index);
-              calendarDropdown.setSelectedItem(result.newValue);
-            }
+          activeCalendarName = result.newValue;
+          activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+          int index = calendarModel.getIndexOf(result.calendarName);
+          if (index != -1) {
+            calendarModel.removeElementAt(index);
+            calendarModel.insertElementAt(result.newValue, index);
+            calendarDropdown.setSelectedItem(result.newValue);
           }
-          refreshCalendarPanel();
-          JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.",
-              "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
         }
+        refreshCalendarPanel();
+        JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.",
+            "Edit Calendar", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error",
             JOptionPane.ERROR_MESSAGE);
@@ -520,7 +554,6 @@ public class SwingCalendarView implements ICalendarView {
       refreshCalendarPanel();
     });
     fileMenu.add(importItem);
-
     fileMenu.addSeparator();
     JMenuItem exitItem = new JMenuItem("Exit");
     exitItem.addActionListener(e -> System.exit(0));
@@ -561,38 +594,70 @@ public class SwingCalendarView implements ICalendarView {
   private Map<LocalDate, String> getUSHolidays(YearMonth ym) {
     Map<LocalDate, String> holidays = new HashMap<>();
     int year = ym.getYear();
-    if (ym.getMonthValue() == 1) {
-      holidays.put(LocalDate.of(year, 1, 1), "New Year's Day");
-    }
-    if (ym.getMonthValue() == 7) {
-      holidays.put(LocalDate.of(year, 7, 4), "Independence Day");
-    }
-    if (ym.getMonthValue() == 12) {
-      holidays.put(LocalDate.of(year, 12, 25), "Christmas");
-    }
+    addFixedHoliday(holidays, ym, 1, 1, "New Year's Day");
+    addFixedHoliday(holidays, ym, 7, 4, "Independence Day");
+    addFixedHoliday(holidays, ym, 12, 25, "Christmas");
     if (ym.getMonthValue() == 5) {
-      LocalDate lastDay = LocalDate.of(year, 5, ym.lengthOfMonth());
-      while (lastDay.getDayOfWeek() != DayOfWeek.MONDAY) {
-        lastDay = lastDay.minusDays(1);
-      }
-      holidays.put(lastDay, "Memorial Day");
+      holidays.put(getMemorialDay(year, ym.lengthOfMonth()), "Memorial Day");
     }
     if (ym.getMonthValue() == 11) {
-      LocalDate firstDay = LocalDate.of(year, 11, 1);
-      int count = 0;
-      LocalDate thanksgiving = firstDay;
-      while (true) {
-        if (thanksgiving.getDayOfWeek() == DayOfWeek.THURSDAY) {
-          count++;
-        }
-        if (count == 4) {
-          break;
-        }
-        thanksgiving = thanksgiving.plusDays(1);
-      }
-      holidays.put(thanksgiving, "Thanksgiving");
+      holidays.put(getThanksgiving(year), "Thanksgiving");
     }
     return holidays;
+  }
+
+  /**
+   * This helper method is used to add the fixed US holidays in our calendar.
+   *
+   * @param holidays represents the map where holidays are stored.
+   * @param ym       represents the current YearMonth.
+   * @param month    represents the month of the holiday.
+   * @param day      represents the day of the holiday.
+   * @param name     represents the name of the holiday.
+   */
+  private void addFixedHoliday(Map<LocalDate, String> holidays, YearMonth ym, int month, int day,
+      String name) {
+    if (ym.getMonthValue() == month) {
+      holidays.put(LocalDate.of(ym.getYear(), month, day), name);
+    }
+  }
+
+  /**
+   * This helper method is used to get the memorial day. Memorial monday is the last monday of May
+   * month.
+   *
+   * @param year        represents the year.
+   * @param monthLength represents the number of days in May.
+   * @return the number of days in May.
+   */
+  private LocalDate getMemorialDay(int year, int monthLength) {
+    LocalDate lastDay = LocalDate.of(year, 5, monthLength);
+    while (lastDay.getDayOfWeek() != DayOfWeek.MONDAY) {
+      lastDay = lastDay.minusDays(1);
+    }
+    return lastDay;
+  }
+
+  /**
+   * This helper method is used to get the Thanksgiving which will fourth Thursday in November.
+   *
+   * @param year represents the year in which we are calculating.
+   * @return the date of Thanksgiving.
+   */
+  private LocalDate getThanksgiving(int year) {
+    LocalDate firstDay = LocalDate.of(year, 11, 1);
+    int count = 0;
+    LocalDate thanksgiving = firstDay;
+    while (true) {
+      if (thanksgiving.getDayOfWeek() == DayOfWeek.THURSDAY) {
+        count++;
+      }
+      if (count == 4) {
+        break;
+      }
+      thanksgiving = thanksgiving.plusDays(1);
+    }
+    return thanksgiving;
   }
 
   @Override

@@ -105,30 +105,24 @@ public class EditCalendarDialog extends JDialog {
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
-    submitButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        if (validateInput()) {
-          String originalName = calendarNameField.getText().trim();
-          String property = propertyCombo.getSelectedItem().toString().toLowerCase();
-          String newValue;
-          if (property.equals("timezone")) {
-            newValue = (String) timezoneCombo.getSelectedItem();
-          } else {
-            newValue = nameField.getText().trim();
-          }
-          result = new EditCalendarDTO(originalName, property, newValue);
-          submitted = true;
-          setVisible(false);
+    submitButton.addActionListener(e -> {
+      if (validateInput()) {
+        String originalName = calendarNameField.getText().trim();
+        String property = propertyCombo.getSelectedItem().toString().toLowerCase();
+        String newValue;
+        if (property.equals("timezone")) {
+          newValue = (String) timezoneCombo.getSelectedItem();
+        } else {
+          newValue = nameField.getText().trim();
         }
-      }
-    });
-    cancelButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        submitted = false;
+        result = new EditCalendarDTO(originalName, property, newValue);
+        submitted = true;
         setVisible(false);
       }
+    });
+    cancelButton.addActionListener(e -> {
+      submitted = false;
+      setVisible(false);
     });
   }
 

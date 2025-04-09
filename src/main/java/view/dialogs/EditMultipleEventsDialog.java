@@ -143,27 +143,19 @@ public class EditMultipleEventsDialog extends JDialog {
     panel.add(fromSpinner);
     contentPanel.add(panel, BorderLayout.CENTER);
 
-    propertyCombo.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
-        CardLayout cl = (CardLayout) newValuePanel.getLayout();
-        if (prop.equals("start date") || prop.equals("end date") || prop.equals("until")) {
-          cl.show(newValuePanel, "date");
-        } else if (prop.equals("repeats")) {
-          cl.show(newValuePanel, "repeats");
-        } else {
-          cl.show(newValuePanel, "text");
-        }
+    propertyCombo.addActionListener(e -> {
+      String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
+      CardLayout cl = (CardLayout) newValuePanel.getLayout();
+      if (prop.equals("start date") || prop.equals("end date") || prop.equals("until")) {
+        cl.show(newValuePanel, "date");
+      } else if (prop.equals("repeats")) {
+        cl.show(newValuePanel, "repeats");
+      } else {
+        cl.show(newValuePanel, "text");
       }
     });
 
-    useFromCheckBox.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        fromSpinner.setEnabled(useFromCheckBox.isSelected());
-      }
-    });
+    useFromCheckBox.addActionListener(e -> fromSpinner.setEnabled(useFromCheckBox.isSelected()));
 
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
     buttonPanel.setBackground(Color.WHITE);
@@ -179,68 +171,62 @@ public class EditMultipleEventsDialog extends JDialog {
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-    submitButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        if (eventNameField.getText().trim().isEmpty()) {
-          JOptionPane.showMessageDialog(EditMultipleEventsDialog.this,
-              "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
-          return;
-        }
-        String property = propertyCombo.getSelectedItem().toString();
-        String newValue;
-        if (property.equalsIgnoreCase("start date")
-            || property.equalsIgnoreCase("end date")
-            || property.equalsIgnoreCase("until")) {
-          newValue = sdf.format(dateSpinner.getValue());
-        } else if (property.equalsIgnoreCase("repeats")) {
-          StringBuilder sb = new StringBuilder();
-          if (repMon.isSelected()) {
-            sb.append("M");
-          }
-          if (repTue.isSelected()) {
-            sb.append("T");
-          }
-          if (repWed.isSelected()) {
-            sb.append("W");
-          }
-          if (repThu.isSelected()) {
-            sb.append("R");
-          }
-          if (repFri.isSelected()) {
-            sb.append("F");
-          }
-          if (repSat.isSelected()) {
-            sb.append("S");
-          }
-          if (repSun.isSelected()) {
-            sb.append("U");
-          }
-          newValue = sb.toString();
-        } else {
-          newValue = textField.getText().trim();
-        }
-        String fromValue = "";
-        if (useFromCheckBox.isSelected()) {
-          fromValue = sdf.format(fromSpinner.getValue());
-        }
-        result = new EditMultipleEventsDTO(
-            eventNameField.getText().trim(),
-            property,
-            newValue,
-            fromValue
-        );
-        submitted = true;
-        setVisible(false);
+    submitButton.addActionListener(e -> {
+      if (eventNameField.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(EditMultipleEventsDialog.this,
+            "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+        return;
       }
+      String property = propertyCombo.getSelectedItem().toString();
+      String newValue;
+      if (property.equalsIgnoreCase("start date")
+          || property.equalsIgnoreCase("end date")
+          || property.equalsIgnoreCase("until")) {
+        newValue = sdf.format(dateSpinner.getValue());
+      } else if (property.equalsIgnoreCase("repeats")) {
+        StringBuilder sb = new StringBuilder();
+        if (repMon.isSelected()) {
+          sb.append("M");
+        }
+        if (repTue.isSelected()) {
+          sb.append("T");
+        }
+        if (repWed.isSelected()) {
+          sb.append("W");
+        }
+        if (repThu.isSelected()) {
+          sb.append("R");
+        }
+        if (repFri.isSelected()) {
+          sb.append("F");
+        }
+        if (repSat.isSelected()) {
+          sb.append("S");
+        }
+        if (repSun.isSelected()) {
+          sb.append("U");
+        }
+        newValue = sb.toString();
+      } else {
+        newValue = textField.getText().trim();
+      }
+      String fromValue = "";
+      if (useFromCheckBox.isSelected()) {
+        fromValue = sdf.format(fromSpinner.getValue());
+      }
+      result = new EditMultipleEventsDTO(
+          eventNameField.getText().trim(),
+          property,
+          newValue,
+          fromValue
+      );
+      submitted = true;
+      setVisible(false);
     });
 
-    cancelButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        submitted = false;
-        setVisible(false);
-      }
+    cancelButton.addActionListener(e -> {
+      submitted = false;
+      setVisible(false);
     });
   }
 
