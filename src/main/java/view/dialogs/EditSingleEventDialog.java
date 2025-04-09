@@ -160,7 +160,6 @@ public class EditSingleEventDialog extends JDialog {
       submitted = true;
       setVisible(false);
     });
-
     cancelButton.addActionListener(e -> {
       submitted = false;
       setVisible(false);

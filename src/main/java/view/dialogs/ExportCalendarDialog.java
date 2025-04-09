@@ -30,7 +30,6 @@ public class ExportCalendarDialog {
     FileNameExtensionFilter csvFilter = new
         FileNameExtensionFilter("CSV Files (*.csv)", "csv");
     fileChooser.setFileFilter(csvFilter);
-
     int res = fileChooser.showSaveDialog(parent);
     if (res == JFileChooser.APPROVE_OPTION) {
       File fileToSave = fileChooser.getSelectedFile();

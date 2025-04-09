@@ -139,8 +139,7 @@ public class CreateCalendarDialog extends JDialog {
    */
   private boolean validateInput() {
     if (calendarNameField.getText().trim().isEmpty()) {
-      JOptionPane.showMessageDialog(this,
-          "Calendar Name is required.",
+      JOptionPane.showMessageDialog(this, "Calendar Name is required.",
           "Validation Error", JOptionPane.ERROR_MESSAGE);
       return false;
     }

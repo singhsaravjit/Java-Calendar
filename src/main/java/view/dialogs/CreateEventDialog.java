@@ -59,8 +59,8 @@ public class CreateEventDialog extends JDialog {
   private JSpinner untilSpinner;
 
   /**
-   * This constructor is used to initialize the dialog window with the title "Create New Event
-   * on.."
+   * This constructor is used to initialize the dialog window with the title Create New Event
+   * on.
    *
    * @param parent the parent frame for this dialog.
    * @param date   the date for which the event is being created.
