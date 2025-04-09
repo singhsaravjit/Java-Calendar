@@ -151,13 +151,17 @@ The application supports three different modes when run from the JAR file:
 ## 6. Team Contributions
 
 - **Member A:**  
-  Developed the core calendar classes (`AbstractCalendar`, `CalendarWithTimeZone`) and implemented multi-calendar/time zone features.
+  Developed the core calendar classes (`AbstractCalendar`, `CalendarWithTimeZone`) and implemented multi-calendar/time zone features.  
+  Also worked on the implementation of the new interface `IFeatures` and its concrete class `CalendarFeaturesImpl`, which acts as the bridge between the Swing view and the model.
 
 - **Member B:**  
-  Created `CalendarManager`, implemented the command pattern in the controller (`CalendarFeaturesImpl`), and developed the export/import mechanism (`IExporter`/`CSVExporter` and `IImporter`/`CSVImporter`).
+  Created `CalendarManager` and implemented the command pattern in the controller.  
+  Developed the export mechanism (`IExporter`/`CSVExporter`) and also introduced the new importer package (`IImporter`/`CSVImporter`) where new functionality was added.  
+  Furthermore, contributed to command processing for import operations (e.g., in `ImportCommandHandler`).
 
 - **Both Members:**  
   Collaboratively designed and implemented test cases, integrated the new Swing GUI, and produced comprehensive documentation.
+
 
 ## 7. Future Improvements
 
