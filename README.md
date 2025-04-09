@@ -1,6 +1,6 @@
 # Calendar Application
 
-This Calendar Application is an interactive tool for managing both single and recurring events, now featuring a modern Swing-based graphical user interface (GUI) in addition to its original text-based mode. The application uses a Model‑View‑Controller (MVC) design pattern and supports multiple calendars with optional time zone awareness.
+This Calendar Application is an interactive tool for managing both single and recurring events, now featuring a modern Swing-based graphical user interface (GUI) in addition to its original text-based mode. The application uses a Model‑View‑Controller (MVC) design pattern and supports multiple calendars with time zone.
 
 ## 1. Project Overview
 
@@ -169,6 +169,9 @@ The application supports three different modes when run from the JAR file:
 
 - **Event Deletion & Reminders:**  
   Implement features for event deletion and reminders.
+
+- **Event copies between calendars in GUI:**
+  Copy events between two calendars is supported in Interactive and Headless mode. We can add this copy feature in GUI mode to make it more user-friendly.
 
 - **Improved DST Handling:**  
   Enhance time zone management to robustly handle complex Daylight Saving Time transitions.
