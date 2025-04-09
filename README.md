@@ -170,7 +170,7 @@ The application supports three different modes when run from the JAR file:
 - **Event Deletion & Reminders:**  
   Implement features for event deletion and reminders.
 
-- **Event copies between calendars in GUI:** 
+- **Event copies between calendars in GUI:**
   Copy events between two calendars is supported in Interactive and Headless mode. We can add this copy feature in GUI mode to make it more user-friendly.
 
 - **Improved DST Handling:**  
