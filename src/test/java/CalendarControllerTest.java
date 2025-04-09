@@ -2431,6 +2431,150 @@ public class CalendarControllerTest {
   }
 
   @Test
+  public void testImport() {
+    String expected = "Calendar created\n" +
+        "Now using calendar: testCalendar\n" +
+        "Imported 10 events.\n" +
+        "- Event [subject='Lab1', start=2025-04-08T09:00, end=2025-04-08T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab1', start=2025-04-15T09:00, end=2025-04-15T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab1', start=2025-04-22T09:00, end=2025-04-22T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab2', start=2025-04-03T09:00, end=2025-04-03T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab2', start=2025-04-10T09:00, end=2025-04-10T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-07T09:00, end=2025-04-07T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-14T09:00, end=2025-04-14T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-21T09:00, end=2025-04-21T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-28T09:00, end=2025-04-28T11:00, " +
+        "description='', location='', isPrivate=false]";
+    String output = testCommand(
+        "import cal src/ImportedFile.csv\n" +
+            "print events from 2025-04-01T10:00 to 2025-04-30T12:12\nexit\n",
+        expected
+    );
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
+
+
+  @Test
+  public void testImport2() {
+    String expected = "Calendar created\n" +
+        "Now using calendar: testCalendar\n" +
+        "Error reading file: src\\UnknownFile.csv (The system cannot find the file specified)\n" +
+        "No events found between 2025-04-01T10:00 and 2025-04-30T12:12";
+    String output = testCommand(
+        "import cal src/UnknownFile.csv\n" +
+            "print events from 2025-04-01T10:00 to 2025-04-30T12:12\nexit\n",
+        expected
+    );
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
+
+  @Test
+  public void testImport3() {
+    String expected = "Calendar created\n" +
+        "Now using calendar: testCalendar\n" +
+        "Error: Missing filename for import.\n" +
+        "No events found between 2025-04-01T10:00 and 2025-04-30T12:12";
+    String output = testCommand(
+        "import  src/ImportedFile.csv\n" +
+            "print events from 2025-04-01T10:00 to 2025-04-30T12:12\nexit\n",
+        expected
+    );
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
+
+  @Test
+  public void testImport4() {
+    String expected = "Calendar created\n" +
+        "Now using calendar: testCalendar\n" +
+        "Unexpected keyword: Not allowedcals\n" +
+        "No events found between 2025-04-01T10:00 and 2025-04-30T12:12";
+    String output = testCommand(
+        "import  cals src/ImportedFile.csv\n" +
+            "print events from 2025-04-01T10:00 to 2025-04-30T12:12\nexit\n",
+        expected
+    );
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
+
+
+  @Test
+  public void testImport6() {
+    String expected = "Calendar created\n" +
+        "Now using calendar: testCalendar\n" +
+        "Imported 10 events.\n" +
+        "- Event [subject='Lab1', start=2025-04-08T09:00, end=2025-04-08T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab1', start=2025-04-15T09:00, end=2025-04-15T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab1', start=2025-04-22T09:00, end=2025-04-22T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab2', start=2025-04-03T09:00, end=2025-04-03T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab2', start=2025-04-10T09:00, end=2025-04-10T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-07T09:00, end=2025-04-07T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-14T09:00, end=2025-04-14T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-21T09:00, end=2025-04-21T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-28T09:00, end=2025-04-28T11:00, " +
+        "description='', location='', isPrivate=false]";
+    String output = testCommand(
+        "import  cal src/ImportedFile2.csv\n" +
+            "print events from 2025-04-01T10:00 to 2025-04-30T12:12\nexit\n",
+        expected
+    );
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
+
+
+  @Test
+  public void testImport7() {
+    String expected = "Calendar created\n" +
+        "Now using calendar: testCalendar\n" +
+        "Imported 10 events.\n" +
+        "- Event [subject='Lab1', start=2025-04-08T09:00, end=2025-04-08T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab1', start=2025-04-15T09:00, end=2025-04-15T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab1', start=2025-04-22T09:00, end=2025-04-22T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab2', start=2025-04-03T09:00, end=2025-04-03T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Lab2', start=2025-04-10T09:00, end=2025-04-10T10:00, description='', " +
+        "location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-07T09:00, end=2025-04-07T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-14T09:00, end=2025-04-14T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-21T09:00, end=2025-04-21T11:00, " +
+        "description='', location='', isPrivate=false]\n" +
+        "- Event [subject='Project Scrum', start=2025-04-28T09:00, end=2025-04-28T11:00, " +
+        "description='', location='', isPrivate=false]";
+    String output = testCommand(
+        "import  cal src/ImportedFile3.csv\n" +
+            "print events from 2025-04-01T10:00 to 2025-04-30T12:12\nexit\n",
+        expected
+    );
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
+
+  @Test
   public void testExportEmptyCalendar() {
     String expected = "Calendar created\n" +
         "Now using calendar: testCalendar\n" + "Event Created Successfully";
@@ -4661,6 +4805,26 @@ public class CalendarControllerTest {
     assertTrue(output.contains(expected));
   }
 
+  @Test
+  public void testImport5() {
+    String commands = "create calendar --name MyCal --timezone Asia/Kolkata\n" +
+        "import cal src/ImportedFile.csv\n" +
+        "exit\n";
+    String expected = "Calendar created\n" +
+        "Error: No active calendar available.";
+    ICalendarManager manager = new CalendarManager();
+    CalendarController controller = new CalendarController(manager);
+    InputStream inStream = new ByteArrayInputStream(commands.getBytes());
+    Reader reader = new InputStreamReader(inStream);
+    ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+    PrintWriter writer = new PrintWriter(outputStream);
+    calendarView = new InteractiveCalendarView(controller, reader, writer);
+    calendarView.input();
+    writer.flush();
+    String output = outputStream.toString().trim().replace("\r\n", "\n");
+    assertEquals(expected, output);
+    assertTrue(output.contains(expected));
+  }
 
   @Test
   public void testUseCalendarExtra() {
