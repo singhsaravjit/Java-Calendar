@@ -1,5 +1,6 @@
 package view.dialogs;
 
+import dto.EditMultipleEventsDTO;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.text.SimpleDateFormat;
@@ -34,7 +35,7 @@ import javax.swing.SwingConstants;
 public class EditMultipleEventsDialog extends JDialog {
 
   private boolean submitted = false;
-  private EditMultipleEventsResult result;
+  private EditMultipleEventsDTO result;
   private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
   private JTextField eventNameField;
   private JComboBox<String> propertyCombo;
@@ -262,35 +263,9 @@ public class EditMultipleEventsDialog extends JDialog {
    *
    * @return an EditMultipleEventsResult with the details of the edit, or null if cancelled.
    */
-  public EditMultipleEventsResult showDialog() {
+  public EditMultipleEventsDTO showDialog() {
     setVisible(true);
     return submitted ? result : null;
   }
 
-  /**
-   * This inner class is used to hold the result of editing multiple events.
-   */
-  public static class EditMultipleEventsResult {
-
-    public final String eventName;
-    public final String property;
-    public final String newValue;
-    public final String fromValue;
-
-    /**
-     * This constructor is used to set all the details entered the edit multiple events dialog.
-     *
-     * @param eventName represents the event name.
-     * @param property  represents the property edited.
-     * @param newValue  represents the new value.
-     * @param fromValue represents the "from" date time value.
-     */
-    public EditMultipleEventsResult(String eventName, String property, String newValue,
-        String fromValue) {
-      this.eventName = eventName;
-      this.property = property;
-      this.newValue = newValue;
-      this.fromValue = fromValue;
-    }
-  }
 }

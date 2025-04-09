@@ -4,6 +4,7 @@ import controller.IFeatures;
 import dto.CalendarDTO;
 import dto.CreateEventDTO;
 import dto.EditCalendarDTO;
+import dto.EditMultipleEventsDTO;
 import dto.EditSingleEventDTO;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -485,15 +486,11 @@ public class SwingCalendarView implements ICalendarView {
    */
   private void editMultipleEventsDialog() {
     EditMultipleEventsDialog dialog = new EditMultipleEventsDialog(frame);
-    EditMultipleEventsDialog.EditMultipleEventsResult result = dialog.showDialog();
+    EditMultipleEventsDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editMultipleEvents(
-            result.property,
-            result.eventName,
-            result.fromValue,
-            result.newValue
-        );
+        String resultMsg = features.editMultipleEvents(result.property, result.eventName,
+            result.fromValue, result.newValue);
         JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
