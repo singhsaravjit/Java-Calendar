@@ -81,26 +81,20 @@ public class CreateCalendarDialog extends JDialog {
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-    submitButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        if (validateInput()) {
-          result = new CalendarDTO(
-              calendarNameField.getText().trim(),
-              (String) timezoneCombo.getSelectedItem()
-          );
-          submitted = true;
-          setVisible(false);
-        }
+    submitButton.addActionListener(e -> {
+      if (validateInput()) {
+        result = new CalendarDTO(
+            calendarNameField.getText().trim(),
+            (String) timezoneCombo.getSelectedItem()
+        );
+        submitted = true;
+        setVisible(false);
       }
     });
 
-    cancelButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        submitted = false;
-        setVisible(false);
-      }
+    cancelButton.addActionListener(e -> {
+      submitted = false;
+      setVisible(false);
     });
   }
 

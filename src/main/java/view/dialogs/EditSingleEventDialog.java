@@ -113,16 +113,13 @@ public class EditSingleEventDialog extends JDialog {
     newValueLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
     panel.add(newValueLabel);
     panel.add(newValuePanel);
-    propertyCombo.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
-        CardLayout cl = (CardLayout) newValuePanel.getLayout();
-        if (selectedProp.equals("from") || selectedProp.equals("to")) {
-          cl.show(newValuePanel, "date");
-        } else {
-          cl.show(newValuePanel, "text");
-        }
+    propertyCombo.addActionListener(e -> {
+      String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
+      CardLayout cl = (CardLayout) newValuePanel.getLayout();
+      if (selectedProp.equals("from") || selectedProp.equals("to")) {
+        cl.show(newValuePanel, "date");
+      } else {
+        cl.show(newValuePanel, "text");
       }
     });
 
@@ -141,40 +138,34 @@ public class EditSingleEventDialog extends JDialog {
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
-    submitButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        if (eventNameField.getText().trim().isEmpty()) {
+    submitButton.addActionListener(e -> {
+      if (eventNameField.getText().trim().isEmpty()) {
+        JOptionPane.showMessageDialog(EditSingleEventDialog.this,
+            "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+        return;
+      }
+      String prop = propertyCombo.getSelectedItem().toString();
+      String newValue;
+      if (prop.equalsIgnoreCase("from") || prop.equalsIgnoreCase("to")) {
+        newValue = sdf.format(dateSpinner.getValue());
+      } else {
+        newValue = textField.getText().trim();
+        if (prop.equalsIgnoreCase("name") && newValue.isEmpty()) {
           JOptionPane.showMessageDialog(EditSingleEventDialog.this,
-              "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+              "New value for 'name' cannot be empty.", "Validation Error",
+              JOptionPane.ERROR_MESSAGE);
           return;
         }
-        String prop = propertyCombo.getSelectedItem().toString();
-        String newValue;
-        if (prop.equalsIgnoreCase("from") || prop.equalsIgnoreCase("to")) {
-          newValue = sdf.format(dateSpinner.getValue());
-        } else {
-          newValue = textField.getText().trim();
-          if (prop.equalsIgnoreCase("name") && newValue.isEmpty()) {
-            JOptionPane.showMessageDialog(EditSingleEventDialog.this,
-                "New value for 'name' cannot be empty.", "Validation Error",
-                JOptionPane.ERROR_MESSAGE);
-            return;
-          }
-        }
-        result = new EditSingleEventDTO(eventNameField.getText().trim(),
-            sdf.format(startSpinner.getValue()), sdf.format(endSpinner.getValue()), prop, newValue);
-        submitted = true;
-        setVisible(false);
       }
+      result = new EditSingleEventDTO(eventNameField.getText().trim(),
+          sdf.format(startSpinner.getValue()), sdf.format(endSpinner.getValue()), prop, newValue);
+      submitted = true;
+      setVisible(false);
     });
 
-    cancelButton.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        submitted = false;
-        setVisible(false);
-      }
+    cancelButton.addActionListener(e -> {
+      submitted = false;
+      setVisible(false);
     });
   }
 
