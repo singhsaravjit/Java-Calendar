@@ -11,15 +11,22 @@ import model.ICalendar;
 import model.IEvent;
 import model.SingleEvent;
 
+/**
+ * This class implements the IImporter interface and here we are importing the calendar with all of
+ * its events from a CSV file.
+ */
 public class CSVImporter implements IImporter {
 
-  public static final DateTimeFormatter FORMAT_ISO = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm")
+  public static final DateTimeFormatter FORMAT_ISO = DateTimeFormatter.ofPattern(
+          "uuuu-MM-dd'T'HH:mm")
       .withResolverStyle(ResolverStyle.STRICT);
 
-  public static final DateTimeFormatter FORMAT_EXPORT = DateTimeFormatter.ofPattern("MM/dd/uuuu'T'HH:mm")
+  public static final DateTimeFormatter FORMAT_EXPORT = DateTimeFormatter.ofPattern(
+          "MM/dd/uuuu'T'HH:mm")
       .withResolverStyle(ResolverStyle.STRICT);
 
-  public static final DateTimeFormatter FORMAT_EXPORT_AMPM = DateTimeFormatter.ofPattern("MM/dd/uuuu'T'hh:mm a")
+  public static final DateTimeFormatter FORMAT_EXPORT_AMPM = DateTimeFormatter.ofPattern(
+          "MM/dd/uuuu'T'hh:mm a")
       .withResolverStyle(ResolverStyle.STRICT);
 
   private LocalDateTime parseDateTime(String dateStr, String timeStr) {
@@ -70,7 +77,8 @@ public class CSVImporter implements IImporter {
           LocalDateTime endDateTime = parseDateTime(endDateStr, endTimeStr);
           boolean isPrivate = Boolean.parseBoolean(isPrivateStr);
 
-          IEvent event = new SingleEvent(subject, startDateTime, endDateTime, description, location, isPrivate);
+          IEvent event = new SingleEvent(subject, startDateTime, endDateTime, description, location,
+              isPrivate);
           boolean added = calendar.addEvent(event, false);
           if (!added) {
             errors.add("Conflict when adding event: " + subject);

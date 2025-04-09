@@ -1,15 +1,35 @@
 package view.dialogs;
 
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Frame;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerDateModel;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+
 
 /**
- * This class is used to create a dialog lets the user edit multiple events at once.
- * It shows fields for entering the event name, choosing which property to edit, and entering the new value. It also has an option for including a "from" date and time.
- * When the user submits, the dialog returns an EditMultipleEventsResult object with the details.
+ * This class is used to create a dialog lets the user edit multiple events at once. It shows fields
+ * for entering the event name, choosing which property to edit, and entering the new value. It also
+ * has an option for including a "from" date and time. When the user submits, the dialog returns an
+ * EditMultipleEventsResult object with the details.
  */
 public class EditMultipleEventsDialog extends JDialog {
 
@@ -21,13 +41,19 @@ public class EditMultipleEventsDialog extends JDialog {
   private JPanel newValuePanel;
   private JTextField textField;
   private JSpinner dateSpinner;
-  private JPanel repeatsPanel;
-  private JCheckBox repMon, repTue, repWed, repThu, repFri, repSat, repSun;
+  private JCheckBox repMon;
+  private JCheckBox repTue;
+  private JCheckBox repWed;
+  private JCheckBox repThu;
+  private JCheckBox repFri;
+  private JCheckBox repSat;
+  private JCheckBox repSun;
   private JCheckBox useFromCheckBox;
   private JSpinner fromSpinner;
 
   /**
    * This constructor is used to create a EditMultipleEventsDialog object.
+   *
    * @param parent represents the parent frame of this dialog.
    */
   public EditMultipleEventsDialog(Frame parent) {
@@ -68,12 +94,13 @@ public class EditMultipleEventsDialog extends JDialog {
     textField.setFont(new Font("SansSerif", Font.PLAIN, 14));
     newValuePanel.add(textField, "text");
     dateSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor dateEditor = new
+        JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
     dateSpinner.setEditor(dateEditor);
     dateSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     dateSpinner.setValue(new Date());
     newValuePanel.add(dateSpinner, "date");
-    repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
+    JPanel repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
     repeatsPanel.setBackground(Color.WHITE);
     repMon = createRepeatCheckBox("M");
     repTue = createRepeatCheckBox("T");
@@ -99,7 +126,8 @@ public class EditMultipleEventsDialog extends JDialog {
     useFromCheckBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
     useFromCheckBox.setBackground(Color.WHITE);
     fromSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor fromEditor = new
+        JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
     fromSpinner.setEditor(fromEditor);
     fromSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     fromSpinner.setValue(new Date());
@@ -160,9 +188,9 @@ public class EditMultipleEventsDialog extends JDialog {
         }
         String property = propertyCombo.getSelectedItem().toString();
         String newValue;
-        if (property.equalsIgnoreCase("start date") ||
-            property.equalsIgnoreCase("end date") ||
-            property.equalsIgnoreCase("until")) {
+        if (property.equalsIgnoreCase("start date")
+            || property.equalsIgnoreCase("end date")
+            || property.equalsIgnoreCase("until")) {
           newValue = sdf.format(dateSpinner.getValue());
         } else if (property.equalsIgnoreCase("repeats")) {
           StringBuilder sb = new StringBuilder();
@@ -217,6 +245,7 @@ public class EditMultipleEventsDialog extends JDialog {
 
   /**
    * This helper method is used to create a repeat day checkbox.
+   *
    * @param text the label for the checkbox (for example, "M" for Monday, "T" for Tuesday).
    * @return a new JCheckBox.
    */
@@ -228,8 +257,9 @@ public class EditMultipleEventsDialog extends JDialog {
   }
 
   /**
-   * This method is used to shows the dialog and returns an EditMultipleEventsResult if the user submits,
-   * or null if the dialog is cancelled.
+   * This method is used to shows the dialog and returns an EditMultipleEventsResult if the user
+   * submits, or null if the dialog is cancelled.
+   *
    * @return an EditMultipleEventsResult with the details of the edit, or null if cancelled.
    */
   public EditMultipleEventsResult showDialog() {
@@ -248,10 +278,11 @@ public class EditMultipleEventsDialog extends JDialog {
     public final String fromValue;
 
     /**
-     * This constructor is used to set all the details entered the edit multiple events dialog
+     * This constructor is used to set all the details entered the edit multiple events dialog.
+     *
      * @param eventName represents the event name.
-     * @param property represents the property edited.
-     * @param newValue represents the new value.
+     * @param property  represents the property edited.
+     * @param newValue  represents the new value.
      * @param fromValue represents the "from" date time value.
      */
     public EditMultipleEventsResult(String eventName, String property, String newValue,

@@ -50,7 +50,8 @@ public interface IFeatures {
    * @param newValue      the new value for the property
    * @return a message that indicates whether the edit was successful
    */
-  String editSingleEvent(String property, String subject, String startDateTime, String endDateTime, String newValue);
+  String editSingleEvent(String property, String subject, String startDateTime,
+      String endDateTime, String newValue);
 
   /**
    * Edits multiple events by updating a property for all events matching the criteria.

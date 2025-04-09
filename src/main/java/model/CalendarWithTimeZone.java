@@ -61,7 +61,7 @@ public class CalendarWithTimeZone extends AbstractCalendar {
 
   @Override
   public boolean editSingleEvent(String property, String eventName, String startStr, String endStr,
-                                 String newValue) {
+      String newValue) {
 
     LocalDateTime startDateTime;
     LocalDateTime endDateTime;
@@ -93,7 +93,7 @@ public class CalendarWithTimeZone extends AbstractCalendar {
 
   @Override
   public boolean editEventsFrom(String property, String eventName, String startStr,
-                                String newValue) {
+      String newValue) {
     LocalDateTime fromDateTime;
     try {
       fromDateTime = LocalDateTime.parse(startStr, format);
@@ -172,9 +172,8 @@ public class CalendarWithTimeZone extends AbstractCalendar {
    * @return true if it is recurring event property
    */
   private boolean checkRecurringProperty(String property) {
-    return Objects.equals(property, "repeats") || Objects.equals(property, "for") ||
-        Objects.equals(
-            property, "until");
+    return Objects.equals(property, "repeats")
+        || Objects.equals(property, "for") || Objects.equals(property, "until");
   }
 
   /**
