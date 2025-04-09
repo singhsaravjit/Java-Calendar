@@ -1,28 +1,48 @@
 package view.dialogs;
 
 import dto.EditCalendarDTO;
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.time.ZoneId;
 import java.util.TreeSet;
-import javax.swing.*;
+import javax.swing.JComboBox;
 import javax.swing.border.EmptyBorder;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Frame;
+import java.awt.GridLayout;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+
 
 /**
- * A modal dialog to edit an existing calendar.
+ * This class is used to create a dialog lets the user edit an existing calendar.
+ * It displays a frame where the user can change the calendar name or timezone.
+ * When the user clicks Submit with valid input, an EditCalendarDTO is returned.
  */
 public class EditCalendarDialog extends JDialog {
 
   private boolean submitted = false;
   private EditCalendarDTO result;
-
-  // UI components
   private JTextField calendarNameField;
   private JComboBox<String> propertyCombo;
   private JPanel newValuePanel;
-  private JTextField nameField; // for editing "name"
-  private JComboBox<String> timezoneCombo; // for editing "timezone"
+  private JTextField nameField;
+  private JComboBox<String> timezoneCombo;
 
+  /**
+   * This constructor is used to create the edit calendar dialog.
+   * @param parent the parent frame of this dialog.
+   * @param currentCalendarName the current name of the calendar to edit.
+   */
   public EditCalendarDialog(Frame parent, String currentCalendarName) {
     super(parent, "Edit Calendar", true);
     initComponents(currentCalendarName);
@@ -30,34 +50,28 @@ public class EditCalendarDialog extends JDialog {
     setLocationRelativeTo(parent);
   }
 
+  /**
+   * This method is used to initializes the dialog components. It sets up the layout, adds the
+   * necessary things like the input fields, and creates the buttons.
+   * @param currentCalendarName the current calendar name, which is filled into the name field.
+   */
   private void initComponents(String currentCalendarName) {
-    // Set the content pane with BorderLayout and add padding.
     JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
     contentPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
     setContentPane(contentPanel);
-
-    // Input panel using GridLayout with gaps.
     JPanel inputPanel = new JPanel(new GridLayout(0, 2, 10, 10));
-
-    // Calendar name (pre-filled)
     calendarNameField = new JTextField(currentCalendarName);
     calendarNameField.setFont(new Font("SansSerif", Font.PLAIN, 14));
     inputPanel.add(new JLabel("Calendar Name:", SwingConstants.RIGHT));
     inputPanel.add(calendarNameField);
-
-    // Property dropdown (Name or Timezone)
     String[] properties = {"Name", "Timezone"};
     propertyCombo = new JComboBox<>(properties);
     propertyCombo.setFont(new Font("SansSerif", Font.PLAIN, 14));
     inputPanel.add(new JLabel("Property to Edit:", SwingConstants.RIGHT));
     inputPanel.add(propertyCombo);
-
-    // New value panel using CardLayout.
     newValuePanel = new JPanel(new CardLayout());
-    // Card for editing name – use a text field.
     nameField = new JTextField();
     nameField.setFont(new Font("SansSerif", Font.PLAIN, 14));
-    // Card for editing timezone – use a dropdown.
     timezoneCombo = new JComboBox<>(getTimeZoneIDs());
     timezoneCombo.setFont(new Font("SansSerif", Font.PLAIN, 14));
     timezoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
@@ -65,8 +79,6 @@ public class EditCalendarDialog extends JDialog {
     newValuePanel.add(timezoneCombo, "timezone");
     inputPanel.add(new JLabel("New Value:", SwingConstants.RIGHT));
     inputPanel.add(newValuePanel);
-
-    // Listen to changes in the property dropdown to switch the card.
     propertyCombo.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -79,16 +91,11 @@ public class EditCalendarDialog extends JDialog {
         }
       }
     });
-    // Set the default card to "name".
     ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "name");
-
     contentPanel.add(inputPanel, BorderLayout.CENTER);
-
-    // Buttons panel.
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
     JButton submitButton = new JButton("Submit");
     JButton cancelButton = new JButton("Cancel");
-    // Customize button appearance.
     submitButton.setBackground(new Color(0, 153, 76));
     submitButton.setForeground(Color.WHITE);
     submitButton.setFont(new Font("SansSerif", Font.BOLD, 14));
@@ -98,8 +105,6 @@ public class EditCalendarDialog extends JDialog {
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
-
-    // Submit button action.
     submitButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -118,8 +123,6 @@ public class EditCalendarDialog extends JDialog {
         }
       }
     });
-
-    // Cancel button action.
     cancelButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -129,25 +132,34 @@ public class EditCalendarDialog extends JDialog {
     });
   }
 
+  /**
+   * This method is used as an validation to check if the user entered correct information or not.
+   * If the property to be changed is "name", it makes sure the new name is not empty.
+   * @return true if the input is valid, false otherwise.
+   */
   private boolean validateInput() {
-    // If editing "name", new value must not be empty.
     String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
     if (selectedProp.equals("name") && nameField.getText().trim().isEmpty()) {
-      JOptionPane.showMessageDialog(this,
-          "New value for 'Name' cannot be empty.",
+      JOptionPane.showMessageDialog(this, "New value for 'Name' cannot be empty.",
           "Validation Error", JOptionPane.ERROR_MESSAGE);
       return false;
     }
     return true;
   }
 
+  /**
+   * This method is used to gets the list of time zone IDs.
+   * @return a sorted array of time zone IDs.
+   */
   private String[] getTimeZoneIDs() {
     TreeSet<String> zones = new TreeSet<>(ZoneId.getAvailableZoneIds());
     return zones.toArray(new String[0]);
   }
 
   /**
-   * Displays the dialog and returns the result if submitted; returns null if cancelled.
+   * This method is to show the dialog. After the dialog closes, it returns a EditCalendarDTO if the
+   * user has provided valid input.
+   * @return a EditCalendarDTO with event details, or null if the dialog was canceled.
    */
   public EditCalendarDTO showDialog() {
     setVisible(true);

@@ -1,34 +1,61 @@
 package view.dialogs;
 
-import java.awt.*;
-import java.awt.event.*;
+import dto.EditMultipleEventsDTO;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Frame;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JSpinner;
+import javax.swing.SpinnerDateModel;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+
 
 /**
- * A modal dialog for editing multiple events.
+ * This class is used to create a dialog lets the user edit multiple events at once. It shows fields
+ * for entering the event name, choosing which property to edit, and entering the new value. It also
+ * has an option for including a "from" date and time. When the user submits, the dialog returns an
+ * EditMultipleEventsResult object with the details.
  */
 public class EditMultipleEventsDialog extends JDialog {
 
   private boolean submitted = false;
-  private EditMultipleEventsResult result;
-  private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-
-  // UI Components
+  private EditMultipleEventsDTO result;
+  private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
   private JTextField eventNameField;
   private JComboBox<String> propertyCombo;
   private JPanel newValuePanel;
-  private JTextField textField;        // For non-date, non-repeats properties
-  private JSpinner dateSpinner;        // For date properties ("start date", "end date", "until")
-  private JPanel repeatsPanel;         // For "repeats" property
-  private JCheckBox repMon, repTue, repWed, repThu, repFri, repSat, repSun;
+  private JTextField textField;
+  private JSpinner dateSpinner;
+  private JCheckBox repMon;
+  private JCheckBox repTue;
+  private JCheckBox repWed;
+  private JCheckBox repThu;
+  private JCheckBox repFri;
+  private JCheckBox repSat;
+  private JCheckBox repSun;
   private JCheckBox useFromCheckBox;
   private JSpinner fromSpinner;
 
   /**
-   * Constructs the dialog.
-   * @param parent the parent frame
+   * This constructor is used to create a EditMultipleEventsDialog object.
+   *
+   * @param parent represents the parent frame of this dialog.
    */
   public EditMultipleEventsDialog(Frame parent) {
     super(parent, "Edit Multiple Events", true);
@@ -37,41 +64,52 @@ public class EditMultipleEventsDialog extends JDialog {
     setLocationRelativeTo(parent);
   }
 
+  /**
+   * This method is used to initializes the dialog components. It sets up the layout, adds the
+   * necessary things like the input fields, panels, dropdowns, and buttons.
+   */
   private void initComponents() {
-    setLayout(new BorderLayout(10, 10));
-    JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
-
-    // Event Name
+    setLayout(new BorderLayout());
+    JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
+    contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+    add(contentPanel, BorderLayout.CENTER);
+    JPanel panel = new JPanel(new GridLayout(0, 2, 10, 10));
+    panel.setBackground(Color.WHITE);
     eventNameField = new JTextField();
-    panel.add(new JLabel("Event Name:"));
+    eventNameField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    JLabel eventNameLabel = new JLabel("Event Name:", SwingConstants.RIGHT);
+    eventNameLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(eventNameLabel);
     panel.add(eventNameField);
-
-    // Property Dropdown
-    String[] properties = {"name", "description", "location", "start date", "end date", "for", "until", "repeats"};
+    String[] properties = {"name", "description", "location", "start date", "end date", "for",
+        "until", "repeats"};
     propertyCombo = new JComboBox<>(properties);
-    panel.add(new JLabel("Property to Edit:"));
+    propertyCombo.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    JLabel propertyLabel = new JLabel("Property to Edit:", SwingConstants.RIGHT);
+    propertyLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(propertyLabel);
     panel.add(propertyCombo);
-
-    // New Value Panel with CardLayout
     newValuePanel = new JPanel(new CardLayout());
-    // Card 1: Text field
+    newValuePanel.setBackground(Color.WHITE);
     textField = new JTextField();
+    textField.setFont(new Font("SansSerif", Font.PLAIN, 14));
     newValuePanel.add(textField, "text");
-    // Card 2: Date spinner
     dateSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor dateEditor = new
+        JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
     dateSpinner.setEditor(dateEditor);
+    dateSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     dateSpinner.setValue(new Date());
     newValuePanel.add(dateSpinner, "date");
-    // Card 3: Repeats panel with checkboxes
-    repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-    repMon = new JCheckBox("M");
-    repTue = new JCheckBox("T");
-    repWed = new JCheckBox("W");
-    repThu = new JCheckBox("R");
-    repFri = new JCheckBox("F");
-    repSat = new JCheckBox("S");
-    repSun = new JCheckBox("U");
+    JPanel repeatsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 5));
+    repeatsPanel.setBackground(Color.WHITE);
+    repMon = createRepeatCheckBox("M");
+    repTue = createRepeatCheckBox("T");
+    repWed = createRepeatCheckBox("W");
+    repThu = createRepeatCheckBox("R");
+    repFri = createRepeatCheckBox("F");
+    repSat = createRepeatCheckBox("S");
+    repSun = createRepeatCheckBox("U");
     repeatsPanel.add(repMon);
     repeatsPanel.add(repTue);
     repeatsPanel.add(repWed);
@@ -80,25 +118,31 @@ public class EditMultipleEventsDialog extends JDialog {
     repeatsPanel.add(repSat);
     repeatsPanel.add(repSun);
     newValuePanel.add(repeatsPanel, "repeats");
-    // Show "text" card by default.
     ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
-
-    panel.add(new JLabel("New Value:"));
+    JLabel newValueLabel = new JLabel("New Value:", SwingConstants.RIGHT);
+    newValueLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(newValueLabel);
     panel.add(newValuePanel);
-
-    // Use From DateTime controls.
     useFromCheckBox = new JCheckBox("Use From DateTime");
+    useFromCheckBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    useFromCheckBox.setBackground(Color.WHITE);
     fromSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor fromEditor = new JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
+    JSpinner.DateEditor fromEditor = new
+        JSpinner.DateEditor(fromSpinner, "yyyy-MM-dd'T'HH:mm");
     fromSpinner.setEditor(fromEditor);
+    fromSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     fromSpinner.setValue(new Date());
     fromSpinner.setEnabled(false);
-    panel.add(new JLabel("Include From DateTime:"));
+    JLabel includeLabel = new JLabel("Include From DateTime:", SwingConstants.RIGHT);
+    includeLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(includeLabel);
     panel.add(useFromCheckBox);
-    panel.add(new JLabel("From DateTime:"));
+    JLabel fromLabel = new JLabel("From DateTime:", SwingConstants.RIGHT);
+    fromLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(fromLabel);
     panel.add(fromSpinner);
+    contentPanel.add(panel, BorderLayout.CENTER);
 
-    // Listener for property dropdown: switch card based on selected property.
     propertyCombo.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -114,7 +158,6 @@ public class EditMultipleEventsDialog extends JDialog {
       }
     });
 
-    // Listener for Use From checkbox.
     useFromCheckBox.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -122,21 +165,23 @@ public class EditMultipleEventsDialog extends JDialog {
       }
     });
 
-    add(panel, BorderLayout.CENTER);
-
-    // Buttons panel.
-    JPanel buttonPanel = new JPanel(new FlowLayout());
+    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+    buttonPanel.setBackground(Color.WHITE);
     JButton submitButton = new JButton("Submit");
     JButton cancelButton = new JButton("Cancel");
+    submitButton.setBackground(new Color(0, 153, 76));
+    submitButton.setForeground(Color.WHITE);
+    submitButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+    cancelButton.setBackground(new Color(204, 0, 0));
+    cancelButton.setForeground(Color.WHITE);
+    cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
-    add(buttonPanel, BorderLayout.SOUTH);
+    contentPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-    // Submit button action.
     submitButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
-        // Validate event name.
         if (eventNameField.getText().trim().isEmpty()) {
           JOptionPane.showMessageDialog(EditMultipleEventsDialog.this,
               "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
@@ -144,18 +189,33 @@ public class EditMultipleEventsDialog extends JDialog {
         }
         String property = propertyCombo.getSelectedItem().toString();
         String newValue;
-        if (property.equalsIgnoreCase("start date") || property.equalsIgnoreCase("end date")
+        if (property.equalsIgnoreCase("start date")
+            || property.equalsIgnoreCase("end date")
             || property.equalsIgnoreCase("until")) {
           newValue = sdf.format(dateSpinner.getValue());
         } else if (property.equalsIgnoreCase("repeats")) {
           StringBuilder sb = new StringBuilder();
-          if (repMon.isSelected()) sb.append("M");
-          if (repTue.isSelected()) sb.append("T");
-          if (repWed.isSelected()) sb.append("W");
-          if (repThu.isSelected()) sb.append("R");
-          if (repFri.isSelected()) sb.append("F");
-          if (repSat.isSelected()) sb.append("S");
-          if (repSun.isSelected()) sb.append("U");
+          if (repMon.isSelected()) {
+            sb.append("M");
+          }
+          if (repTue.isSelected()) {
+            sb.append("T");
+          }
+          if (repWed.isSelected()) {
+            sb.append("W");
+          }
+          if (repThu.isSelected()) {
+            sb.append("R");
+          }
+          if (repFri.isSelected()) {
+            sb.append("F");
+          }
+          if (repSat.isSelected()) {
+            sb.append("S");
+          }
+          if (repSun.isSelected()) {
+            sb.append("U");
+          }
           newValue = sb.toString();
         } else {
           newValue = textField.getText().trim();
@@ -175,7 +235,6 @@ public class EditMultipleEventsDialog extends JDialog {
       }
     });
 
-    // Cancel button action.
     cancelButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -186,28 +245,27 @@ public class EditMultipleEventsDialog extends JDialog {
   }
 
   /**
-   * Shows the dialog and returns the result if submitted, or null if cancelled.
+   * This helper method is used to create a repeat day checkbox.
+   *
+   * @param text the label for the checkbox (for example, "M" for Monday, "T" for Tuesday).
+   * @return a new JCheckBox.
    */
-  public EditMultipleEventsResult showDialog() {
+  private JCheckBox createRepeatCheckBox(String text) {
+    JCheckBox checkBox = new JCheckBox(text);
+    checkBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    checkBox.setBackground(Color.WHITE);
+    return checkBox;
+  }
+
+  /**
+   * This method is used to shows the dialog and returns an EditMultipleEventsResult if the user
+   * submits, or null if the dialog is cancelled.
+   *
+   * @return an EditMultipleEventsResult with the details of the edit, or null if cancelled.
+   */
+  public EditMultipleEventsDTO showDialog() {
     setVisible(true);
     return submitted ? result : null;
   }
 
-  /**
-   * Container class for the result.
-   */
-  public static class EditMultipleEventsResult {
-    public final String eventName;
-    public final String property;
-    public final String newValue;
-    public final String fromValue;
-
-    public EditMultipleEventsResult(String eventName, String property, String newValue, String fromValue) {
-      this.eventName = eventName;
-      this.property = property;
-      this.newValue = newValue;
-      this.fromValue = fromValue;
-    }
-  }
 }
-

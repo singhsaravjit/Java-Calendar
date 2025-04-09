@@ -1,25 +1,46 @@
 package view.dialogs;
 
 import dto.CalendarDTO;
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Frame;
+import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.time.ZoneId;
 import java.util.TreeSet;
-import javax.swing.*;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.border.EmptyBorder;
 
 /**
- * A modal dialog to collect new calendar details.
+ * This class is used to create a dialog that helps the user create a new calendar. It shows a
+ * dialog with a field for the calendar name and a dropdown to select a timezone from all available
+ * time-zones. When the user clicks Submit with proper input, it creates a CalendarDTO object. If
+ * user enters any invalid input or does not provide any mandatory inputs, then the validation
+ * message will be thrown.
  */
 public class CreateCalendarDialog extends JDialog {
 
   private boolean submitted = false;
   private CalendarDTO result;
-
-  // UI components
   private JTextField calendarNameField;
   private JComboBox<String> timezoneCombo;
 
+  /**
+   * This constructor is used to initialize the CreateCalendarDialog which also calls the super
+   * constructor of JDialog.
+   *
+   * @param parent represent the parent frame of this dialog.
+   */
   public CreateCalendarDialog(Frame parent) {
     super(parent, "Create New Calendar", true);
     initComponents();
@@ -27,45 +48,39 @@ public class CreateCalendarDialog extends JDialog {
     setLocationRelativeTo(parent);
   }
 
+  /**
+   * This method is used to initializes the dialog components. It sets up the layout, adds the
+   * necessary things like text field and dropdown in the layout, and creates submit/cancel
+   * buttons.
+   */
   private void initComponents() {
-    // Set the content pane with BorderLayout and add padding.
     JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
     contentPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
     setContentPane(contentPanel);
-
-    // Input panel using GridLayout with horizontal and vertical gaps.
     JPanel inputPanel = new JPanel(new GridLayout(0, 2, 10, 10));
     calendarNameField = new JTextField();
     calendarNameField.setFont(new Font("SansSerif", Font.PLAIN, 14));
     timezoneCombo = new JComboBox<>(getTimeZoneIDs());
     timezoneCombo.setFont(new Font("SansSerif", Font.PLAIN, 14));
     timezoneCombo.setSelectedItem(ZoneId.systemDefault().toString());
-
-    // Add labels and inputs.
     inputPanel.add(new JLabel("Calendar Name:", SwingConstants.RIGHT));
     inputPanel.add(calendarNameField);
     inputPanel.add(new JLabel("Timezone:", SwingConstants.RIGHT));
     inputPanel.add(timezoneCombo);
     contentPanel.add(inputPanel, BorderLayout.CENTER);
-
-    // Buttons panel with FlowLayout.
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
     JButton submitButton = new JButton("Submit");
     JButton cancelButton = new JButton("Cancel");
-
-    // Customize button appearance.
     submitButton.setBackground(new Color(0, 153, 76));
     submitButton.setForeground(Color.WHITE);
     submitButton.setFont(new Font("SansSerif", Font.BOLD, 14));
     cancelButton.setBackground(new Color(204, 0, 0));
     cancelButton.setForeground(Color.WHITE);
     cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
 
-    // Submit button action.
     submitButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -80,7 +95,6 @@ public class CreateCalendarDialog extends JDialog {
       }
     });
 
-    // Cancel button action.
     cancelButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -90,6 +104,11 @@ public class CreateCalendarDialog extends JDialog {
     });
   }
 
+  /**
+   * This method is used as a validation to check if the user has entered a calendar name or not.
+   *
+   * @return true if the calendar name is not empty, false otherwise.
+   */
   private boolean validateInput() {
     if (calendarNameField.getText().trim().isEmpty()) {
       JOptionPane.showMessageDialog(this,
@@ -100,13 +119,21 @@ public class CreateCalendarDialog extends JDialog {
     return true;
   }
 
+  /**
+   * This method is to get all the available time zone IDs as an array of strings.
+   *
+   * @return an array of time zone IDs.
+   */
   private String[] getTimeZoneIDs() {
     TreeSet<String> zones = new TreeSet<>(ZoneId.getAvailableZoneIds());
     return zones.toArray(new String[0]);
   }
 
   /**
-   * Displays the dialog and returns the result if submitted, or null if cancelled.
+   * This method is to show the dialog. After the dialog closes, it returns a CalendarDTO if the
+   * user has provided valid input.
+   *
+   * @return a CalendarDTO with the calendar details or null if cancelled.
    */
   public CalendarDTO showDialog() {
     setVisible(true);

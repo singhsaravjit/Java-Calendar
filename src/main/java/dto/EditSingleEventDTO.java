@@ -1,9 +1,8 @@
 package dto;
 
 /**
- * This class holds the details needed to edit a single event.
- * It contains the event name, the current start and end times, the property to change,
- * and the new value for that property.
+ * This class holds the details needed to edit a single event. It contains the event name, the
+ * current start and end times, the property to change, and the new value for that property.
  */
 public class EditSingleEventDTO {
 
@@ -22,7 +21,8 @@ public class EditSingleEventDTO {
    * @param property   the property to change
    * @param newValue   the new value for the property
    */
-  public EditSingleEventDTO(String eventName, String startValue, String endValue, String property, String newValue) {
+  public EditSingleEventDTO(String eventName, String startValue, String endValue,
+      String property, String newValue) {
     this.eventName = eventName;
     this.startValue = startValue;
     this.endValue = endValue;

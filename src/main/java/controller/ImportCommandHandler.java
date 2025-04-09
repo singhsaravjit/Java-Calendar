@@ -7,11 +7,20 @@ import model.ICalendar;
 import model.ICalendarManager;
 import util.Constants;
 
-public class ImportCommandHandler implements ICommandHandler{
+/**
+ * This class is used to handles the command to import a calendar.
+ * This class processes an import command by reading tokens from the user input. It then calls the
+ * calendar manager to import a calendar from a specified file.
+ */
+public class ImportCommandHandler implements ICommandHandler {
 
   private final ICalendarManager calendarManager;
   private final IImporter importer;
 
+  /**
+   * This constructor is used to create an ImportCommandHandler.
+   * @param calendarManager the calendar manager that handles calendar operations.
+   */
   public ImportCommandHandler(ICalendarManager calendarManager) {
     this.calendarManager = calendarManager;
     this.importer = new CSVImporter();
@@ -25,7 +34,6 @@ public class ImportCommandHandler implements ICommandHandler{
     if (!tokens[1].equalsIgnoreCase("cal")) {
       return Constants.UNEXPECTED_KEYWORD + tokens[1];
     }
-    // Concatenate remaining tokens in case the filename has spaces.
     StringBuilder fileNameBuilder = new StringBuilder();
     for (int i = 2; i < tokens.length; i++) {
       fileNameBuilder.append(tokens[i]).append(" ");
