@@ -79,16 +79,13 @@ public class EditCalendarDialog extends JDialog {
     newValuePanel.add(timezoneCombo, "timezone");
     inputPanel.add(new JLabel("New Value:", SwingConstants.RIGHT));
     inputPanel.add(newValuePanel);
-    propertyCombo.addActionListener(new ActionListener() {
-      @Override
-      public void actionPerformed(ActionEvent e) {
-        String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
-        CardLayout cl = (CardLayout) newValuePanel.getLayout();
-        if (prop.equals("timezone")) {
-          cl.show(newValuePanel, "timezone");
-        } else {
-          cl.show(newValuePanel, "name");
-        }
+    propertyCombo.addActionListener(e -> {
+      String prop = propertyCombo.getSelectedItem().toString().toLowerCase();
+      CardLayout cl = (CardLayout) newValuePanel.getLayout();
+      if (prop.equals("timezone")) {
+        cl.show(newValuePanel, "timezone");
+      } else {
+        cl.show(newValuePanel, "name");
       }
     });
     ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "name");
@@ -134,7 +131,8 @@ public class EditCalendarDialog extends JDialog {
   private boolean validateInput() {
     String selectedProp = propertyCombo.getSelectedItem().toString().toLowerCase();
     if (selectedProp.equals("name") && nameField.getText().trim().isEmpty()) {
-      JOptionPane.showMessageDialog(this, "New value for 'Name' cannot be empty.",
+      JOptionPane.showMessageDialog(this,
+          "New value for 'Name' cannot be empty.",
           "Validation Error", JOptionPane.ERROR_MESSAGE);
       return false;
     }

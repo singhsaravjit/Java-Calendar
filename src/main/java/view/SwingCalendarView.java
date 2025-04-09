@@ -129,7 +129,6 @@ public class SwingCalendarView implements ICalendarView {
     navigationPanel.add(prevButton);
     navigationPanel.add(monthLabel);
     navigationPanel.add(nextButton);
-
     JPanel switchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     calendarDropdown = new JComboBox<>(calendarModel);
     calendarDropdown.setSelectedItem(activeCalendarName);
@@ -396,8 +395,7 @@ public class SwingCalendarView implements ICalendarView {
   private void showEventsForDay(LocalDate date) {
     String events = features.getEventsOn(date.toString());
     Object[] options;
-    final boolean noEvents = events == null || events.isEmpty() || events.contains(
-        "No events");
+    final boolean noEvents = events == null || events.isEmpty() || events.contains("No events");
     if (noEvents) {
       options = new String[]{"Create Event", "Cancel"};
     } else {

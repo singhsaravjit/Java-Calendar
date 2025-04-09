@@ -168,7 +168,6 @@ public class EditMultipleEventsDialog extends JDialog {
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
     contentPanel.add(buttonPanel, BorderLayout.SOUTH);
-
     submitButton.addActionListener(e -> {
       if (eventNameField.getText().trim().isEmpty()) {
         JOptionPane.showMessageDialog(EditMultipleEventsDialog.this,
