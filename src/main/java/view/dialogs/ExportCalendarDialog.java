@@ -1,6 +1,7 @@
 package view.dialogs;
 
-import controller.Features;
+
+import controller.IFeatures;
 import java.io.File;
 import java.awt.Font;
 import javax.swing.JFileChooser;
@@ -16,14 +17,13 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 public class ExportCalendarDialog {
 
   /**
-   * This method is used to displays a file chooser dialog that allows the user to save the calendar as a CSV file.
-   * It will call the exportCalendar method and shows a message if the export is successful or an error message if
-   * something goes wrong.
+   * Shows a file chooser dialog for exporting the calendar.
+   * Calls the IFeatures.exportCalendar method with the chosen file path.
    *
-   * @param parent represents the parent frame of the file chooser dialog.
-   * @param features represents the features instance that contains the exportCalendar method.
+   * @param parent  the parent frame
+   * @param IFeatures  the IFeatures instance (controller callback)
    */
-  public static void showDialog(JFrame parent, Features features) {
+  public static void showDialog(JFrame parent, IFeatures IFeatures) {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setFont(new Font("SansSerif", Font.PLAIN, 14));
     fileChooser.setDialogTitle("Export Calendar to CSV");
@@ -38,9 +38,8 @@ public class ExportCalendarDialog {
         filePath += ".csv";
       }
       try {
-        String message = features.exportCalendar(filePath);
-        JOptionPane.showMessageDialog(parent, message, "Export Calendar",
-            JOptionPane.INFORMATION_MESSAGE);
+        String message = IFeatures.exportCalendar(fileToSave.getAbsolutePath());
+        JOptionPane.showMessageDialog(parent, message, "Export Calendar", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(parent, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }

@@ -25,10 +25,6 @@ public class ImportCommandHandler implements ICommandHandler{
       fileNameBuilder.append(tokens[i]).append(" ");
     }
     String fileName = fileNameBuilder.toString().trim();
-    try {
       return calendarManager.importCalendar(fileName);
-    } catch (Exception e) {
-      return "Error during import: " + e.getMessage();
-    }
   }
 }

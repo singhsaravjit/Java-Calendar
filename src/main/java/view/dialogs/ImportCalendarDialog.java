@@ -1,7 +1,8 @@
 package view.dialogs;
 
 
-import controller.Features;
+import controller.IFeatures;
+
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -15,23 +16,21 @@ import javax.swing.JOptionPane;
 public class ImportCalendarDialog {
 
   /**
-   * This method is used to displays a file chooser dialog that lets the user select a CSV file to import.
-   * When a file is chosen, it calls the importCalendar method to import the calendar.
-   * If the import is successful, it shows an information message; if there is an error,
-   * it shows an error message.
-   * @param parent represents the parent frame of the dialog.
-   * @param features represents the features instance that contains the importCalendar method.
+   * Shows a file chooser dialog for importing a calendar.
+   * Calls the IFeatures.importCalendar method with the chosen file path.
+   *
+   * @param parent  the parent frame
+   * @param IFeatures  the IFeatures instance (controller callback)
    */
-  public static void showDialog(JFrame parent, Features features) {
+  public static void showDialog(JFrame parent, IFeatures IFeatures) {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setDialogTitle("Import Calendar from CSV");
     int res = fileChooser.showOpenDialog(parent);
     if (res == JFileChooser.APPROVE_OPTION) {
       File fileToImport = fileChooser.getSelectedFile();
       try {
-        String message = features.importCalendar(fileToImport.getAbsolutePath());
-        JOptionPane.showMessageDialog(parent, message, "Import Calendar",
-            JOptionPane.INFORMATION_MESSAGE);
+        String message = IFeatures.importCalendar(fileToImport.getAbsolutePath());
+        JOptionPane.showMessageDialog(parent, message, "Import Calendar", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(parent, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }

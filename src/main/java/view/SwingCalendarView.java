@@ -1,6 +1,6 @@
 package view;
 
-import controller.Features;
+import controller.IFeatures;
 import dto.CalendarDTO;
 import dto.CreateEventDTO;
 import dto.EditCalendarDTO;
@@ -29,7 +29,7 @@ import view.dialogs.ImportCalendarDialog;
  */
 public class SwingCalendarView implements ICalendarView {
 
-  private final Features features;
+  private final IFeatures features;
   private JFrame frame;
   private JPanel calendarPanel;
   private JLabel monthLabel;
@@ -42,10 +42,10 @@ public class SwingCalendarView implements ICalendarView {
 
   /**
    * This constructor is used to initialize a calendar view.
-   * @param features instance that provides methods for calendar operations.
+   * @param IFeatures instance that provides methods for calendar operations.
    */
-  public SwingCalendarView(Features features) {
-    this.features = features;
+  public SwingCalendarView(IFeatures IFeatures) {
+    this.features = IFeatures;
     this.currentYearMonth = YearMonth.now();
     initDefaultCalendar();
     initialize();
@@ -84,6 +84,7 @@ public class SwingCalendarView implements ICalendarView {
     nextButton.setFocusPainted(false);
     nextButton.setContentAreaFilled(false);
     nextButton.setBorderPainted(false);
+
     prevButton.setMargin(new Insets(0, 200, 0, 0));
     nextButton.setMargin(new Insets(0, 0, 0, 0));
     prevButton.addActionListener(e -> {
@@ -310,6 +311,8 @@ public class SwingCalendarView implements ICalendarView {
     if (result != null) {
       try {
         features.createCalendar(result.calendarName, result.timezone);
+        // Add the new calendar to the dropdown if it's not already there.
+        features.createCalendar(result.calendarName, result.timezone);
         DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>) calendarDropdown.getModel();
         if (model.getIndexOf(result.calendarName) == -1) {
           calendarModel.addElement(result.calendarName);
@@ -333,23 +336,28 @@ public class SwingCalendarView implements ICalendarView {
         features.editCalendar(result.calendarName, result.property, result.newValue);
         if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(
             activeCalendarName)) {
-          activeCalendarName = result.newValue;
-          activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
-          int index = calendarModel.getIndexOf(result.calendarName);
-          if (index != -1) {
-            calendarModel.removeElementAt(index);
-            calendarModel.insertElementAt(result.newValue, index);
-            calendarDropdown.setSelectedItem(result.newValue);
+          features.editCalendar(result.calendarName, result.property, result.newValue);
+          // If editing the calendar name of the active calendar, update activeCalendarName and dropdown.
+          if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(
+              activeCalendarName)) {
+            activeCalendarName = result.newValue;
+            activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
+            int index = calendarModel.getIndexOf(result.calendarName);
+            if (index != -1) {
+              calendarModel.removeElementAt(index);
+              calendarModel.insertElementAt(result.newValue, index);
+              calendarDropdown.setSelectedItem(result.newValue);
+            }
           }
+          refreshCalendarPanel();
+          JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar",
+              JOptionPane.INFORMATION_MESSAGE);
         }
-        refreshCalendarPanel();
-        JOptionPane.showMessageDialog(frame, "Calendar Updated successfully.", "Edit Calendar",
-            JOptionPane.INFORMATION_MESSAGE);
-      } catch (Exception ex) {
-        JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+      } catch(Exception ex){
+          JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        }
       }
     }
-  }
 
   /**
    * This method is used to open the Edit Single Event dialog for a given date.
@@ -360,10 +368,14 @@ public class SwingCalendarView implements ICalendarView {
     EditSingleEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editSingleEvent(result.property, result.eventName,
-            result.startValue, result.endValue, result.newValue);
-        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event",
-            JOptionPane.INFORMATION_MESSAGE);
+        String resultMsg = features.editSingleEvent(
+            result.property,
+            result.eventName,
+            result.startValue,
+            result.endValue,
+            result.newValue
+        );
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -379,10 +391,13 @@ public class SwingCalendarView implements ICalendarView {
     EditMultipleEventsDialog.EditMultipleEventsResult result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editMultipleEvents(result.property, result.eventName,
-            result.fromValue, result.newValue);
-        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events",
-            JOptionPane.INFORMATION_MESSAGE);
+        String resultMsg = features.editMultipleEvents(
+            result.property,
+            result.eventName,
+            result.fromValue,
+            result.newValue
+        );
+        JOptionPane.showMessageDialog(frame, resultMsg, "Edit Multiple Events", JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {
         JOptionPane.showMessageDialog(frame, ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
       }
@@ -409,6 +424,7 @@ public class SwingCalendarView implements ICalendarView {
       refreshCalendarPanel();
     });
     fileMenu.add(importItem);
+
     fileMenu.addSeparator();
     JMenuItem exitItem = new JMenuItem("Exit");
     exitItem.addActionListener(e -> System.exit(0));

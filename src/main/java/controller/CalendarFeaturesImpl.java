@@ -4,21 +4,30 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
-import model.CalendarWithTimeZone;
 import model.ICalendar;
 import model.ICalendarManager;
 import model.IEvent;
 import model.SingleEvent;
 import util.Constants;
 
-import static controller.CommandParsingUtils.FORMAT;
 
-public class CalendarFeaturesImpl implements Features {
+/**
+ * This class implements the IFeatures interface.
+ * It provides the main functions for managing calendars and events,
+ * such as creating calendars, switching calendars, and creating or editing events.
+ * All date and time strings are expected in the format.
+ */
+public class CalendarFeaturesImpl implements IFeatures {
 
   private final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm");
 
   private final ICalendarManager calendarManager;
 
+  /**
+   * Constructor that sets up the calendar manager.
+   *
+   * @param calendarManager the calendar manager to use for operations
+   */
   public CalendarFeaturesImpl(ICalendarManager calendarManager) {
     this.calendarManager = calendarManager;
   }
@@ -65,7 +74,7 @@ public class CalendarFeaturesImpl implements Features {
           throw new IllegalArgumentException("Incomplete recurring options for until date.");
         }
         String untilDateTime = tokens[3];
-        LocalDateTime untilTime=LocalDateTime.parse(untilDateTime, FORMAT);
+        LocalDateTime untilTime = LocalDateTime.parse(untilDateTime, FORMAT);
         result = active.addRecurringEvent(subject, start, end, days, 0, untilTime, description, location, isPrivate);
         return result ? Constants.EVENT_SUCCESSFUL : Constants.NO_ACTIVE_CALENDAR;
       } else {
@@ -108,7 +117,7 @@ public class CalendarFeaturesImpl implements Features {
     // Create an ExportCommandHandler instance with your calendarManager.
     ExportCommandHandler exportHandler = new ExportCommandHandler(calendarManager);
     // Build a tokens array matching the expected format by ExportCommandHandler.
-    String[] tokens = new String[] { "export", "cal", filePath };
+    String[] tokens = new String[]{"export", "cal", filePath};
     // Call the handler and return its result.
     return exportHandler.handleCommand(tokens);
   }
@@ -118,13 +127,12 @@ public class CalendarFeaturesImpl implements Features {
     // Create an ImportCommandHandler instance with your calendarManager.
     ImportCommandHandler importHandler = new ImportCommandHandler(calendarManager);
     // Build a tokens array; note: if your filename contains spaces, the handler will concatenate them.
-    String[] tokens = new String[] { "import", "cal", filePath };
+    String[] tokens = new String[]{"import", "cal", filePath};
     return importHandler.handleCommand(tokens);
   }
 
   @Override
-  public ZoneId getActiveCalendarTimezone()
-  {
+  public ZoneId getActiveCalendarTimezone() {
     return calendarManager.getActiveCalendarTimezone();
   }
 
