@@ -25,7 +25,7 @@ import util.Constants;
 public abstract class AbstractCalendar implements ICalendar {
 
   final List<IEvent> events;
-  final Map<String, RecurringEvent> recurringParents;
+  final Map<String, IEvent> recurringParents;
   final DateTimeFormatter format = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm")
       .withResolverStyle(ResolverStyle.STRICT);
   final DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -342,18 +342,19 @@ public abstract class AbstractCalendar implements ICalendar {
    *                                  event fails
    */
   void updateRecurringEventWeekDays(IEvent event, String newValue) {
-    RecurringEvent re = getParentRecurringEvent(event);
-    if (re != null) {
+    IEvent re = getParentRecurringEvent(event);
+    RecurringEvent r= (RecurringEvent) re;
+    if (r != null) {
       String err = validateWeekDays(newValue);
       if (err != null) {
         throw new IllegalArgumentException(err);
       }
-      re.setSubject(event.getSubject());
-      re.setDescription(event.getDescription());
-      re.setLocation(event.getLocation());
-      re.setPrivate(event.getPrivate());
-      re.setRecurrenceDaysStr(newValue);
-      updateRecurringEvent(re);
+      r.setSubject(event.getSubject());
+      r.setDescription(event.getDescription());
+      r.setLocation(event.getLocation());
+      r.setPrivate(event.getPrivate());
+      r.setRecurrenceDaysStr(newValue);
+      updateRecurringEvent(r);
     }
   }
 
@@ -371,9 +372,10 @@ public abstract class AbstractCalendar implements ICalendar {
    *                                  invalid, or if updating the recurring event fails
    */
   void updateRecurringEventOccurrences(IEvent event, String newValue) {
-    RecurringEvent re = getParentRecurringEvent(event);
-    if (re != null) {
-      if (re.getOccurrences() == -1) {
+    IEvent re = getParentRecurringEvent(event);
+    RecurringEvent r= (RecurringEvent) re;
+    if (r != null) {
+      if (r.getOccurrences() == -1) {
         throw new IllegalArgumentException("Event has no occurrences");
       }
       int newOccurrences;
@@ -381,12 +383,12 @@ public abstract class AbstractCalendar implements ICalendar {
       if (newOccurrences < 0 || newOccurrences == 0) {
         throw new IllegalArgumentException("Occurrences should be positive number");
       }
-      re.setSubject(event.getSubject());
-      re.setDescription(event.getDescription());
-      re.setLocation(event.getLocation());
-      re.setPrivate(event.getPrivate());
-      re.setOccurrences(newOccurrences);
-      updateRecurringEvent(re);
+      r.setSubject(event.getSubject());
+      r.setDescription(event.getDescription());
+      r.setLocation(event.getLocation());
+      r.setPrivate(event.getPrivate());
+      r.setOccurrences(newOccurrences);
+      updateRecurringEvent(r);
     }
   }
 
@@ -403,9 +405,10 @@ public abstract class AbstractCalendar implements ICalendar {
    *                                  string is invalid, or updating the recurring event fails
    */
   void updateRecurringEventUntil(IEvent event, String newValue) {
-    RecurringEvent re = getParentRecurringEvent(event);
-    if (re != null) {
-      if (re.getRecurrenceUntil() == null) {
+    IEvent re = getParentRecurringEvent(event);
+    RecurringEvent r= (RecurringEvent) re;
+    if (r != null) {
+      if (r.getRecurrenceUntil() == null) {
         throw new IllegalArgumentException("Event has no recurrence until");
       }
       LocalDateTime newUntil;
@@ -414,12 +417,12 @@ public abstract class AbstractCalendar implements ICalendar {
       } catch (Exception ex) {
         throw new IllegalArgumentException("Invalid date/time format for 'until'");
       }
-      re.setSubject(event.getSubject());
-      re.setDescription(event.getDescription());
-      re.setLocation(event.getLocation());
-      re.setPrivate(event.getPrivate());
-      re.setRecurrenceUntil(newUntil);
-      updateRecurringEvent(re);
+      r.setSubject(event.getSubject());
+      r.setDescription(event.getDescription());
+      r.setLocation(event.getLocation());
+      r.setPrivate(event.getPrivate());
+      r.setRecurrenceUntil(newUntil);
+      updateRecurringEvent(r);
     }
   }
 
@@ -448,7 +451,7 @@ public abstract class AbstractCalendar implements ICalendar {
    * @param e the event occurrence for which to find the parent recurring event
    * @return the parent RecurringEvent if found or null otherwise
    */
-  private RecurringEvent getParentRecurringEvent(IEvent e) {
+  private IEvent getParentRecurringEvent(IEvent e) {
     String rid = ((SingleEvent) e).getRecurringEventId();
     if (rid == null) {
       return null;
@@ -462,7 +465,7 @@ public abstract class AbstractCalendar implements ICalendar {
    * @param id the unique identifier of the recurring event
    * @return the RecurringEvent corresponding to the given ID, or null if not found
    */
-  private RecurringEvent getRecurringEventById(String id) {
+  private IEvent getRecurringEventById(String id) {
     return recurringParents.get(id);
   }
 
