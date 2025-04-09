@@ -4,7 +4,6 @@ import static controller.CommandParsingUtils.DATE_FORMAT;
 import static controller.CommandParsingUtils.FORMAT;
 import static controller.CommandParsingUtils.extractValue;
 import static controller.CommandParsingUtils.initializeParameters;
-
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
 import java.time.LocalDate;
@@ -216,7 +215,6 @@ public class CreateCommandHandler implements ICommandHandler {
     return position;
   }
 
-
   /**
    * Validates and extracts parameters for an all-day event.
    *
@@ -247,7 +245,6 @@ public class CreateCommandHandler implements ICommandHandler {
     }
     return position;
   }
-
 
   /**
    * Validates and extracts parameters for recurring events.

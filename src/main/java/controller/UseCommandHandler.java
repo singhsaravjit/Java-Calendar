@@ -1,7 +1,6 @@
 package controller;
 
 import static controller.CommandParsingUtils.extractValue;
-
 import model.ICalendarManager;
 import util.Constants;
 

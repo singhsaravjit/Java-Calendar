@@ -61,6 +61,7 @@ public class CreateCalendarDialog extends JDialog {
 
   /**
    * This helper method is used to create a control panel with the required dimensions.
+   *
    * @return the created JPanel.
    */
   private JPanel createContentPanel() {
@@ -69,6 +70,11 @@ public class CreateCalendarDialog extends JDialog {
     return panel;
   }
 
+  /**
+   * This helper method is used to create the input panel for the create calendar dialog.
+   *
+   * @return the created input JPanel.
+   */
   private JPanel createInputPanel() {
     JPanel inputPanel = new JPanel(new GridLayout(0, 2, 10, 10));
     calendarNameField = new JTextField();
@@ -83,6 +89,11 @@ public class CreateCalendarDialog extends JDialog {
     return inputPanel;
   }
 
+  /**
+   * This helper method is used to create the button panel for the create calendar dialog.
+   *
+   * @return the created button JPanel.
+   */
   private JPanel createButtonPanel() {
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
     JButton submitButton = new JButton("Submit");
@@ -100,6 +111,10 @@ public class CreateCalendarDialog extends JDialog {
     return buttonPanel;
   }
 
+  /**
+   * This helper method will be invoked when user clicks on submit button, this will validate if the
+   * entered inputs are correct or not.
+   */
   private void onSubmit() {
     if (validateInput()) {
       result = new CalendarDTO(calendarNameField.getText().trim(),
@@ -109,6 +124,9 @@ public class CreateCalendarDialog extends JDialog {
     }
   }
 
+  /**
+   * This helper method will be called once user clicks on 'Cancel' button.
+   */
   private void onCancel() {
     submitted = false;
     setVisible(false);

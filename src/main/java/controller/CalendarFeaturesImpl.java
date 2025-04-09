@@ -3,7 +3,6 @@ package controller;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-
 import model.ICalendar;
 import model.ICalendarManager;
 import model.IEvent;
@@ -87,7 +86,6 @@ public class CalendarFeaturesImpl implements IFeatures {
       }
     }
   }
-
 
   @Override
   public String editSingleEvent(String property, String subject, String startDateTime,

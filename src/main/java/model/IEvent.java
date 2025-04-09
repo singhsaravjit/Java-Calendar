@@ -60,10 +60,25 @@ public interface IEvent {
    */
   void setDescription(String description);
 
+  /**
+   * This method is used to get the description of the event.
+   *
+   * @return the description of an event.
+   */
   String getDescription();
 
+  /**
+   * This method is used to get the location of the event.
+   *
+   * @return the location of an event.
+   */
   String getLocation();
 
+  /**
+   * This method is used to identify if the event is private or public.
+   *
+   * @return true if the event is private else false.
+   */
   Boolean getPrivate();
 
   /**

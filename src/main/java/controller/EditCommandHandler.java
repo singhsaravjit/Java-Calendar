@@ -2,7 +2,6 @@ package controller;
 
 import static controller.CommandParsingUtils.extractValue;
 import static controller.CommandParsingUtils.initializeParameters;
-
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
 import model.ICalendar;
@@ -140,7 +139,6 @@ public class EditCommandHandler implements ICommandHandler {
     }
     return executeEditOperation(params);
   }
-
 
   /**
    * Parses tokens for the edit command and extracts relevant parameters.

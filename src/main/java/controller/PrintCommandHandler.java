@@ -1,7 +1,6 @@
 package controller;
 
 import static controller.CommandParsingUtils.initializeParameters;
-
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
 import model.ICalendar;

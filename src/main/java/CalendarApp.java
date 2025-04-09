@@ -74,7 +74,8 @@ public class CalendarApp {
           System.exit(1);
       }
     } else {
-      System.out.println("Invalid argument. Use --mode headless <file> or --mode interactive or leave it empty for GUI");
+      System.out.println("Invalid argument. Use --mode headless <file> or --mode interactive "
+          + "or leave it empty for GUI");
       System.exit(1);
     }
   }

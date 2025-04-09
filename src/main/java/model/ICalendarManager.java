@@ -80,6 +80,10 @@ public interface ICalendarManager {
    */
   ICalendar getActiveCalendar();
 
+  /**
+   * This method is used to get the timezone of the active calendar.
+   * @return the timezone of the active calendar.
+   */
   ZoneId getActiveCalendarTimezone();
 
 }
