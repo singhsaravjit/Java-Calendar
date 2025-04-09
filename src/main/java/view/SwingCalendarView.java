@@ -444,7 +444,6 @@ public class SwingCalendarView implements ICalendarView {
     if (result != null) {
       try {
         features.createCalendar(result.calendarName, result.timezone);
-        features.createCalendar(result.calendarName, result.timezone);
         DefaultComboBoxModel<String> model = (DefaultComboBoxModel<String>)
             calendarDropdown.getModel();
         if (model.getIndexOf(result.calendarName) == -1) {
@@ -469,7 +468,6 @@ public class SwingCalendarView implements ICalendarView {
         features.editCalendar(result.calendarName, result.property, result.newValue);
         if (result.property.equals("name") && result.calendarName.equalsIgnoreCase(
             activeCalendarName)) {
-          features.editCalendar(result.calendarName, result.property, result.newValue);
           activeCalendarName = result.newValue;
           activeCalendarLabel.setText("Active Calendar: " + activeCalendarName);
           int index = calendarModel.getIndexOf(result.calendarName);
@@ -499,13 +497,8 @@ public class SwingCalendarView implements ICalendarView {
     EditSingleEventDTO result = dialog.showDialog();
     if (result != null) {
       try {
-        String resultMsg = features.editSingleEvent(
-            result.property,
-            result.eventName,
-            result.startValue,
-            result.endValue,
-            result.newValue
-        );
+        String resultMsg = features.editSingleEvent(result.property, result.eventName,
+            result.startValue, result.endValue, result.newValue);
         JOptionPane.showMessageDialog(frame, resultMsg, "Edit Event",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {

@@ -8,7 +8,6 @@ import java.awt.Font;
 import java.awt.Frame;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.time.ZoneId;
 import java.util.TreeSet;
 import javax.swing.JButton;
@@ -54,9 +53,23 @@ public class CreateCalendarDialog extends JDialog {
    * buttons.
    */
   private void initComponents() {
-    JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
-    contentPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
+    JPanel contentPanel = createContentPanel();
     setContentPane(contentPanel);
+    contentPanel.add(createInputPanel(), BorderLayout.CENTER);
+    contentPanel.add(createButtonPanel(), BorderLayout.SOUTH);
+  }
+
+  /**
+   * This helper method is used to create a control panel with the required dimensions.
+   * @return the created JPanel.
+   */
+  private JPanel createContentPanel() {
+    JPanel panel = new JPanel(new BorderLayout(10, 10));
+    panel.setBorder(new EmptyBorder(15, 15, 15, 15));
+    return panel;
+  }
+
+  private JPanel createInputPanel() {
     JPanel inputPanel = new JPanel(new GridLayout(0, 2, 10, 10));
     calendarNameField = new JTextField();
     calendarNameField.setFont(new Font("SansSerif", Font.PLAIN, 14));
@@ -67,7 +80,10 @@ public class CreateCalendarDialog extends JDialog {
     inputPanel.add(calendarNameField);
     inputPanel.add(new JLabel("Timezone:", SwingConstants.RIGHT));
     inputPanel.add(timezoneCombo);
-    contentPanel.add(inputPanel, BorderLayout.CENTER);
+    return inputPanel;
+  }
+
+  private JPanel createButtonPanel() {
     JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
     JButton submitButton = new JButton("Submit");
     JButton cancelButton = new JButton("Cancel");
@@ -79,23 +95,23 @@ public class CreateCalendarDialog extends JDialog {
     cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
-    contentPanel.add(buttonPanel, BorderLayout.SOUTH);
+    submitButton.addActionListener((ActionEvent e) -> onSubmit());
+    cancelButton.addActionListener((ActionEvent e) -> onCancel());
+    return buttonPanel;
+  }
 
-    submitButton.addActionListener(e -> {
-      if (validateInput()) {
-        result = new CalendarDTO(
-            calendarNameField.getText().trim(),
-            (String) timezoneCombo.getSelectedItem()
-        );
-        submitted = true;
-        setVisible(false);
-      }
-    });
-
-    cancelButton.addActionListener(e -> {
-      submitted = false;
+  private void onSubmit() {
+    if (validateInput()) {
+      result = new CalendarDTO(calendarNameField.getText().trim(),
+          (String) timezoneCombo.getSelectedItem());
+      submitted = true;
       setVisible(false);
-    });
+    }
+  }
+
+  private void onCancel() {
+    submitted = false;
+    setVisible(false);
   }
 
   /**
