@@ -1,14 +1,20 @@
 package controller;
 
+
+import importer.CSVImporter;
+import importer.IImporter;
+import model.ICalendar;
 import model.ICalendarManager;
 import util.Constants;
 
 public class ImportCommandHandler implements ICommandHandler{
 
   private final ICalendarManager calendarManager;
+  private final IImporter importer;
 
   public ImportCommandHandler(ICalendarManager calendarManager) {
     this.calendarManager = calendarManager;
+    this.importer = new CSVImporter();
   }
 
   @Override
@@ -25,6 +31,10 @@ public class ImportCommandHandler implements ICommandHandler{
       fileNameBuilder.append(tokens[i]).append(" ");
     }
     String fileName = fileNameBuilder.toString().trim();
-      return calendarManager.importCalendar(fileName);
+    ICalendar activeCalendar = calendarManager.getActiveCalendar();
+    if (activeCalendar == null) {
+      return Constants.NO_ACTIVE_CALENDAR;
+    }
+    return importer.importCalendar(activeCalendar, fileName);
   }
 }

@@ -132,11 +132,6 @@ public class CalendarControllerMockTest {
     }
 
     @Override
-    public String importCalendar(String fileName) {
-      return "";
-    }
-
-    @Override
     public ZoneId getActiveCalendarTimezone() {
       return null;
     }
