@@ -1,8 +1,6 @@
 package view.dialogs;
 
 import dto.EditCalendarDTO;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.time.ZoneId;
 import java.util.TreeSet;
 import javax.swing.JComboBox;

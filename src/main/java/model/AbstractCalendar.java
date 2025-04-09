@@ -343,7 +343,7 @@ public abstract class AbstractCalendar implements ICalendar {
    */
   void updateRecurringEventWeekDays(IEvent event, String newValue) {
     IEvent re = getParentRecurringEvent(event);
-    RecurringEvent r= (RecurringEvent) re;
+    RecurringEvent r = (RecurringEvent) re;
     if (r != null) {
       String err = validateWeekDays(newValue);
       if (err != null) {
@@ -373,7 +373,7 @@ public abstract class AbstractCalendar implements ICalendar {
    */
   void updateRecurringEventOccurrences(IEvent event, String newValue) {
     IEvent re = getParentRecurringEvent(event);
-    RecurringEvent r= (RecurringEvent) re;
+    RecurringEvent r = (RecurringEvent) re;
     if (r != null) {
       if (r.getOccurrences() == -1) {
         throw new IllegalArgumentException("Event has no occurrences");
@@ -406,7 +406,7 @@ public abstract class AbstractCalendar implements ICalendar {
    */
   void updateRecurringEventUntil(IEvent event, String newValue) {
     IEvent re = getParentRecurringEvent(event);
-    RecurringEvent r= (RecurringEvent) re;
+    RecurringEvent r = (RecurringEvent) re;
     if (r != null) {
       if (r.getRecurrenceUntil() == null) {
         throw new IllegalArgumentException("Event has no recurrence until");
