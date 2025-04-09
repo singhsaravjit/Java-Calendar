@@ -110,11 +110,11 @@ This Calendar Application is an interactive tool for managing both single and re
 
 The application supports three different modes when run from the JAR file:
 
-1. **Headless Mode:**  
+1. **Headless Mode:**
    java -jar Assignment6.jar --mode headless path-of-script-file
-2. **Interactive Mode:**
+3. **Interactive Mode:**
    java -jar Assignment6.jar --mode interactive
-3. **GUI Mode:**
+4. **GUI Mode:**
    java -jar Assignment6.jar
 
 ## 5. Features: What Works & Known Limitations
