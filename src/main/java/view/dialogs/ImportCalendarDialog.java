@@ -8,6 +8,11 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 
+/**
+ * This class is used to create a dialog to import a calendar from a CSV file.
+ * It opens a file chooser so the user can pick the CSV file to import.
+ * Then it calls the importCalendar method from the Features interface.
+ */
 public class ImportCalendarDialog {
 
   /**

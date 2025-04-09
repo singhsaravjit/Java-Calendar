@@ -1,6 +1,5 @@
 package view.dialogs;
 
-
 import dto.EditSingleEventDTO;
 import java.awt.*;
 import java.awt.event.*;
@@ -9,28 +8,27 @@ import java.util.Date;
 import javax.swing.*;
 
 /**
- * A modal dialog to edit a single event.
+ * This class is used to create a dialog that helps the user edit one event.
+ * It shows fields for the event name, start time, end time, and an option to change a property.
+ * When the user clicks Submit, it returns an EditSingleEventDTO with the changes.
  */
 public class EditSingleEventDialog extends JDialog {
 
   private boolean submitted = false;
   private EditSingleEventDTO result;
-  private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
-
-  // UI Components
+  private final SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
   private JTextField eventNameField;
   private JSpinner startSpinner;
   private JSpinner endSpinner;
   private JComboBox<String> propertyCombo;
   private JPanel newValuePanel;
-  private JTextField textField; // for non-date properties
-  private JSpinner dateSpinner; // for date properties ("from" or "to")
+  private JTextField textField;
+  private JSpinner dateSpinner;
 
   /**
-   * Creates the dialog.
-   *
-   * @param parent the parent frame
-   * @param date the date for which the event is being edited
+   * This constructor is used to creates the Edit Single Event dialog.
+   * @param parent represents the parent frame of this dialog.
+   * @param date represents the date for which the event is being edited.
    */
   public EditSingleEventDialog(Frame parent, java.time.LocalDate date) {
     super(parent, "Edit Single Event", true);
@@ -39,51 +37,64 @@ public class EditSingleEventDialog extends JDialog {
     setLocationRelativeTo(parent);
   }
 
+  /**
+   * This method is used to initializes the dialog components. It sets up the layout, adds the
+   * necessary things like the text fields, spinners, and buttons, and sets up their layout.
+   * @param date represents the date used to set default values for the spinners.
+   */
   private void initComponents(java.time.LocalDate date) {
-    setLayout(new BorderLayout(10, 10));
-    JPanel panel = new JPanel(new GridLayout(0, 2, 5, 5));
-
-    // Event Name
+    JPanel contentPanel = new JPanel(new BorderLayout(10, 10));
+    contentPanel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+    setContentPane(contentPanel);
+    JPanel panel = new JPanel(new GridLayout(0, 2, 10, 10));
+    panel.setBackground(Color.WHITE);
     eventNameField = new JTextField();
-    panel.add(new JLabel("Event Name:"));
+    eventNameField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    JLabel eventNameLabel = new JLabel("Event Name:", SwingConstants.RIGHT);
+    eventNameLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(eventNameLabel);
     panel.add(eventNameField);
-
-    // Start DateTime Spinner
     startSpinner = new JSpinner(new SpinnerDateModel());
+    startSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     JSpinner.DateEditor startEditor = new JSpinner.DateEditor(startSpinner, "yyyy-MM-dd'T'HH:mm");
     startSpinner.setEditor(startEditor);
     startSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(9, 0)));
-    panel.add(new JLabel("Start DateTime:"));
+    JLabel startLabel = new JLabel("Start DateTime:", SwingConstants.RIGHT);
+    startLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(startLabel);
     panel.add(startSpinner);
-
-    // End DateTime Spinner
     endSpinner = new JSpinner(new SpinnerDateModel());
+    endSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
     JSpinner.DateEditor endEditor = new JSpinner.DateEditor(endSpinner, "yyyy-MM-dd'T'HH:mm");
     endSpinner.setEditor(endEditor);
     endSpinner.setValue(java.sql.Timestamp.valueOf(date.atTime(10, 0)));
-    panel.add(new JLabel("End DateTime:"));
+    JLabel endLabel = new JLabel("End DateTime:", SwingConstants.RIGHT);
+    endLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(endLabel);
     panel.add(endSpinner);
-
-    // Property to Edit
     String[] properties = {"name", "description", "location", "from", "to"};
     propertyCombo = new JComboBox<>(properties);
-    panel.add(new JLabel("Property to Edit:"));
+    propertyCombo.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    JLabel propertyLabel = new JLabel("Property to Edit:", SwingConstants.RIGHT);
+    propertyLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(propertyLabel);
     panel.add(propertyCombo);
-
-    // New Value panel with CardLayout (text field or date spinner)
     newValuePanel = new JPanel(new CardLayout());
+    newValuePanel.setBackground(Color.WHITE);
     textField = new JTextField();
+    textField.setFont(new Font("SansSerif", Font.PLAIN, 14));
     dateSpinner = new JSpinner(new SpinnerDateModel());
-    JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
-    dateSpinner.setEditor(dateEditor);
+    dateSpinner.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    JSpinner.DateEditor dateEd = new JSpinner.DateEditor(dateSpinner, "yyyy-MM-dd'T'HH:mm");
+    dateSpinner.setEditor(dateEd);
     dateSpinner.setValue(new Date());
     newValuePanel.add(textField, "text");
     newValuePanel.add(dateSpinner, "date");
     ((CardLayout) newValuePanel.getLayout()).show(newValuePanel, "text");
-    panel.add(new JLabel("New Value:"));
+    JLabel newValueLabel = new JLabel("New Value:", SwingConstants.RIGHT);
+    newValueLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
+    panel.add(newValueLabel);
     panel.add(newValuePanel);
-
-    // Switch card based on selected property.
     propertyCombo.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -97,21 +108,24 @@ public class EditSingleEventDialog extends JDialog {
       }
     });
 
-    add(panel, BorderLayout.CENTER);
+    contentPanel.add(panel, BorderLayout.CENTER);
 
-    // Buttons Panel.
-    JPanel buttonPanel = new JPanel(new FlowLayout());
+    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+    buttonPanel.setBackground(Color.WHITE);
     JButton submitButton = new JButton("Submit");
     JButton cancelButton = new JButton("Cancel");
+    submitButton.setBackground(new Color(0, 153, 76));
+    submitButton.setForeground(Color.WHITE);
+    submitButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+    cancelButton.setBackground(new Color(204, 0, 0));
+    cancelButton.setForeground(Color.WHITE);
+    cancelButton.setFont(new Font("SansSerif", Font.BOLD, 14));
     buttonPanel.add(submitButton);
     buttonPanel.add(cancelButton);
-    add(buttonPanel, BorderLayout.SOUTH);
-
-    // Submit button action.
+    contentPanel.add(buttonPanel, BorderLayout.SOUTH);
     submitButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
-        // Validate that the event name is not empty.
         if (eventNameField.getText().trim().isEmpty()) {
           JOptionPane.showMessageDialog(EditSingleEventDialog.this,
               "Event Name is required.", "Validation Error", JOptionPane.ERROR_MESSAGE);
@@ -125,23 +139,18 @@ public class EditSingleEventDialog extends JDialog {
           newValue = textField.getText().trim();
           if (prop.equalsIgnoreCase("name") && newValue.isEmpty()) {
             JOptionPane.showMessageDialog(EditSingleEventDialog.this,
-                "New value for 'name' cannot be empty.", "Validation Error", JOptionPane.ERROR_MESSAGE);
+                "New value for 'name' cannot be empty.", "Validation Error",
+                JOptionPane.ERROR_MESSAGE);
             return;
           }
         }
-        result = new EditSingleEventDTO(
-            eventNameField.getText().trim(),
-            sdf.format(startSpinner.getValue()),
-            sdf.format(endSpinner.getValue()),
-            prop,
-            newValue
-        );
+        result = new EditSingleEventDTO(eventNameField.getText().trim(),
+            sdf.format(startSpinner.getValue()), sdf.format(endSpinner.getValue()), prop, newValue);
         submitted = true;
         setVisible(false);
       }
     });
 
-    // Cancel button action.
     cancelButton.addActionListener(new ActionListener() {
       @Override
       public void actionPerformed(ActionEvent e) {
@@ -152,7 +161,9 @@ public class EditSingleEventDialog extends JDialog {
   }
 
   /**
-   * Displays the dialog and returns the result if submitted, or null if cancelled.
+   * This method is used to shows the dialog and returns an EditSingleEventDTO  if the user submits,
+   * or null if the dialog is cancelled.
+   * @return an EditSingleEventDTO  with the details of the edit, or null if cancelled.
    */
   public EditSingleEventDTO showDialog() {
     setVisible(true);
