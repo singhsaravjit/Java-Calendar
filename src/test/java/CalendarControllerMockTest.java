@@ -1,17 +1,13 @@
 import static org.junit.Assert.assertTrue;
 
-import controller.CalendarController;
-import controller.IController;
-
+import controller.CalendarCommandController;
+import controller.ICalendarController;
 import java.io.StringReader;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-
 import model.ICalendar;
 import model.ICalendarManager;
-
 import org.junit.Test;
-
 import view.ICalendarView;
 import view.InteractiveCalendarView;
 
@@ -25,7 +21,7 @@ public class CalendarControllerMockTest {
     String inputCommands = "create calendar --name MyCal --timezone Asia/Kolkata\n" + "exit\n";
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IController controller = new CalendarController(mockManager);
+    ICalendarController controller = new CalendarCommandController(mockManager);
     StringReader in = new StringReader(inputCommands);
     StringBuilder out = new StringBuilder();
     ICalendarView view = new InteractiveCalendarView(controller, in, out);
@@ -39,7 +35,7 @@ public class CalendarControllerMockTest {
     String inputCommands = "use calendar --name TestCal\n" + "exit\n";
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IController controller = new CalendarController(mockManager);
+    ICalendarController controller = new CalendarCommandController(mockManager);
     StringReader in = new StringReader(inputCommands);
     StringBuilder out = new StringBuilder();
     ICalendarView view = new InteractiveCalendarView(controller, in, out);
@@ -55,7 +51,7 @@ public class CalendarControllerMockTest {
         + "exit\n";
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IController controller = new CalendarController(mockManager);
+    ICalendarController controller = new CalendarCommandController(mockManager);
     StringReader in = new StringReader(inputCommands);
     StringBuilder out = new StringBuilder();
     ICalendarView view = new InteractiveCalendarView(controller, in, out);
@@ -70,7 +66,7 @@ public class CalendarControllerMockTest {
     String inputCommands = "edit calendar --name OldCal --property name NewCal\n" + "exit\n";
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IController controller = new CalendarController(mockManager);
+    ICalendarController controller = new CalendarCommandController(mockManager);
     StringReader in = new StringReader(inputCommands);
     StringBuilder out = new StringBuilder();
     ICalendarView view = new InteractiveCalendarView(controller, in, out);
@@ -84,7 +80,7 @@ public class CalendarControllerMockTest {
     String inputCommands = "\nexit\n";
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IController controller = new CalendarController(mockManager);
+    ICalendarController controller = new CalendarCommandController(mockManager);
     StringReader in = new StringReader(inputCommands);
     StringBuilder out = new StringBuilder();
     ICalendarView view = new InteractiveCalendarView(controller, in, out);
@@ -101,8 +97,8 @@ public class CalendarControllerMockTest {
     private final StringBuilder log;
 
     /**
-     * This constructor is used to initialize the String Builder object to log the messages
-     * after executing the commands.
+     * This constructor is used to initialize the String Builder object to log the messages after
+     * executing the commands.
      *
      * @param log the message that will be logged after executing the command.
      */
@@ -138,7 +134,7 @@ public class CalendarControllerMockTest {
 
     @Override
     public void copyEvent(String eventName, LocalDateTime eventStart, String targetCal,
-                          LocalDateTime targetStart) {
+        LocalDateTime targetStart) {
       log.append(String.format("copyEvent(%s, %s, %s, %s)\n", eventName, eventStart,
           targetCal, targetStart));
     }
@@ -150,7 +146,7 @@ public class CalendarControllerMockTest {
 
     @Override
     public void copyEventsBetween(String startDate, String endDate, String targetCal,
-                                  String targetStartDate) {
+        String targetStartDate) {
       log.append(String.format("copyEventsBetween(%s, %s, %s, %s)\n", startDate, endDate,
           targetCal, targetStartDate));
     }

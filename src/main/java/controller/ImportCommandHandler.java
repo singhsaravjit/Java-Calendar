@@ -1,6 +1,5 @@
 package controller;
 
-
 import importer.CSVImporter;
 import importer.IImporter;
 import model.ICalendar;

@@ -1,23 +1,30 @@
 import static org.junit.Assert.assertEquals;
 
-import controller.IFeatures;
+import controller.ICalendarController;
 import java.awt.event.ActionListener;
+import java.time.LocalDateTime;
 import javax.swing.JButton;
 import org.junit.Test;
 import util.Constants;
 
 /**
- * A comprehensive integration test that verifies different interactions between
- * the view and controller.This test uses a mock view (MockView) and a mock controller
- * (MockFeatures) to simulate UI button clicks that should trigger the correct controller methods.
+ * A comprehensive integration test that verifies different interactions between the view and
+ * controller.This test uses a mock view (MockView) and a mock controller (MockFeatures) to simulate
+ * UI button clicks that should trigger the correct controller methods.
  */
 public class CompleteIntegrationTest {
 
   /**
    * A mock implementation of IFeatures that logs method calls.
    */
-  private static class MockFeatures implements IFeatures {
+  private static class MockFeatures implements ICalendarController {
+
     StringBuilder log = new StringBuilder();
+
+    @Override
+    public String processInput(String command) {
+      return "";
+    }
 
     @Override
     public void createCalendar(String name, String timezone) {
@@ -30,9 +37,19 @@ public class CompleteIntegrationTest {
     }
 
     @Override
+    public String printEventsOn(String startDateTime) {
+      return "";
+    }
+
+    @Override
+    public String printEventsFrom(String startDateTime, String endDateTime) {
+      return "";
+    }
+
+    @Override
     public String createEvent(String subject, String startDateTime, String endDateTime,
-                              String description, String location, boolean isPrivate,
-                              String recurringOptions) {
+        String description, String location, boolean isPrivate,
+        String weekDays, int occurrencesInInt, LocalDateTime recurrenceUntil, boolean isRecurring) {
       log.append("createEvent(").append(subject).append(", ")
           .append(startDateTime).append(", ").append(endDateTime).append(")\n");
       return Constants.EVENT_SUCCESSFUL;
@@ -40,7 +57,7 @@ public class CompleteIntegrationTest {
 
     @Override
     public String editSingleEvent(String property, String subject, String startDateTime,
-                                  String endDateTime, String newValue) {
+        String endDateTime, String newValue) {
       log.append("editSingleEvent(").append(property).append(", ")
           .append(subject).append(", ").append(startDateTime)
           .append(", ").append(endDateTime).append(", ").append(newValue).append(")\n");
@@ -49,7 +66,7 @@ public class CompleteIntegrationTest {
 
     @Override
     public String editMultipleEvents(String property, String subject, String fromDateTime,
-                                     String newValue) {
+        String newValue) {
       log.append("editMultipleEvents(").append(property).append(", ")
           .append(subject).append(", ").append(fromDateTime)
           .append(", ").append(newValue).append(")\n");
@@ -85,12 +102,36 @@ public class CompleteIntegrationTest {
       log.append("getActiveCalendarTimezone()\n");
       return java.time.ZoneId.systemDefault();
     }
+
+    @Override
+    public void copyEventsOn(String sourceCalendarDate, String targetCalendarName,
+        String targetCalendarDate) {
+      log.append("copyEventsOn()\n");
+    }
+
+    @Override
+    public void copyEvent(String eventName, LocalDateTime sourceCalendarDateTime,
+        String targetCalendarName, LocalDateTime targetCalendarDateTime) {
+      log.append("copyEvent()\n");
+    }
+
+    @Override
+    public void copyEventsBetween(String sourceCalendarStartDate, String sourceCalendarEndDate,
+        String targetCalendarName, String targetCalendarDate) {
+      log.append("copyEventsBetween()\n");
+    }
+
+    @Override
+    public String isBusy(String dateTimeInString) {
+      return "";
+    }
   }
 
   /**
    * A simple mock view that encapsulates a JButton and allows setting an ActionListener.
    */
   private static class MockView {
+
     private final JButton button;
 
     /**
@@ -143,7 +184,7 @@ public class CompleteIntegrationTest {
     MockView view = new MockView();
     view.addActionListener(e -> mockFeatures.createEvent("Meeting",
         "2025-03-10T10:00", "2025-03-10T11:00",
-        "Discuss", "Room 101", false, ""));
+        "Discuss", "Room 101", false, null, 0, null, false));
     view.clickButton();
     assertEquals("createEvent(Meeting, 2025-03-10T10:00, 2025-03-10T11:00)\n",
         mockFeatures.log.toString());
@@ -157,8 +198,8 @@ public class CompleteIntegrationTest {
         "Meeting", "2025-03-10T10:00",
         "2025-03-10T11:00", "Updated Meeting"));
     view.clickButton();
-    assertEquals("editSingleEvent(name, Meeting, 2025-03-10T10:00, 2025-03-10T11:00, " +
-            "Updated Meeting)\n",
+    assertEquals("editSingleEvent(name, Meeting, 2025-03-10T10:00, 2025-03-10T11:00, "
+            + "Updated Meeting)\n",
         mockFeatures.log.toString());
   }
 

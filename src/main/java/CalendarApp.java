@@ -1,16 +1,16 @@
-import controller.CalendarFeaturesImpl;
-import controller.IFeatures;
-import controller.IController;
+import controller.CalendarFeaturesController;
+import controller.ICalendarController;
 import java.io.FileReader;
 import java.io.InputStreamReader;
 import java.io.Reader;
-import controller.CalendarController;
+import controller.CalendarCommandController;
 import model.CalendarManager;
 import model.ICalendarManager;
 import view.ICalendarView;
 import view.InteractiveCalendarView;
 import view.HeadlessCalendarView;
 import view.SwingCalendarView;
+
 import static javax.swing.SwingUtilities.invokeLater;
 
 /**
@@ -26,14 +26,12 @@ public class CalendarApp {
    */
   public static void main(String[] args) {
     ICalendarManager manager = new CalendarManager();
-    IController controller = new CalendarController(manager);
-    IFeatures features = new CalendarFeaturesImpl(manager);
+    ICalendarController controller = new CalendarCommandController(manager);
+    ICalendarController uiController = new CalendarFeaturesController(manager);
     ICalendarView calendarView;
 
     if (args.length == 0) {
-      invokeLater(() -> {
-        new SwingCalendarView(features);
-      });
+      invokeLater(() -> new SwingCalendarView(uiController));
     } else if (args[0].equalsIgnoreCase("--mode")) {
       if (args.length < 2) {
         System.out.println("Usage: --mode <headless|interactive> [<script-file>]");
@@ -56,7 +54,6 @@ public class CalendarApp {
             System.exit(1);
           }
           break;
-
         case "interactive":
           if (args.length != 2) {
             System.out.println("Usage: --mode interactive");
@@ -67,7 +64,6 @@ public class CalendarApp {
           calendarView = new InteractiveCalendarView(controller, consoleReader, System.out);
           calendarView.input();
           break;
-
         default:
           System.out.println("Invalid mode. Please use either 'headless' or 'interactive'.");
           System.out.println("Usage: --mode headless <path-of-script-file> or --mode interactive");

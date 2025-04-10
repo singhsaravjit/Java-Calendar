@@ -2,10 +2,9 @@ package controller;
 
 import static controller.CommandParsingUtils.extractValue;
 import static controller.CommandParsingUtils.initializeParameters;
+
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
-import model.ICalendar;
-import model.ICalendarManager;
 import util.Constants;
 
 /**
@@ -15,17 +14,17 @@ import util.Constants;
  */
 public class EditCommandHandler implements ICommandHandler {
 
-  private final ICalendarManager iCalendarManager;
+  private final ICalendarController controller;
 
   /**
-   * This constructor is used to initialize an EditCommandHandler that uses the given calendar
-   * manager to perform edits on calendars and events.
+   * This constructor is used to initialize an ICalendarController that uses the given calendar
+   * manager which perform edits on calendars and events.
    *
-   * @param iCalendarManager represents a manager that perform  all the edit operations on
-   *                         calendar/event.
+   * @param controller represents a controller that makes used of model object that perform  all the
+   *                   edit operations on calendar/event.
    */
-  public EditCommandHandler(ICalendarManager iCalendarManager) {
-    this.iCalendarManager = iCalendarManager;
+  public EditCommandHandler(ICalendarController controller) {
+    this.controller = controller;
   }
 
   /**
@@ -108,13 +107,12 @@ public class EditCommandHandler implements ICommandHandler {
       return Constants.MISSING_ARGUMENTS_EDIT;
     }
     try {
-      iCalendarManager.editCalendar(calendarName, property, newValue);
+      controller.editCalendar(calendarName, property, newValue);
       return Constants.UPDATE_CALENDAR_SUCCESSFUL;
     } catch (IllegalArgumentException e) {
       return e.getMessage();
     }
   }
-
 
   /**
    * Processes the 'edit' command tokens to update event properties.
@@ -315,23 +313,17 @@ public class EditCommandHandler implements ICommandHandler {
    */
   private String executeEditOperation(CommandParameters params) {
     try {
-      boolean result;
-      ICalendar activeCalendar = iCalendarManager.getActiveCalendar();
-      if (activeCalendar == null) {
-        return Constants.NO_ACTIVE_CALENDAR;
-      }
+      String result;
       if (params.targetType.equalsIgnoreCase("event")) {
-        result = activeCalendar.editSingleEvent(params.property, params.eventName,
+        result = controller.editSingleEvent(params.property, params.eventName,
             params.startTimeStr,
             params.endTimeStr, params.updatedValue);
-      } else if (params.startTimeStr != null) {
-        result = activeCalendar.editEventsFrom(params.property, params.eventName,
+      } else {
+        result = controller.editMultipleEvents(params.property, params.eventName,
             params.startTimeStr,
             params.updatedValue);
-      } else {
-        result = activeCalendar.editEvents(params.property, params.eventName, params.updatedValue);
       }
-      return result ? Constants.EVENT_EDIT_SUCCESSFUL : Constants.EVENT_EDIT_UNSUCCESSFUL;
+      return result;
     } catch (IllegalArgumentException | CalendarOperationException e) {
       return e.getMessage();
     }

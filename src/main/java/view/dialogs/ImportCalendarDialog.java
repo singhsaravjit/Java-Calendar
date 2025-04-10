@@ -1,6 +1,6 @@
 package view.dialogs;
 
-import controller.IFeatures;
+import controller.ICalendarController;
 import java.io.File;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -20,7 +20,7 @@ public class ImportCalendarDialog {
    * @param parent    the parent frame
    * @param features the IFeatures instance (controller callback)
    */
-  public static void showDialog(JFrame parent, IFeatures features) {
+  public static void showDialog(JFrame parent, ICalendarController features) {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setDialogTitle("Import Calendar from CSV");
     int res = fileChooser.showOpenDialog(parent);

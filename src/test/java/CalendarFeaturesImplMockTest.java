@@ -1,8 +1,7 @@
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
-
-import controller.CalendarFeaturesImpl;
-import controller.IFeatures;
+import controller.CalendarFeaturesController;
+import controller.ICalendarController;
 import model.ICalendar;
 import model.ICalendarManager;
 import model.IEvent;
@@ -10,10 +9,8 @@ import util.Constants;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.junit.Test;
 
 /**
@@ -22,16 +19,15 @@ import org.junit.Test;
  * editing events, exporting/importing calendars, and retrieving the active calendar timezone. The
  * tests use a mock ICalendarManager and a dummy ICalendar to log method calls.
  */
-public class CalendarFeaturesImplMockTest {
 
-  // DateTime formatter for this test.
-  private final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm");
+
+public class CalendarFeaturesImplMockTest {
 
   @Test
   public void testCreateCalendar() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     features.createCalendar("MyCal", "Asia/Kolkata");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("createCalendar(MyCal, Asia/Kolkata)"));
@@ -41,7 +37,7 @@ public class CalendarFeaturesImplMockTest {
   public void testSwitchCalendar() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     features.switchCalendar("TestCal");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("useCalendar(TestCal)"));
@@ -51,10 +47,11 @@ public class CalendarFeaturesImplMockTest {
   public void testCreateEventSingle() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String result = features.createEvent("Meeting", "2025-03-10T10:00",
         "2025-03-10T11:00",
-        "Project discussion", "Room 101", false, "");
+        "Project discussion", "Room 101", false, "",
+        0, null, false);
     String logOutput = log.toString();
     assertTrue(logOutput.contains("addEvent(Meeting, 2025-03-10T10:00, 2025-03-10T11:00)"));
     assertEquals(Constants.EVENT_SUCCESSFUL, result);
@@ -64,11 +61,12 @@ public class CalendarFeaturesImplMockTest {
   public void testCreateEventRecurringFor() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String recurringOptions = "repeats MTW for 3 times";
     String result = features.createEvent("Standup", "2025-03-11T09:00",
         "2025-03-11T09:15",
-        "Daily standup", "Office", false, recurringOptions);
+        "Daily standup", "Office", false, "MTW",
+        3, null, true);
     String logOutput = log.toString();
     assertTrue(logOutput.contains("addRecurringEvent(Standup, 2025-03-11T09:00, "
         + "2025-03-11T09:15, MTW, 3"));
@@ -79,14 +77,16 @@ public class CalendarFeaturesImplMockTest {
   public void testCreateEventRecurringUntil() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
-    String recurringOptions = "repeats F until 2025-03-20T00:00";
+    ICalendarController features = new CalendarFeaturesController(mockManager);
+    LocalDateTime date = LocalDateTime.of(2025, 3, 12, 14, 00);
     String result = features.createEvent("Workshop", "2025-03-12T14:00",
         "2025-03-12T16:00",
-        "Java Workshop", "Lab", false, recurringOptions);
+        "Java Workshop", "Lab", false, "F", 0,
+        date, true);
     String logOutput = log.toString();
-    assertTrue(logOutput.contains("addRecurringEvent(Workshop, 2025-03-12T14:00, "
-        + "2025-03-12T16:00, F, 0, 2025-03-20T00:00"));
+    assertTrue(logOutput.contains("getActiveCalendar()\n"
+        + "addRecurringEvent(Workshop, 2025-03-12T14:00, 2025-03-12T16:00, F, 0, "
+        + "2025-03-12T14:00, Java Workshop, Lab, false)\n"));
     assertEquals(Constants.EVENT_SUCCESSFUL, result);
   }
 
@@ -94,7 +94,7 @@ public class CalendarFeaturesImplMockTest {
   public void testEditSingleEvent() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String result = features.editSingleEvent("name", "Meeting",
         "2025-03-10T10:00", "2025-03-10T11:00", "Standup");
     String logOutput = log.toString();
@@ -107,7 +107,7 @@ public class CalendarFeaturesImplMockTest {
   public void testEditMultipleEvents_NoFrom() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String result = features.editMultipleEvents("description", "Meeting",
         "", "Updated description");
     String logOutput = log.toString();
@@ -119,7 +119,7 @@ public class CalendarFeaturesImplMockTest {
   public void testEditMultipleEvents_WithFrom() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String result = features.editMultipleEvents("location", "Meeting",
         "2025-03-10T10:00", "New Room");
     String logOutput = log.toString();
@@ -131,7 +131,7 @@ public class CalendarFeaturesImplMockTest {
   public void testGetEventsOn() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String events = features.getEventsOn("2025-03-10");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("printEventsOn(2025-03-10)"));
@@ -142,7 +142,7 @@ public class CalendarFeaturesImplMockTest {
   public void testEditCalendar() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     features.editCalendar("OldCal", "timezone", "America/New_York");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("editCalendar(OldCal, timezone, America/New_York)"));
@@ -152,7 +152,7 @@ public class CalendarFeaturesImplMockTest {
   public void testExportCalendar() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String result = features.exportCalendar("exportFile.csv");
     String logOutput = log.toString();
     assertTrue(logOutput.contains("getAllEvents()"));
@@ -163,7 +163,7 @@ public class CalendarFeaturesImplMockTest {
   public void testImportCalendar() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     String result = features.importCalendar("importFile.csv");
     assertEquals("Error reading file: importFile.csv (The system cannot find the file "
             + "specified)",
@@ -174,7 +174,7 @@ public class CalendarFeaturesImplMockTest {
   public void testGetActiveCalendarTimezone() {
     StringBuilder log = new StringBuilder();
     ICalendarManager mockManager = new MockCalendarManager(log);
-    IFeatures features = new CalendarFeaturesImpl(mockManager);
+    ICalendarController features = new CalendarFeaturesController(mockManager);
     ZoneId zone = features.getActiveCalendarTimezone();
     assertEquals(ZoneId.systemDefault(), zone);
   }

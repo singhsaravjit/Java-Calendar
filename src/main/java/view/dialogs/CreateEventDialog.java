@@ -11,6 +11,8 @@ import java.awt.GridLayout;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
@@ -59,8 +61,7 @@ public class CreateEventDialog extends JDialog {
   private JSpinner untilSpinner;
 
   /**
-   * This constructor is used to initialize the dialog window with the title Create New Event
-   * on.
+   * This constructor is used to initialize the dialog window with the title Create New Event on.
    *
    * @param parent the parent frame for this dialog.
    * @param date   the date for which the event is being created.
@@ -262,44 +263,44 @@ public class CreateEventDialog extends JDialog {
     String description = descriptionField.getText().trim();
     String location = locationField.getText().trim();
     boolean isPrivate = privateCheckBox.isSelected();
-    String recurringOptions = "";
-    if (recurringCheckBox.isSelected()) {
-      StringBuilder daysBuilder = new StringBuilder();
+    boolean isRecurring = recurringCheckBox.isSelected();
+    String weekDaysStr = "";
+    int occurrencesInInt = 0;
+    LocalDateTime recurrenceUntil = null;
+    if (isRecurring) {
+      StringBuilder weekDays = new StringBuilder();
       if (monCheck.isSelected()) {
-        daysBuilder.append("M");
+        weekDays.append("M");
       }
       if (tueCheck.isSelected()) {
-        daysBuilder.append("T");
+        weekDays.append("T");
       }
       if (wedCheck.isSelected()) {
-        daysBuilder.append("W");
+        weekDays.append("W");
       }
       if (thuCheck.isSelected()) {
-        daysBuilder.append("R");
+        weekDays.append("R");
       }
       if (friCheck.isSelected()) {
-        daysBuilder.append("F");
+        weekDays.append("F");
       }
       if (satCheck.isSelected()) {
-        daysBuilder.append("S");
+        weekDays.append("S");
       }
       if (sunCheck.isSelected()) {
-        daysBuilder.append("U");
+        weekDays.append("U");
       }
-      String days = daysBuilder.toString().trim();
-      if (!days.isEmpty()) {
-        recurringOptions = "repeats " + days;
-        if (forTimesRadioButton.isSelected()) {
-          int timesValue = ((Number) timesSpinner.getValue()).intValue();
-          recurringOptions += " for " + timesValue + " times";
-        } else if (untilRadioButton.isSelected()) {
-          String untilValue = sdf.format(untilSpinner.getValue());
-          recurringOptions += " until " + untilValue;
-        }
+      weekDaysStr = weekDays.toString().trim();
+
+      if (forTimesRadioButton.isSelected()) {
+        occurrencesInInt = ((Number) timesSpinner.getValue()).intValue();
+      } else if (untilRadioButton.isSelected()) {
+        Date untilDate = (Date) untilSpinner.getValue();
+        recurrenceUntil = untilDate.toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
       }
     }
     return new CreateEventDTO(eventName, startValue, endValue, description, location, isPrivate,
-        recurringOptions);
+        weekDaysStr, occurrencesInInt, recurrenceUntil, isRecurring);
   }
 
   /**

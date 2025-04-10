@@ -6,7 +6,7 @@ import java.io.PrintWriter;
 import java.io.Reader;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import controller.IController;
+import controller.ICalendarController;
 import model.CalendarManager;
 import model.ICalendarManager;
 import org.junit.After;
@@ -16,13 +16,12 @@ import org.junit.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import controller.CalendarController;
+import controller.CalendarCommandController;
 import org.junit.rules.TemporaryFolder;
 import util.Constants;
 import view.HeadlessCalendarView;
 import view.ICalendarView;
 import view.InteractiveCalendarView;
-
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -1190,8 +1189,8 @@ public class CalendarControllerTest {
     String output = testCommand("create event \"Team Meeting\" from"
             + " 2025-03-10T10:12 to "
             + "2025-03-10T11:12 repeats M for 1 times\n" +
-        "print events from 2025-03-10T10:12 to 2025-04-10T10:12\n"
-        + "create event \"Team Meeting\" from 2025-03-10T12:12 to "
+            "print events from 2025-03-10T10:12 to 2025-04-10T10:12\n"
+            + "create event \"Team Meeting\" from 2025-03-10T12:12 to "
             + "2025-03-10T13:12\n" +
             "edit events repeats \"Team Meeting\" 3 \n"
             + "print events from 2010-01-01T12:12 to 2030-12-12T12:12\nexit",
@@ -1237,7 +1236,7 @@ public class CalendarControllerTest {
             + " 2025-03-10T11:12 repeats MTW for 2 times\n"
             +
             "edit events repeats \"Team Meeting\" MTU \nexit\n"
-        + "create calendar --name test --timezone Asia/Kolkata",
+            + "create calendar --name test --timezone Asia/Kolkata",
         expected);
     assertEquals(expected, output);
     assertTrue(output.contains(expected));
@@ -3939,7 +3938,7 @@ public class CalendarControllerTest {
   public void testValidHeadless() throws FileNotFoundException {
     String expected = "Event Created Successfully";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     PrintWriter writer = new PrintWriter(outputStream);
     Reader fileReader = new FileReader("src/validCommands.txt");
@@ -3955,7 +3954,7 @@ public class CalendarControllerTest {
   public void testInValidHeadless() throws FileNotFoundException {
     String expected = "Event Created Successfully";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     PrintWriter writer = new PrintWriter(outputStream);
     Reader fileReader = new FileReader("src/invalidCommands.txt");
@@ -3971,7 +3970,7 @@ public class CalendarControllerTest {
   public void testInValidFileHeadless() throws FileNotFoundException {
     String expected = "Event Created Successfully";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
     PrintWriter writer = new PrintWriter(outputStream);
     Reader fileReader = new FileReader("abc.txt");
@@ -4102,7 +4101,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Now using calendar: testCalendar";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4120,7 +4119,7 @@ public class CalendarControllerTest {
     String setupCommands = "create calendar --name --timezone America/New_York\nexit";
     String expected = "Unexpected keyword: Not allowedamerica/new_york";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4138,7 +4137,7 @@ public class CalendarControllerTest {
     String setupCommands = "create calendar --name";
     String expected = "Error: Calendar name missing";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4156,7 +4155,7 @@ public class CalendarControllerTest {
     String setupCommands = "create calendar --name testcalendar --timezone\nexit";
     String expected = "Error: Timezone is missing";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4174,7 +4173,7 @@ public class CalendarControllerTest {
     String setupCommands = "create calendar --name testcalendar --timezone Asa/abc\nexit";
     String expected = "Invalid or unsupported timezone: Asa/abc";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4196,7 +4195,7 @@ public class CalendarControllerTest {
         "Calendar created\n" +
         "Now using calendar: testcalendar";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4216,7 +4215,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "A calendar with that name already exists.";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4235,7 +4234,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Unexpected keyword: Not allowedextra";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4255,7 +4254,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Missing keyword 'event/calendar' after create";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4274,7 +4273,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Invalid keyword after create";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4294,7 +4293,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Empty command";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4315,7 +4314,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Now using calendar: testcalendar";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(setupCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4338,7 +4337,7 @@ public class CalendarControllerTest {
         "Calendar updated successfully.\n" +
         "Now using calendar: NewCal";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4361,7 +4360,7 @@ public class CalendarControllerTest {
         "Calendar created\n" +
         "Calendar name already exists: CalB";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4380,7 +4379,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "No such calendar: UnknownCal";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4402,7 +4401,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Calendar updated successfully.";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4442,7 +4441,7 @@ public class CalendarControllerTest {
         "- Event [subject='test2', start=2025-03-15T06:30, end=2025-03-15T07:00,"
         + " description='', location='', isPrivate=false]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4464,7 +4463,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Invalid or unsupported timezone: NotAReal/Place";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4483,7 +4482,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Missing arguments for edit calendar command";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4505,7 +4504,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Missing arguments for edit calendar command";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4525,7 +4524,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Calendar created\n" + "Invalid property for calendar: color";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4547,7 +4546,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n"
         + "Error: Missing new value for edit";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4569,7 +4568,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Unexpected keyword: Not allowedextra";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4591,7 +4590,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n"
         + "Error: Missing new value for edit";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4617,7 +4616,7 @@ public class CalendarControllerTest {
     String expectedEdit2 = "Calendar updated successfully";
     String expectedEdit3 = "Now using calendar: MyCalRenamed";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4642,7 +4641,7 @@ public class CalendarControllerTest {
         "Calendar created\n" +
         "Error: Calendar name missing";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4665,7 +4664,7 @@ public class CalendarControllerTest {
         "Calendar created\n" +
         "Error: Missing property value after --property";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4696,7 +4695,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Calendar created\n" + "Now using calendar: MyCal";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4715,7 +4714,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Error: Missing --name keyword";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4734,7 +4733,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Calendar is missing in use command";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4754,7 +4753,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Error: Missing --name keyword";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4773,7 +4772,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Error: Calendar name missing";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4792,7 +4791,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "No such calendar: UnknownCal";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4813,7 +4812,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n" +
         "Error: No Active Calendar found";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4834,7 +4833,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n"
         + "Error: Extra arguments after 'use calendar --name MyCal'";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4853,7 +4852,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Calendar is missing in use command";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4874,7 +4873,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Calendar created\n" + "Now using calendar: MyCal";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4895,7 +4894,7 @@ public class CalendarControllerTest {
     String expected = "Calendar created\n"
         + "Error: No Active Calendar found";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4918,7 +4917,7 @@ public class CalendarControllerTest {
         "Now using calendar: MyCal\n" +
         "Event Created Successfully";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4938,7 +4937,7 @@ public class CalendarControllerTest {
         "exit\n";
     String expected = "Error: No Active Calendar found";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -4969,7 +4968,7 @@ public class CalendarControllerTest {
         "description='', " +
         "location='', isPrivate=false]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5006,7 +5005,7 @@ public class CalendarControllerTest {
         "- Event [subject='MyEvent', start=2025-03-12T15:00, end=2025-03-12T17:00, "
         + "description='', location='', isPrivate=false]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5045,7 +5044,7 @@ public class CalendarControllerTest {
         "- Event [subject='MyEvent', start=2025-03-12T15:00, end=2025-03-12T17:00, "
         + "description='test', location='boston', isPrivate=true]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5083,7 +5082,7 @@ public class CalendarControllerTest {
         "- Event [subject='MyEvent', start=2025-03-10T12:00, end=2025-03-10T14:00, "
         + "description='test', location='boston', isPrivate=true]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5118,7 +5117,7 @@ public class CalendarControllerTest {
         "- Event [subject='MyEvent', start=2025-03-10T10:00, end=2025-03-10T12:00, "
         + "description='test', location='boston', isPrivate=true]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5149,7 +5148,7 @@ public class CalendarControllerTest {
         "Now using calendar: newtest\n" +
         "Now using calendar: second";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5173,7 +5172,7 @@ public class CalendarControllerTest {
         "Calendar created\n" +
         "Error: No Active Calendar found";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5197,7 +5196,7 @@ public class CalendarControllerTest {
         "Calendar created\n" +
         "Missing closing quote for value";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5220,7 +5219,7 @@ public class CalendarControllerTest {
         "Error: Calendar name missing\n" +
         "Error: Timezone is missing";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5244,7 +5243,7 @@ public class CalendarControllerTest {
         "Now using calendar: test\n" +
         "Missing End Date after 'to' keyword";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5269,7 +5268,7 @@ public class CalendarControllerTest {
         "Event Created Successfully\n" +
         "Conflict with existing event";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5292,7 +5291,7 @@ public class CalendarControllerTest {
         "Error: No Active Calendar found\n" +
         "Error: No Active Calendar found";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5325,7 +5324,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5363,7 +5362,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5396,7 +5395,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5429,7 +5428,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5462,7 +5461,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5496,7 +5495,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5527,7 +5526,7 @@ public class CalendarControllerTest {
         "No such calendar: UnknownCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5567,7 +5566,7 @@ public class CalendarControllerTest {
         "- Event [subject='ConflictEvent', start=2025-03-12T15:00, end=2025-03-12T16:00,"
         + " description='', location='', isPrivate=false]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5598,7 +5597,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5627,7 +5626,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-03-12";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5664,7 +5663,7 @@ public class CalendarControllerTest {
         "- Event [subject='EventB', start=2025-04-01T05:30, end=2025-04-01T06:30, description='',"
         + " location='', isPrivate=false]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5695,7 +5694,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-04-01";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5726,7 +5725,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-04-01";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5757,7 +5756,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-04-01";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5786,7 +5785,7 @@ public class CalendarControllerTest {
         + "Now using calendar: TargetCal\n"
         + "No events found on 2025-04-01";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5817,7 +5816,7 @@ public class CalendarControllerTest {
         "Now using calendar: TargetCal\n" +
         "No events found on 2025-04-01";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5858,7 +5857,7 @@ public class CalendarControllerTest {
         "- Event [subject='ConflictEvent', start=2025-04-01T09:00, end=2025-04-01T09:30, "
         + "description='', location='', isPrivate=false]";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -5891,7 +5890,7 @@ public class CalendarControllerTest {
         "No events found on 2025-03-15";
 
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -6403,14 +6402,14 @@ public class CalendarControllerTest {
   @Test
   public void testProcessInputEmptyString() {
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     String result = controller.processInput("");
     assertEquals(Constants.COMMAND_ABSENT, result);
   }
 
   private String runCommands(String commands) {
     ICalendarManager manager = new CalendarManager();
-    IController controller = new CalendarController(manager);
+    ICalendarController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -6426,7 +6425,7 @@ public class CalendarControllerTest {
         + "use calendar --name testCalendar\n";
     String finalCommands = setupCommands + inputCommands;
     ICalendarManager manager = new CalendarManager();
-    IController controller = new CalendarController(manager);
+    ICalendarController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(finalCommands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -6542,7 +6541,7 @@ public class CalendarControllerTest {
         + "print events from 2021-01-01T12:12 to 2025-09-11T12:12\n"
         + "exit\n";
     ICalendarManager manager = new CalendarManager();
-    CalendarController controller = new CalendarController(manager);
+    CalendarCommandController controller = new CalendarCommandController(manager);
     InputStream inStream = new ByteArrayInputStream(commands.getBytes());
     Reader reader = new InputStreamReader(inStream);
     ByteArrayOutputStream outputStream = new ByteArrayOutputStream();

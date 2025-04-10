@@ -1,7 +1,7 @@
 package view.dialogs;
 
 
-import controller.IFeatures;
+import controller.ICalendarController;
 import java.io.File;
 import java.awt.Font;
 import javax.swing.JFileChooser;
@@ -23,7 +23,7 @@ public class ExportCalendarDialog {
    * @param parent    the parent frame
    * @param features the IFeatures instance (controller callback)
    */
-  public static void showDialog(JFrame parent, IFeatures features) {
+  public static void showDialog(JFrame parent, ICalendarController features) {
     JFileChooser fileChooser = new JFileChooser();
     fileChooser.setFont(new Font("SansSerif", Font.PLAIN, 14));
     fileChooser.setDialogTitle("Export Calendar to CSV");

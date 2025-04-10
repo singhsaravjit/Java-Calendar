@@ -28,6 +28,14 @@
         <artifactId>pitest-maven</artifactId>
         <version>1.17.2</version>
         <configuration>
+          <targetClasses>
+            <param>controller.*</param>
+            <param>model.*</param>
+            <param>importer.*</param>
+            <param>exporter.*</param>
+            <param>view.HeadlessCalendarView</param>
+            <param>view.InteractiveCalendarView</param>
+          </targetClasses>
           <targetTests>
             <param>*</param>
           </targetTests>
