@@ -19,8 +19,30 @@ This Calendar Application is an interactive tool for managing both single and re
 - **IExporter & CSVExporter, IImporter & CSVImporter:**  
   Interfaces and concrete classes for exporting and importing calendar data. CSVExporter and CSVImporter allow users to export calendar events to CSV and import from CSV without changing the core code, facilitating future additions of formats (e.g., JSON, ICS).
 
-- **IFeatures & CalendarFeaturesImpl:**  
-  A new controller interface and its implementation that serve as the bridge between the Swing GUI (view) and the model. The Swing view sends user inputs to the CalendarFeaturesImpl which then interacts with the model. This design keeps the model unchanged while improving the overall architecture.
+- **ICalendarController, AbstractCalendarController, CalendarCommandController, CalendarFeaturesController:**
+  - ***ICalendarController***
+    - **What it is:**  
+      A blueprint that lists all the important tasks a controller should perform.
+    - **What it does:**  
+      It makes sure that any controller built for the application can process commands, create events, edit events, print events, copy events, and handle import/export operations.
+
+  - ***AbstractCalendarController***
+    - **What it is:**  
+      An abstract class that contains the common code needed for all controllers.
+    - **What it does:**  
+      It acts like a shared toolbox of methods (like date parsing and switching calendars) so that we don't have to write the same code for both console and GUI controllers. This helps        keep our code simple and organized.
+
+  - ***CalendarCommandController***
+    - **What it is:**  
+      A concrete controller class used for the text-based or command-line version of the application.
+    - **What it does:**  
+      It takes user commands from the command line and processes them using the shared methods from the AbstractCalendarController. This is the controller you use when running the             program in a simple console mode.
+
+  - ***CalendarFeaturesController***
+    - **What it is:**  
+      A concrete controller class used for the graphical user interface (GUI), built with Swing.
+    - **What it does:**  
+      It connects the visual parts of the program (like buttons and windows) with the calendar logic. It uses the same shared methods from the AbstractCalendarController, but it works         in the GUI mode instead of the command line.
 
 - **DTOs:**  
   Data Transfer Objects (DTOs) are used for robust handling of data between the view and the controller. They provide a clear contract for data exchange and simplify data processing.
@@ -88,8 +110,26 @@ This Calendar Application is an interactive tool for managing both single and re
   - **Open/Closed:** New features (such as new export/import formats or GUI enhancements) can be added without modifying existing code.
   - **Liskov Substitution, Interface Segregation & Dependency Inversion:** The system is built around abstractions (interfaces like ICalendarManager and IFeatures), ensuring modular and flexible design.
 
-- **New IFeatures & CalendarFeaturesImpl:**
-  A new interface and its implementation serve as the mediator between the Swing GUI and the model. This decoupling allows the Swing view to send user inputs to the controller without altering the model's behavior.
+- **Single Controller Interface (ICalendarController):**
+  - **What it is:**  
+    A simple list of rules that every controller in our program must follow.
+  - **What it does:**  
+    It makes sure that all controllers can handle user commands, create and edit events, and manage other calendar tasks.
+
+- **Abstract Base Class (AbstractCalendarController):**
+  - **What it is:**  
+    A base class that contains common code shared by all controllers.
+  - **What it does:**  
+    It holds common functions (like converting dates, adding events, and sending commands) so that we don’t need to write the same code twice. This makes our program easier to update        and maintain.
+
+- **Concrete Implementations:**
+  We have **two** controller classes that build on the abstract base class:
+  - **CalendarCommandController:**  
+    This controller is used for text-based (command-line) interactions. It reads commands that the user types, processes them using the common code, and then shows the result.
+  - **CalendarFeaturesController:**  
+    This controller is used for the graphical user interface (GUI) built with Swing. It works with buttons, windows, and other visual elements to process user actions.
+
+  Together, these parts form a neat and simple controller layer that works well for both text and GUI modes, making it easy to add new features or update the program in the future.
 
 - **DTOs for Data Handling:**
   Using Data Transfer Objects simplifies the communication between the view and controller, ensuring that data is exchanged consistently and clearly.
