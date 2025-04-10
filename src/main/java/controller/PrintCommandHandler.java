@@ -3,8 +3,6 @@ package controller;
 import static controller.CommandParsingUtils.initializeParameters;
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
-import model.ICalendar;
-import model.ICalendarManager;
 import util.Constants;
 
 /**
@@ -14,17 +12,17 @@ import util.Constants;
  */
 public class PrintCommandHandler implements ICommandHandler {
 
-  private final ICalendarManager iCalendarManager;
+  private final ICalendarController controller;
 
   /**
-   * This constructor is used to initialize a PrintCommandHandler that uses the calendar manager to
+   * This constructor is used to initialize a ICalendarController that uses the calendar manager to
    * find the active calendar and print its events.
    *
-   * @param iCalendarManager represents the manager that find the active calendar and print the
+   * @param controller represents the controller that makes use of the model to find the active calendar and print the
    *                         events.
    */
-  public PrintCommandHandler(ICalendarManager iCalendarManager) {
-    this.iCalendarManager = iCalendarManager;
+  public PrintCommandHandler(ICalendarController controller) {
+    this.controller = controller;
   }
 
   /**
@@ -90,11 +88,7 @@ public class PrintCommandHandler implements ICommandHandler {
       throw new CalendarOperationException(Constants.MISSING_DATE_PRINT);
     }
     String startDateTime = tokens[position];
-    ICalendar activeCalendar = iCalendarManager.getActiveCalendar();
-    if (activeCalendar == null) {
-      return Constants.NO_ACTIVE_CALENDAR;
-    }
-    return activeCalendar.printEventsOn(startDateTime);
+    return controller.printEventsOn(startDateTime);
   }
 
   /**
@@ -123,10 +117,6 @@ public class PrintCommandHandler implements ICommandHandler {
       throw new CalendarOperationException(Constants.MISSING_END_DATE);
     }
     String endDateTime = tokens[position];
-    ICalendar activeCalendar = iCalendarManager.getActiveCalendar();
-    if (activeCalendar == null) {
-      return Constants.NO_ACTIVE_CALENDAR;
-    }
-    return activeCalendar.printEventsFrom(startDateTime, endDateTime);
+    return controller.printEventsFrom(startDateTime, endDateTime);
   }
 }

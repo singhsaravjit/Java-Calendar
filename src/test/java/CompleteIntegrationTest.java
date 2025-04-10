@@ -1,7 +1,8 @@
 import static org.junit.Assert.assertEquals;
 
-import controller.IFeatures;
+import controller.ICalendarController;
 import java.awt.event.ActionListener;
+import java.time.LocalDateTime;
 import javax.swing.JButton;
 import org.junit.Test;
 import util.Constants;
@@ -16,8 +17,13 @@ public class CompleteIntegrationTest {
   /**
    * A mock implementation of IFeatures that logs method calls.
    */
-  private static class MockFeatures implements IFeatures {
+  private static class MockFeatures implements ICalendarController {
     StringBuilder log = new StringBuilder();
+
+    @Override
+    public String processInput(String command) {
+      return "";
+    }
 
     @Override
     public void createCalendar(String name, String timezone) {
@@ -30,9 +36,19 @@ public class CompleteIntegrationTest {
     }
 
     @Override
+    public String printEventsOn(String startDateTime) {
+      return "";
+    }
+
+    @Override
+    public String printEventsFrom(String startDateTime, String endDateTime) {
+      return "";
+    }
+
+    @Override
     public String createEvent(String subject, String startDateTime, String endDateTime,
                               String description, String location, boolean isPrivate,
-                              String recurringOptions) {
+                              String weekDays, int occurrencesInInt, LocalDateTime recurrenceUntil, boolean isRecurring) {
       log.append("createEvent(").append(subject).append(", ")
           .append(startDateTime).append(", ").append(endDateTime).append(")\n");
       return Constants.EVENT_SUCCESSFUL;
@@ -84,6 +100,29 @@ public class CompleteIntegrationTest {
     public java.time.ZoneId getActiveCalendarTimezone() {
       log.append("getActiveCalendarTimezone()\n");
       return java.time.ZoneId.systemDefault();
+    }
+
+    @Override
+    public void copyEventsOn(String sourceCalendarDate, String targetCalendarName,
+        String targetCalendarDate) {
+
+    }
+
+    @Override
+    public void copyEvent(String eventName, LocalDateTime sourceCalendarDateTime,
+        String targetCalendarName, LocalDateTime targetCalendarDateTime) {
+
+    }
+
+    @Override
+    public void copyEventsBetween(String sourceCalendarStartDate, String sourceCalendarEndDate,
+        String targetCalendarName, String targetCalendarDate) {
+
+    }
+
+    @Override
+    public String isBusy(String dateTimeInString) {
+      return "";
     }
   }
 
@@ -143,7 +182,7 @@ public class CompleteIntegrationTest {
     MockView view = new MockView();
     view.addActionListener(e -> mockFeatures.createEvent("Meeting",
         "2025-03-10T10:00", "2025-03-10T11:00",
-        "Discuss", "Room 101", false, ""));
+        "Discuss", "Room 101", false, null, 0, null, false));
     view.clickButton();
     assertEquals("createEvent(Meeting, 2025-03-10T10:00, 2025-03-10T11:00)\n",
         mockFeatures.log.toString());

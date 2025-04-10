@@ -1,7 +1,7 @@
 package controller;
 
 import static controller.CommandParsingUtils.extractValue;
-import model.ICalendarManager;
+
 import util.Constants;
 
 /**
@@ -10,17 +10,17 @@ import util.Constants;
  */
 public class UseCommandHandler implements ICommandHandler {
 
-  private final ICalendarManager iCalendarManager;
+  private final ICalendarController controller;
 
   /**
-   * This constructor is used to initialize a UseCommandHandler that can switch the active calendar
-   * using the provided calendar manager.
+   * This constructor is used to initialize a ICalendarController that can switch the active
+   * calendar using the provided calendar manager.
    *
-   * @param iCalendarManager represent a manager that can be used to switch to a particular calendar
-   *                         and make that in use.
+   * @param controller represent a controller that makes use of model manager that can be used to
+   *                   switch to a particular calendar and make that in use.
    */
-  public UseCommandHandler(ICalendarManager iCalendarManager) {
-    this.iCalendarManager = iCalendarManager;
+  public UseCommandHandler(ICalendarController controller) {
+    this.controller = controller;
   }
 
   /**
@@ -45,7 +45,7 @@ public class UseCommandHandler implements ICommandHandler {
     if (tokens.length <= position) {
       return Constants.MISSING_CALENDAR_NAME;
     }
-    int[] posName = new int[] { position };
+    int[] posName = new int[]{position};
     try {
       calendarName = extractValue(tokens, posName);
     } catch (IllegalArgumentException e) {
@@ -56,7 +56,7 @@ public class UseCommandHandler implements ICommandHandler {
       return "Error: Extra arguments after 'use calendar --name " + calendarName + "'";
     }
     try {
-      iCalendarManager.useCalendar(calendarName);
+      controller.switchCalendar(calendarName);
       return Constants.USING_CALENDAR + calendarName;
     } catch (IllegalArgumentException e) {
       return e.getMessage();

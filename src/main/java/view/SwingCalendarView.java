@@ -1,6 +1,6 @@
 package view;
 
-import controller.IFeatures;
+import controller.ICalendarController;
 import dto.CalendarDTO;
 import dto.CreateEventDTO;
 import dto.EditCalendarDTO;
@@ -50,7 +50,7 @@ import view.dialogs.ImportCalendarDialog;
  */
 public class SwingCalendarView implements ICalendarView {
 
-  private final IFeatures features;
+  private final ICalendarController features;
   private JFrame frame;
   private JPanel calendarPanel;
   private JLabel monthLabel;
@@ -66,7 +66,7 @@ public class SwingCalendarView implements ICalendarView {
    *
    * @param features instance that provides methods for calendar operations.
    */
-  public SwingCalendarView(IFeatures features) {
+  public SwingCalendarView(ICalendarController features) {
     this.features = features;
     this.currentYearMonth = YearMonth.now();
     initDefaultCalendar();
@@ -423,7 +423,7 @@ public class SwingCalendarView implements ICalendarView {
       try {
         String message = features.createEvent(result.eventName, result.startDateTime,
             result.endDateTime, result.description, result.location, result.isPrivate,
-            result.recurringOptions);
+            result.weekDays, result.occurrencesInInt, result.recurrenceUntil, result.isRecurring);
         JOptionPane.showMessageDialog(frame, message, "Create Event",
             JOptionPane.INFORMATION_MESSAGE);
       } catch (Exception ex) {

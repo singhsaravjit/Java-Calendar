@@ -1,8 +1,6 @@
 package view;
 
-
-import controller.IController;
-
+import controller.ICalendarController;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -12,7 +10,7 @@ import java.util.Scanner;
  */
 public class InteractiveCalendarView implements ICalendarView {
 
-  private final IController controller;
+  private final ICalendarController controller;
   private final Appendable out;
   private final Readable in;
 
@@ -24,7 +22,7 @@ public class InteractiveCalendarView implements ICalendarView {
    * @param in         the input stream from which user input is read
    * @param out        the output stream where responses are printed
    */
-  public InteractiveCalendarView(IController controller, Readable in, Appendable out) {
+  public InteractiveCalendarView(ICalendarController controller, Readable in, Appendable out) {
     this.controller = controller;
     this.in = in;
     this.out = out;

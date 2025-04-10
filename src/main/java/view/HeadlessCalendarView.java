@@ -1,6 +1,6 @@
 package view;
 
-import controller.IController;
+import controller.ICalendarController;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -10,7 +10,7 @@ import java.util.Scanner;
  */
 public class HeadlessCalendarView implements ICalendarView {
 
-  private final IController controller;
+  private final ICalendarController controller;
   private final Readable in;
   private final Appendable out;
 
@@ -18,11 +18,11 @@ public class HeadlessCalendarView implements ICalendarView {
    * Constructs a HeadlessCalendarView with the specified controller, command file, and output
    * stream.
    *
-   * @param controller      the calendar controller responsible for processing commands
-   * @param in the name of the file containing commands to execute
-   * @param out             the output stream where responses are printed
+   * @param controller the calendar controller responsible for processing commands
+   * @param in         the name of the file containing commands to execute
+   * @param out        the output stream where responses are printed
    */
-  public HeadlessCalendarView(IController controller, Readable in, Appendable out) {
+  public HeadlessCalendarView(ICalendarController controller, Readable in, Appendable out) {
     this.controller = controller;
     this.in = in;
     this.out = out;

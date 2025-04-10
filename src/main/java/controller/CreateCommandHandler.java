@@ -4,14 +4,11 @@ import static controller.CommandParsingUtils.DATE_FORMAT;
 import static controller.CommandParsingUtils.FORMAT;
 import static controller.CommandParsingUtils.extractValue;
 import static controller.CommandParsingUtils.initializeParameters;
+
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import model.ICalendar;
-import model.ICalendarManager;
-import model.IEvent;
-import model.SingleEvent;
 import util.Constants;
 
 /**
@@ -21,17 +18,16 @@ import util.Constants;
  */
 public class CreateCommandHandler implements ICommandHandler {
 
-  private final ICalendarManager iCalendarManager;
+  private final ICalendarController controller;
 
   /**
-   * This constructor is initializing a CreateCommandHandler that uses the given calendar manager to
-   * carry out create operations such as creating a new calendar or an event.
+   * This constructor is initializing a ICalendarController that makes use of provided calendar
+   * manager to carry uses create operations such as creating a new calendar or an event.
    *
-   * @param iCalendarManager represents the manager that is used to create the calendar or an
-   *                         event.
+   * @param controller represents the controller that is used to create the calendar or an event.
    */
-  public CreateCommandHandler(ICalendarManager iCalendarManager) {
-    this.iCalendarManager = iCalendarManager;
+  public CreateCommandHandler(ICalendarController controller) {
+    this.controller = controller;
   }
 
   /**
@@ -100,7 +96,7 @@ public class CreateCommandHandler implements ICommandHandler {
       }
     }
     try {
-      iCalendarManager.createCalendar(calendarName, timeZone);
+      controller.createCalendar(calendarName, timeZone);
       return Constants.CREATE_CALENDAR_SUCCESSFUL_;
     } catch (IllegalArgumentException e) {
       return e.getMessage();
@@ -173,7 +169,10 @@ public class CreateCommandHandler implements ICommandHandler {
     if (invalidCommandMessage != null) {
       return invalidCommandMessage;
     }
-    return createEventBasedOnParameters(params);
+
+    return controller.createEvent(params.eventName, params.startDateTime.format(FORMAT),
+        params.endDateTime.format(FORMAT), params.description, params.location, params.isPrivate,
+        params.weekDays, params.occurrences, params.recurrenceUntil, params.isRecurring);
   }
 
   /**
@@ -215,6 +214,7 @@ public class CreateCommandHandler implements ICommandHandler {
     return position;
   }
 
+
   /**
    * Validates and extracts parameters for an all-day event.
    *
@@ -245,6 +245,7 @@ public class CreateCommandHandler implements ICommandHandler {
     }
     return position;
   }
+
 
   /**
    * Validates and extracts parameters for recurring events.
@@ -402,75 +403,4 @@ public class CreateCommandHandler implements ICommandHandler {
     return null;
   }
 
-  /**
-   * Creates an event single or recurring based on the parsed command parameters.
-   *
-   * @param params the CommandParameters object containing event details
-   * @return pass if the event creation is successful, fail or an error message otherwise
-   */
-  private String createEventBasedOnParameters(CommandParameters params) {
-    try {
-      boolean result;
-      if (params.isRecurring) {
-        result = createRecurringEvent(params.eventName, params.startDateTime, params.endDateTime,
-            params.weekDays, params.occurrences, params.recurrenceUntil, params.description,
-            params.location, params.isPrivate);
-      } else {
-        result = createSingleEvent(params.eventName, params.startDateTime, params.endDateTime,
-            params.description, params.location, params.isPrivate);
-      }
-      return result ? Constants.EVENT_SUCCESSFUL : Constants.NO_ACTIVE_CALENDAR;
-    } catch (Exception e) {
-      return e.getMessage();
-    }
-  }
-
-  /**
-   * Creates a single calendar event.
-   *
-   * @param eventName     the name of the event
-   * @param startDateTime the start date and time of the event
-   * @param endDateTime   the end date and time of the event
-   * @param description   the event description
-   * @param location      the event location
-   * @param isPrivate     whether the event is private
-   * @return true if the event was added successfully or false otherwise
-   */
-  private boolean createSingleEvent(String eventName, LocalDateTime startDateTime,
-      LocalDateTime endDateTime, String description, String location, boolean isPrivate) {
-    IEvent singleEvent = new SingleEvent(eventName, startDateTime, endDateTime, description,
-        location, isPrivate);
-    ICalendar activeCalendar = iCalendarManager.getActiveCalendar();
-    if (activeCalendar == null) {
-      return false;
-    }
-    return activeCalendar.addEvent(singleEvent, false);
-  }
-
-  /**
-   * Creates a recurring calendar event.
-   *
-   * @param eventName        the name of the event
-   * @param startDateTime    the start date and time of the first event occurrence
-   * @param endDateTime      the end date and time of the first event occurrence
-   * @param weekDays         a string representing the weekdays on which the event recurs
-   * @param occurrencesInInt the number of times the event should recur
-   * @param recurrenceUntil  the date until which the event recurs
-   * @param description      the event description
-   * @param location         the event location
-   * @param isPrivate        whether the event is private
-   * @return true if the recurring event was added successfully or false otherwise
-   */
-  private boolean createRecurringEvent(String eventName, LocalDateTime startDateTime,
-      LocalDateTime endDateTime, String weekDays, int occurrencesInInt,
-      LocalDateTime recurrenceUntil,
-      String description, String location, boolean isPrivate) {
-    ICalendar activeCalendar = iCalendarManager.getActiveCalendar();
-    if (activeCalendar == null) {
-      throw new CalendarOperationException("No Active Calendar");
-    }
-    return activeCalendar.addRecurringEvent(eventName, startDateTime, endDateTime, weekDays,
-        occurrencesInInt, recurrenceUntil,
-        description, location, isPrivate);
-  }
 }

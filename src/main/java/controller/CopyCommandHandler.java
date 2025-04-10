@@ -2,9 +2,9 @@ package controller;
 
 import static controller.CommandParsingUtils.FORMAT;
 import static controller.CommandParsingUtils.extractValue;
+
 import exception.CalendarOperationException;
 import java.time.LocalDateTime;
-import model.ICalendarManager;
 import util.Constants;
 
 /**
@@ -14,16 +14,17 @@ import util.Constants;
  */
 public class CopyCommandHandler implements ICommandHandler {
 
-  private final ICalendarManager iCalendarManager;
+  private final ICalendarController controller;
 
   /**
-   * This constructor is used to initialize a CopyCommandHandler that makes use of provided calendar
-   * manager to carry out several copy operations.
+   * This constructor is used to initialize a ICalendarController that makes use of provided
+   * calendar manager to carry out several copy operations.
    *
-   * @param iCalendarManager represents the manager that performs all the copy operations.
+   * @param controller represents the ICalendarController that calls the respective model to
+   *                   performs all the copy operations.
    */
-  public CopyCommandHandler(ICalendarManager iCalendarManager) {
-    this.iCalendarManager = iCalendarManager;
+  public CopyCommandHandler(ICalendarController controller) {
+    this.controller = controller;
   }
 
   /**
@@ -122,7 +123,7 @@ public class CopyCommandHandler implements ICommandHandler {
       throw new CalendarOperationException(Constants.UNSUPPORTED_FORMAT);
     }
     try {
-      iCalendarManager.copyEvent(eventName, sourceCalendarDateTime, targetCalendarName,
+      controller.copyEvent(eventName, sourceCalendarDateTime, targetCalendarName,
           targetCalendarDateTime);
       return Constants.EVENT_COPY_SUCCESSFUL;
     } catch (Exception e) {
@@ -176,7 +177,7 @@ public class CopyCommandHandler implements ICommandHandler {
     String targetCalendarName = validationResults[0];
     String targetCalendarDate = validationResults[1];
     try {
-      iCalendarManager.copyEventsOn(sourceCalendarDate, targetCalendarName, targetCalendarDate);
+      controller.copyEventsOn(sourceCalendarDate, targetCalendarName, targetCalendarDate);
       return Constants.EVENT_COPY_SUCCESSFUL;
     } catch (Exception e) {
       return Constants.EVENT_COPY_UNSUCCESSFUL_MULTIPLE + e.getMessage();
@@ -217,7 +218,7 @@ public class CopyCommandHandler implements ICommandHandler {
     String targetCalendarName = validationResults[0];
     String targetCalendarDate = validationResults[1];
     try {
-      iCalendarManager.copyEventsBetween(sourceCalendarStartDate, sourceCalendarEndDate,
+      controller.copyEventsBetween(sourceCalendarStartDate, sourceCalendarEndDate,
           targetCalendarName, targetCalendarDate);
       return Constants.EVENT_COPY_SUCCESSFUL;
     } catch (Exception e) {

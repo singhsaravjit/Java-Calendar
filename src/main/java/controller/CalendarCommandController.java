@@ -6,12 +6,12 @@ import model.ICalendarManager;
 import util.Constants;
 
 /**
- * The CalendarController class processes user commands to work on calendar. This
- * controller supports creating, editing, printing, exporting events and checking the calendar busy
- * status. It implements the IController interface and provide calendar operations to an instance
- * of ICalendar.
+ * The CalendarController class processes user commands to work on calendar. This controller
+ * supports creating, editing, printing, exporting events and checking the calendar busy status. It
+ * extends the AbstractCalendarController class and provide calendar operations to an instance of
+ * ICalendarController.
  */
-public class CalendarController implements IController {
+public class CalendarCommandController extends AbstractCalendarController {
 
   private final Map<String, ICommandHandler> commandHandler;
 
@@ -23,22 +23,23 @@ public class CalendarController implements IController {
    * @param iCalendarManager the manager that we initialize based on the command entered by the
    *                         user.
    */
-  public CalendarController(ICalendarManager iCalendarManager) {
-    this.commandHandler = new HashMap<>();
-    commandHandler.put("create", new CreateCommandHandler(iCalendarManager));
-    commandHandler.put("edit", new EditCommandHandler(iCalendarManager));
-    commandHandler.put("print", new PrintCommandHandler(iCalendarManager));
+  public CalendarCommandController(ICalendarManager iCalendarManager) {
+    super(iCalendarManager);
+    commandHandler = new HashMap<>();
+    commandHandler.put("create", new CreateCommandHandler(this));
+    commandHandler.put("edit", new EditCommandHandler(this));
+    commandHandler.put("print", new PrintCommandHandler(this));
     commandHandler.put("export", new ExportCommandHandler(iCalendarManager));
-    commandHandler.put("show", new ShowCommandHandler(iCalendarManager));
-    commandHandler.put("use", new UseCommandHandler(iCalendarManager));
-    commandHandler.put("copy", new CopyCommandHandler(iCalendarManager));
+    commandHandler.put("show", new ShowCommandHandler(this));
+    commandHandler.put("use", new UseCommandHandler(this));
+    commandHandler.put("copy", new CopyCommandHandler(this));
     commandHandler.put("import", new ImportCommandHandler(iCalendarManager));
 
   }
 
   /**
-   * Processes a given user command and returns the result. The method parsed the command string
-   * and perform processing based on the command type create, edit, print, export and show.
+   * Processes a given user command and returns the result. The method parsed the command string and
+   * perform processing based on the command type create, edit, print, export and show.
    *
    * @param command the user input command to process
    * @return String representing the outcome of the command execution

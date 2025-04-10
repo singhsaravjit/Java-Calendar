@@ -1,7 +1,5 @@
 package controller;
 
-import model.ICalendar;
-import model.ICalendarManager;
 import util.Constants;
 
 /**
@@ -10,16 +8,16 @@ import util.Constants;
  */
 public class ShowCommandHandler implements ICommandHandler {
 
-  private final ICalendarManager iCalendarManager;
+  private final ICalendarController controller;
 
   /**
-   * This constructor is used to initialize a ShowCommandHandler that uses the calendar manager to
+   * This constructor is used to initialize a ICalendarController that uses the calendar manager to
    * determine if user is busy at that time or not.
    *
-   * @param iCalendarManager represents a manager that perform the check if user is busy or not.
+   * @param controller represents a controller that makes use of model to perform the check if user is busy or not.
    */
-  public ShowCommandHandler(ICalendarManager iCalendarManager) {
-    this.iCalendarManager = iCalendarManager;
+  public ShowCommandHandler(ICalendarController controller) {
+    this.controller = controller;
   }
 
   /**
@@ -45,11 +43,6 @@ public class ShowCommandHandler implements ICommandHandler {
       return Constants.MISSING_START_DATE;
     }
     String dateTimeInString = tokens[position];
-    ICalendar activeCalendar = iCalendarManager.getActiveCalendar();
-    if (activeCalendar == null) {
-      return Constants.NO_ACTIVE_CALENDAR;
-    }
-    boolean busy = activeCalendar.isBusy(dateTimeInString);
-    return busy ? Constants.USER_BUSY : Constants.USER_AVAILABLE;
+    return controller.isBusy(dateTimeInString);
   }
 }
