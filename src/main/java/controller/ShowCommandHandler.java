@@ -14,7 +14,8 @@ public class ShowCommandHandler implements ICommandHandler {
    * This constructor is used to initialize a ICalendarController that uses the calendar manager to
    * determine if user is busy at that time or not.
    *
-   * @param controller represents a controller that makes use of model to perform the check if user is busy or not.
+   * @param controller represents a controller that makes use of model to perform the check if user
+   *                   is busy or not.
    */
   public ShowCommandHandler(ICalendarController controller) {
     this.controller = controller;

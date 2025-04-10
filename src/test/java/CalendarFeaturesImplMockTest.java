@@ -1,6 +1,5 @@
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertEquals;
-
 import controller.CalendarFeaturesController;
 import controller.ICalendarController;
 import model.ICalendar;
@@ -10,10 +9,8 @@ import util.Constants;
 import java.time.LocalDateTime;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-
 import org.junit.Test;
 
 /**

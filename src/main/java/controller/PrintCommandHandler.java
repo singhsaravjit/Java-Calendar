@@ -1,6 +1,7 @@
 package controller;
 
 import static controller.CommandParsingUtils.initializeParameters;
+
 import controller.CommandParsingUtils.CommandParameters;
 import exception.CalendarOperationException;
 import util.Constants;
@@ -18,8 +19,8 @@ public class PrintCommandHandler implements ICommandHandler {
    * This constructor is used to initialize a ICalendarController that uses the calendar manager to
    * find the active calendar and print its events.
    *
-   * @param controller represents the controller that makes use of the model to find the active calendar and print the
-   *                         events.
+   * @param controller represents the controller that makes use of the model to find the active
+   *                   calendar and print the events.
    */
   public PrintCommandHandler(ICalendarController controller) {
     this.controller = controller;

@@ -285,7 +285,7 @@ public class EditCommandHandler implements ICommandHandler {
    *
    * @param params the CommandParameters object containing edit command details
    * @return an error message if a required parameter is invalid, or null if all parameters are
-   * valid.
+   *         valid.
    */
   private String validateEditCommandParameters(CommandParameters params) {
     if (params.property != null
