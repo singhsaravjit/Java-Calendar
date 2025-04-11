@@ -3017,7 +3017,7 @@ public class CalendarControllerTest {
     String output = testCommand(
         "create event test from 2025-03-14T10:00 to 2025-03-14T11:00 repeats F until "
             + "2025-03-30\n" +
-            "edit events until test 2025-03-22\n"
+            "edit events until test 2025-03-22T12:12\n"
             +
             "print events from 2025-03-12T10:00 to 2025-03-30T10:00\nexit",
         expected);
@@ -3036,7 +3036,7 @@ public class CalendarControllerTest {
     String output = testCommand(
         "create event test from 2025-03-14T10:00 to 2025-03-14T11:00 repeats F until "
             + "2025-03-30\n" +
-            "edit events until test 2025-03-22\n"
+            "edit events until test 2025-03-22T12:12\n"
             +
             "print events from 2025-03-30T10:00 to  2025-03-12T10:00\nexit",
         expected);
@@ -3499,7 +3499,7 @@ public class CalendarControllerTest {
             +
             "edit events private newtest true\n"
             +
-            "edit events until newtest 2025-03-24\n" +
+            "edit events until newtest 2025-03-24T12:12\n" +
             "print events from 2025-01-12T14:00 to 2025-08-12T15:00\n" +
             "exit\n";
 
