@@ -413,7 +413,7 @@ public abstract class AbstractCalendar implements ICalendar {
       }
       LocalDateTime newUntil;
       try {
-        newUntil = LocalDate.parse(newValue, dateFormat).atStartOfDay();
+        newUntil = LocalDate.parse(newValue, format).atStartOfDay();
       } catch (Exception ex) {
         throw new IllegalArgumentException("Invalid date/time format for 'until'");
       }
